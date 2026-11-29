@@ -301,7 +301,7 @@ A message with a higher generation also starts AD-9 adoption.
 
 | Name | Version |
 | --- | --- |
-| bun | 1.4.4 |
+| bun | 1.4.5 |
 | TypeScript | 7.0.2 |
 | @owlbear-rodeo/sdk | 3.1.0 |
 | React | 19.3.1 |
