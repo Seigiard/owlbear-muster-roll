@@ -1,9 +1,11 @@
 ---
 id: TASK-159
 title: Make Oxlint warnings fail the build
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T05:10:07Z'
+updated_date: '2026-12-16T05:46:09Z'
 labels:
   - tooling
 dependencies: []

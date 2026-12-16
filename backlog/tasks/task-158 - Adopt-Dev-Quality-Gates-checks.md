@@ -1,11 +1,11 @@
 ---
 id: TASK-158
 title: Adopt Dev Quality Gates checks
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T05:10:04Z'
-updated_date: '2026-12-16T05:24:55Z'
+updated_date: '2026-12-16T05:47:22Z'
 labels:
   - tooling
 dependencies: []
@@ -25,8 +25,8 @@ The repository checks format, lint, types, tests, mutants and formal-model drift
 - [x] #3 fallow, jactionlint, Betterleaks, OSV-Scanner, typos, ShellCheck and agnix each exit non-zero on a planted violation
 - [x] #4 Tool versions are pinned in mise.toml, which CI reads
 - [x] #5 Existing findings are fixed, or held in a baseline or a narrow exception with a reason
-- [ ] #6 OSV-Scanner also runs on a weekly schedule
-- [ ] #7 Dependabot opens update pull requests for npm and GitHub Actions with a cooldown
+- [x] #6 OSV-Scanner also runs on a weekly schedule
+- [x] #7 Dependabot opens update pull requests for npm and GitHub Actions with a cooldown
 - [x] #8 CLAUDE.md names bun run check and the rule for exceptions
 <!-- AC:END -->
 
@@ -47,6 +47,8 @@ The repository checks format, lint, types, tests, mutants and formal-model drift
 PR https://github.com/Seigiard/owlbear-muster-roll/pull/123. Local bun run check exit 0 (1m42s), test:browser 606 passed. Each new check exits non-zero on a planted violation. Baseline: fallow-baseline.json, 248 findings. Exceptions: OSV GHSA-w5hq-g745-h8pq until 2027-06-16; Betterleaks generic-api-key on _bmad/_config/files-manifest.csv. src/ui/stub-rolling.ts is unused; the agent could not delete files in this worktree, so it stays in the baseline. Open: CI run and the Cloudflare preview build with mise.toml.
 
 PR CI run 49725808061 on d98d120: Check passed in 2m14s running bun run check (mise-action installed the mise.toml tools); Workers Builds preview passed with mise.toml at the root. AC 6 and 7 wait for merge: GitHub runs schedules and Dependabot only from the default branch. jactionlint validates both files.
+
+After merge (a12c9ff26e): Dependabot opened #124 (minor-and-patch group, 16 updates) and #125 (@babel/core 8) within two minutes; a manual dispatch of the Vulnerabilities workflow on master passed (run 49729240041).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
