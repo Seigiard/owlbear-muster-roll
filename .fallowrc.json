@@ -2,5 +2,10 @@
   "$schema": "./node_modules/fallow/schema.json",
   "entry": ["src/**/*.type-test.ts"],
   "ignorePatterns": ["_bmad/**", "_bmad-output/**", "prototypes/**", "tools/oxlint/anti-slop/**"],
-  "ignoreBinaries": ["agnix", "betterleaks", "jactionlint", "osv-scanner", "shellcheck", "typos"]
+  "ignoreBinaries": ["agnix", "betterleaks", "jactionlint", "osv-scanner", "shellcheck", "typos"],
+  "duplicates": {
+    // E2E tests repeat scenario presets and steps on purpose, and the mutation runner is not
+    // shipped; duplication is gated in production code only.
+    "ignore": ["tests/**", "tools/mutants/**"]
+  }
 }
