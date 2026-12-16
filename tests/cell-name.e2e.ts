@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
 import {
+  shownNotifications,
+  openClient,
   connectionIdOf,
   openClientBackground,
   openClientWindow,
@@ -12,6 +11,9 @@ import {
   type RoomClient,
   type StoredRecord,
 } from './support/room';
+import { readFileSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
 
 const GM: ClientParams = { client: 'gm', name: 'Мастер' };
 
@@ -381,13 +383,6 @@ function cairnRecords(): StoredRecord[] {
   return [...pcSheet('brok', 'Брок', 0), record('blk:brok', { str: 12, str_max: 18 })];
 }
 
-async function openClient(context: BrowserContext, params: ClientParams): Promise<RoomClient> {
-  const window = await openClientWindow(context, params);
-  const background = await openClientBackground(context, params);
-
-  return { window, background, connectionId: connectionIdOf(params) };
-}
-
 function tooltip(page: Page, text: string): Locator {
   return page.getByRole('tooltip').filter({ hasText: text });
 }
@@ -406,8 +401,4 @@ async function boxesOverlap(first: Locator, second: Locator): Promise<boolean> {
     firstBox.y + firstBox.height <= secondBox.y ||
     secondBox.y + secondBox.height <= firstBox.y
   );
-}
-
-async function shownNotifications(client: RoomClient): Promise<string[]> {
-  return client.background.evaluate(() => window.mockPlatform.shownNotifications());
 }

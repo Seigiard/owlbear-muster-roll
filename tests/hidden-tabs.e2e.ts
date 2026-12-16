@@ -1,19 +1,20 @@
+import { block } from './support/repeat-blocks';
 import { expect, test } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 import { copy } from '@/copy';
+import { clickContextMenuItem } from './support/context-menu';
 import {
-  ADD,
-  connectionIdOf,
-  openClientBackground,
-  openClientWindow,
+  openClient as openRoomClient,
+  openSeededGm,
+  shownNotifications,
   record,
   repRecord,
-  seedStorage,
   selectOnMap,
   type ClientParams,
   type RoomClient,
   type StoredRecord,
 } from './support/room';
+import { sheetTab, sheetTabs } from './support/sheet-tabs';
 
 const OPEN_ITEM = 'app.muster-roll/open-sheet';
 const SHEET_NAME = 'Имя листа';
@@ -268,7 +269,7 @@ test('a player token opens Gear and reveals its repeat block after a GM-only tab
 
   // #then
   await expect(sheetTab(player.window, 'Gear')).toHaveAttribute('aria-selected', 'true');
-  await expect(repeatBlock(player.window, 'Gear block')).toBeVisible();
+  await expect(block(player.window, 'Gear block')).toBeVisible();
 });
 
 test('a player token opens repeat tab A rather than B after a GM-only tab', async ({ context }) => {
@@ -291,36 +292,14 @@ async function openGm(
   records: readonly StoredRecord[] = RECORDS,
   presetText = JSON.stringify(PRESET),
 ): Promise<RoomClient> {
-  const window = await openClientWindow(context, GM);
-  await seedStorage(window, records, presetText, GM.device);
-  const background = await openClientBackground(context, GM);
-  await expect(window.getByRole('button', { name: ADD })).toBeVisible();
-
-  return { window, background, connectionId: connectionIdOf(GM) };
+  return openSeededGm(context, GM, records, presetText);
 }
 
 async function openPlayer(context: BrowserContext): Promise<RoomClient> {
-  const window = await openClientWindow(context, PLAYER);
-  const background = await openClientBackground(context, PLAYER);
-  await expect(window.getByRole('tab', { name: 'Брок' })).toBeVisible();
+  const player = await openRoomClient(context, PLAYER);
+  await expect(player.window.getByRole('tab', { name: 'Брок' })).toBeVisible();
 
-  return { window, background, connectionId: connectionIdOf(PLAYER) };
-}
-
-function sheetTab(page: Page, name: string): Locator {
-  return sheetTabs(page).getByRole('tab', { name, exact: true });
-}
-
-function sheetTabs(page: Page): Locator {
-  return page.getByRole('tablist', { name: copy.label.sheetTabs });
-}
-
-function repeatBlock(page: Page, name: string): Locator {
-  return page.getByRole('tabpanel').getByRole('group', { name, exact: true });
-}
-
-async function shownNotifications(client: RoomClient): Promise<string[]> {
-  return client.background.evaluate(() => window.mockPlatform.shownNotifications());
+  return player;
 }
 
 function tokenOpeningFixture(target: TokenOpeningTarget): TokenOpeningFixture {
@@ -416,10 +395,5 @@ async function playerOpenTokens(background: Page): Promise<unknown[]> {
 }
 
 async function clickOpen(background: Page, tokenId: string): Promise<void> {
-  const clicked = await background.evaluate(
-    ([item, token]) => window.mockPlatform.clickContextMenuItem(item, [token]),
-    [OPEN_ITEM, tokenId] as const,
-  );
-
-  expect(clicked).toBe(true);
+  await clickContextMenuItem(background, OPEN_ITEM, tokenId);
 }

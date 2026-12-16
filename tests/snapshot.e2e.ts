@@ -1,14 +1,9 @@
-import { fixtureSnapshotCells, fixtureSnapshotBlocks } from './support/block-fixtures';
-import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
-import { z } from 'zod';
-import { renderedColor, tokenColor } from './support/colors';
 import {
-  ADD,
+  shownNotifications,
+  openClient as openRoomClient,
+  openSeededGm,
   addPartyMember,
   afterSettling,
-  connectionIdOf,
   EXAMPLE_PRESET_TEXT,
   isStorageKeyInGeneration,
   openBackground,
@@ -19,7 +14,6 @@ import {
   pcSheet,
   record as makeRecord,
   roomKeys,
-  seedStorage,
   storageKey,
   storageKeyParts,
   storedRecords,
@@ -28,6 +22,13 @@ import {
   type RoomClient,
   type StoredRecord,
 } from './support/room';
+import { fixtureSnapshotCells, fixtureSnapshotBlocks } from './support/block-fixtures';
+import { readFileSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
+import { z } from 'zod';
+import { renderedColor, tokenColor } from './support/colors';
+import { uploadFile as uploadBrowserFile } from './support/file-access';
 
 // The strings of TASK-30 and the file format of the 5.2 spec, written out by hand.
 const SETTINGS = 'Настройки';
@@ -543,35 +544,15 @@ test('a confirmed import replaces the room on every client: another GM and a pla
 });
 
 async function openGm(context: BrowserContext, params: ClientParams): Promise<RoomClient> {
-  const window = await openClientWindow(context, params);
-  await seedStorage(window, RECORDS, undefined, params.device ?? '');
-  const background = await openClientBackground(context, params);
-  await expect(window.getByRole('button', { name: ADD })).toBeVisible();
-
-  return { window, background, connectionId: connectionIdOf(params) };
+  return openSeededGm(context, params, RECORDS, EXAMPLE_PRESET_TEXT);
 }
 
 async function openPlayer(context: BrowserContext): Promise<RoomClient> {
-  const window = await openClientWindow(context, PLAYER);
-  const background = await openClientBackground(context, PLAYER);
-
-  return { window, background, connectionId: connectionIdOf(PLAYER) };
+  return openRoomClient(context, PLAYER);
 }
 
 async function chooseSnapshot(page: Page, text: string): Promise<void> {
-  const choosing = page.waitForEvent('filechooser');
-  await importButton(page).click();
-  const chooser = await choosing;
-  await chooser.setFiles({
-    name: 'snapshot.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(text),
-  });
-}
-
-// The background shows the notifications of its client.
-async function shownNotifications(client: RoomClient): Promise<string[]> {
-  return client.background.evaluate(() => window.mockPlatform.shownNotifications());
+  await uploadBrowserFile(page, importButton(page), 'snapshot.json', text);
 }
 
 function snapshotSection(page: Page): Locator {

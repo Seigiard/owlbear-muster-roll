@@ -1,8 +1,10 @@
+import { isFocused } from './support/repeat-blocks';
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { z } from 'zod';
-import type { JsonValue } from '@/core/json';
 import {
+  simulateBackgroundMessage as postToWindow,
+  watchWire,
   ABSENT,
   ADD,
   openBackground,
@@ -12,8 +14,8 @@ import {
   storedCell,
   type StoredRecord,
 } from './support/room';
+import type { JsonValue } from '@/core/json';
 
-const CHANNEL = 'app.muster-roll/ui';
 const BAD_NUMBER = 'Нужно число';
 const TOO_LONG = 'Слишком длинно';
 
@@ -694,19 +696,6 @@ async function openSheet(
   return background;
 }
 
-async function isFocused(locator: Locator): Promise<boolean> {
-  return locator.evaluate((element) => element === document.activeElement);
-}
-
-async function watchWire(page: Page): Promise<void> {
-  await page.evaluate((channel) => {
-    window.wireTexts = [];
-    window.mockPlatform.broadcast.onMessage(channel, (event) => {
-      window.wireTexts.push(JSON.stringify(event.data));
-    });
-  }, CHANNEL);
-}
-
 async function fieldPatches(page: Page): Promise<FieldPatch[]> {
   const texts = await page.evaluate(() => window.wireTexts);
 
@@ -733,16 +722,6 @@ async function commandFromElsewhere(
     id: `elsewhere-${fieldId}`,
     command: { type: 'field-patch', sheetId: 'brok', target, fieldId, value },
   });
-}
-
-async function postToWindow(page: Page, message: JsonValue): Promise<void> {
-  await page.evaluate(
-    ([channel, text]) => {
-      const data = JSON.parse(text);
-      void window.mockPlatform.broadcast.sendMessage(channel, data, { destination: 'LOCAL' });
-    },
-    [CHANNEL, JSON.stringify(message)] as const,
-  );
 }
 
 async function messageBelow(page: Page, control: Locator, text: string): Promise<boolean> {

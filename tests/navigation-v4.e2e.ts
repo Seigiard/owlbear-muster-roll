@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { clickContextMenuItem } from './support/context-menu';
 import type { Page } from '@playwright/test';
 import {
   openBackground,
@@ -131,12 +132,7 @@ async function openV4Room(
 }
 
 async function clickOpen(background: Page, tokenId: string): Promise<void> {
-  const clicked = await background.evaluate(
-    ([item, token]) => window.mockPlatform.clickContextMenuItem(item, [token]),
-    [OPEN_ITEM, tokenId] as const,
-  );
-
-  expect(clicked).toBe(true);
+  await clickContextMenuItem(background, OPEN_ITEM, tokenId);
 }
 
 function cell(page: Page, scope: string) {

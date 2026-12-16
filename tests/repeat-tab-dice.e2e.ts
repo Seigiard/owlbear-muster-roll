@@ -1,11 +1,5 @@
-import { expect, test } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
-
-import { copy } from '@/copy';
-
-import { fixtureSnapshotBlocks, fixtureSnapshotCells } from './support/block-fixtures';
-import { installBrowserFileAccessFake, queueBrowserFile } from './support/file-access';
 import {
+  shownNotifications,
   connectionIdOf,
   openClientBackground,
   openClientWindow,
@@ -14,6 +8,12 @@ import {
   type ClientParams,
   type RoomClient,
 } from './support/room';
+import { expect, test } from '@playwright/test';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
+
+import { fixtureSnapshotBlocks, fixtureSnapshotCells } from './support/block-fixtures';
+import { openBuilderPreview as openSharedBuilderPreview } from './support/builder';
+import { sheetTab } from './support/sheet-tabs';
 
 const GM: ClientParams = {
   client: 'repeat-tab-dice',
@@ -190,24 +190,17 @@ async function openRoom(context: BrowserContext, params = GM): Promise<RoomClien
 }
 
 async function openBuilderPreview(page: Page): Promise<Locator> {
-  await installBrowserFileAccessFake(page);
-  await page.goto('/builder.html');
-  await queueBrowserFile(page, 'repeat-tab-dice.json', JSON.stringify(PRESET));
-  await page.getByRole('button', { name: /^Пресет/ }).click();
-  await page.getByRole('menuitem', { name: /Открыть/ }).click();
-  await queueBrowserFile(page, 'repeat-tab-dice-snapshot.json', JSON.stringify(PREVIEW_SNAPSHOT));
-  await page.getByRole('button', { name: /^Снимок/ }).click();
-  await page.getByRole('menuitem', { name: /Открыть/ }).click();
-  const frame = page.locator('[data-preview-frame]');
+  const frame = await openSharedBuilderPreview(
+    page,
+    'repeat-tab-dice.json',
+    JSON.stringify(PRESET),
+    'repeat-tab-dice-snapshot.json',
+    JSON.stringify(PREVIEW_SNAPSHOT),
+  );
+
   await expect(sheetTab(frame, 'Alpha')).toBeVisible();
 
   return frame;
-}
-
-function sheetTab(root: Page | Locator, name: string): Locator {
-  return root
-    .getByRole('tablist', { name: copy.label.sheetTabs })
-    .getByRole('tab', { name, exact: true });
 }
 
 function diceButton(root: Page | Locator): Locator {
@@ -216,8 +209,4 @@ function diceButton(root: Page | Locator): Locator {
 
 function messageUnder(dice: Locator): Locator {
   return dice.locator('xpath=following-sibling::span[@aria-live]');
-}
-
-async function shownNotifications(client: RoomClient): Promise<string[]> {
-  return client.background.evaluate(() => window.mockPlatform.shownNotifications());
 }

@@ -6,6 +6,7 @@ import type { Locator, Page } from '@playwright/test';
 import type { Preset, PresetCell, PresetSection } from '@/core/preset';
 import { recordSchema } from '@/core/records';
 import { encodeSnapshotFile, snapshotFileSchema, type SnapshotFile } from '@/core/snapshot-file';
+import { chooseOpenBuilderFile } from './support/builder';
 import { renderedColor, tokenColor } from './support/colors';
 import { installBrowserFileAccessFake, queueBrowserFile } from './support/file-access';
 
@@ -848,13 +849,7 @@ async function openSnapshot(page: Page, text: string): Promise<void> {
 
   await expect(block).toBeVisible();
   await block.click();
-  const menu = page.getByRole('menu');
-  const openAnother = menu.getByRole('menuitem', { name: 'Открыть другой файл…' });
-  await (
-    (await openAnother.count()) === 1
-      ? openAnother
-      : menu.getByRole('menuitem', { name: 'Открыть файл…' })
-  ).click();
+  await chooseOpenBuilderFile(page.getByRole('menu'));
 }
 
 async function openEditingPreview(page: Page): Promise<void> {

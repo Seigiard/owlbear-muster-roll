@@ -1,16 +1,18 @@
-import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { copy } from '@/copy';
 import type { JsonValue } from '@/core/json';
-import { snapshotFileSchema, type SnapshotFile } from '@/core/snapshot-file';
 import { fixtureSnapshotBlocks, fixtureSnapshotCells } from './support/block-fixtures';
 import { installBrowserFileAccessFake, queueBrowserFile } from './support/file-access';
 import {
-  openClientBackground,
+  downloadBuilderSnapshot,
+  openBuilderPreview as openSharedBuilderPreview,
+} from './support/builder';
+import {
+  openClientBackgroundWithVisibleTabs,
   openClientWindow,
+  openClient as openRoomClient,
   record,
-  seedStorage,
   storedData,
   storedRecords,
   watchCommands,
@@ -18,6 +20,7 @@ import {
   type ClientParams,
   type StoredRecord,
 } from './support/room';
+import { sheetTab, sheetTabs } from './support/sheet-tabs';
 
 const UI_CHANNEL = 'app.muster-roll/ui';
 const COMMAND_TIMEOUT_MS = 16_000;
@@ -755,18 +758,33 @@ test('deleting the final Builder preview block retains add and opens its replace
   await expectFirstBuilderBlockOpen(page, frame);
 });
 
+async function openUnseededClient(
+  context: BrowserContext,
+  params: ClientParams,
+): Promise<{ window: Page; background: Page }> {
+  const client = await openClientBackgroundWithVisibleTabs(
+    context,
+    params,
+    await openClientWindow(context, params),
+  );
+
+  return { window: client.window, background: client.background };
+}
+
 async function openSeededClient(
   context: BrowserContext,
   params: ClientParams,
   records: readonly StoredRecord[] = RECORDS,
   preset: RepeatTabsPreset = PRESET,
 ): Promise<{ window: Page; background: Page }> {
-  const window = await openClientWindow(context, params);
-  await seedStorage(window, records, JSON.stringify(preset), params.device);
-  const background = await openClientBackground(context, params);
-  await expect(sheetTabs(window)).toBeVisible();
+  const client = await openRoomClient(context, params, {
+    records,
+    presetText: JSON.stringify(preset),
+  });
 
-  return { window, background };
+  await expect(sheetTabs(client.window)).toBeVisible();
+
+  return { window: client.window, background: client.background };
 }
 
 async function openBuilderPreview(
@@ -774,35 +792,13 @@ async function openBuilderPreview(
   snapshot: JsonValue,
   preset: RepeatTabsPreset = PRESET,
 ): Promise<Locator> {
-  await installBrowserFileAccessFake(page);
-  await page.goto('/builder.html');
-  await queueBrowserFile(page, 'repeat-tabs.json', JSON.stringify(preset));
-  await page.getByRole('button', { name: /^Пресет/ }).click();
-  await page.getByRole('menuitem', { name: /Открыть/ }).click();
-  await queueBrowserFile(page, 'repeat-tabs-snapshot.json', JSON.stringify(snapshot));
-  await page.getByRole('button', { name: /^Снимок/ }).click();
-  await page.getByRole('menuitem', { name: /Открыть/ }).click();
-
-  return page.locator('[data-preview-frame]');
-}
-
-async function openUnseededClient(
-  context: BrowserContext,
-  params: ClientParams,
-): Promise<{ window: Page; background: Page }> {
-  const window = await openClientWindow(context, params);
-  const background = await openClientBackground(context, params);
-  await expect(sheetTabs(window)).toBeVisible();
-
-  return { window, background };
-}
-
-function sheetTabs(root: Page | Locator): Locator {
-  return root.getByRole('tablist', { name: copy.label.sheetTabs });
-}
-
-function sheetTab(root: Page | Locator, name: string): Locator {
-  return sheetTabs(root).getByRole('tab', { name, exact: true });
+  return openSharedBuilderPreview(
+    page,
+    'repeat-tabs.json',
+    JSON.stringify(preset),
+    'repeat-tabs-snapshot.json',
+    JSON.stringify(snapshot),
+  );
 }
 
 async function tabNames(root: Page | Locator): Promise<string[]> {
@@ -860,15 +856,6 @@ async function expectFirstBuilderBlockOpen(
       links: [],
     },
   });
-}
-
-async function downloadBuilderSnapshot(page: Page): Promise<SnapshotFile> {
-  const downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: /^Снимок/ }).click();
-  await page.getByRole('menuitem', { name: 'Скачать копию' }).click();
-  const download = await downloading;
-
-  return snapshotFileSchema.parse(JSON.parse(readFileSync(await download.path(), 'utf8')));
 }
 
 async function sentCommandId(page: Page, type: string): Promise<string> {

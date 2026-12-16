@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import {
+  openClientWithPreset,
+  strength,
   addPartyMember,
-  connectionIdOf,
   deviceKeys,
   npcBlock,
   openClientBackground,
   openClientWindow,
   pcSheet,
   record,
-  seedStorage,
   syncRead,
   type ClientParams,
   type RoomClient,
@@ -414,15 +414,7 @@ async function openClient(
   params: ClientParams,
   records: readonly StoredRecord[] | null,
 ): Promise<RoomClient> {
-  const window = await openClientWindow(context, params);
-
-  if (records !== null) {
-    await seedStorage(window, records, PRESET_TEXT, params.device);
-  }
-
-  const background = await openClientBackground(context, params);
-
-  return { window, background, connectionId: connectionIdOf(params) };
+  return openClientWithPreset(context, params, records, PRESET_TEXT);
 }
 
 // The role belongs to the background, which owns the replica.
@@ -435,10 +427,6 @@ async function setRole(client: RoomClient, role: 'GM' | 'PLAYER'): Promise<void>
 // The first field of an NPC repeat block has no label before it, so its id names it.
 function npcNames(page: Page): Locator {
   return page.getByRole('tabpanel').getByRole('textbox', { name: 'npc_name' });
-}
-
-function strength(page: Page): Locator {
-  return page.getByRole('tabpanel').getByRole('textbox', { name: 'Сила', exact: true });
 }
 
 function confirmation(page: Page, name: string): Locator {

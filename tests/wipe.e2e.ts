@@ -1,9 +1,6 @@
-import { expect, test } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
-import { deflateSync, inflateSync, strFromU8, strToU8 } from 'fflate';
-import { z } from 'zod';
-import type { JsonValue } from '@/core/json';
 import {
+  shownNotifications,
+  openClient as openRoomClient,
   ADD,
   connectionIdOf,
   EXAMPLE_PRESET_TEXT,
@@ -17,6 +14,12 @@ import {
   type RoomClient,
   type StoredRecord,
 } from './support/room';
+import { expect, test } from '@playwright/test';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
+import { deflateSync, inflateSync, strFromU8, strToU8 } from 'fflate';
+import { z } from 'zod';
+import { uploadFile as uploadBrowserFile } from './support/file-access';
+import type { JsonValue } from '@/core/json';
 
 // CAP-31, AD-9, AD-12: the copy of EXPERIENCE.md and the room copy key, written out by hand.
 const KEY = 'app.muster-roll/snapshot';
@@ -263,10 +266,7 @@ async function openGm(
 }
 
 async function openPlayer(context: BrowserContext): Promise<RoomClient> {
-  const window = await openClientWindow(context, PLAYER);
-  const background = await openClientBackground(context, PLAYER);
-
-  return { window, background, connectionId: connectionIdOf(PLAYER) };
+  return openRoomClient(context, PLAYER);
 }
 
 // The version 1 room copy in the room metadata, and the old and other-room keys on one device.
@@ -363,17 +363,10 @@ function confirmation(page: Page): Locator {
 }
 
 async function uploadPreset(page: Page, text: string): Promise<void> {
-  const choosing = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: UPLOAD }).first().click();
-  const chooser = await choosing;
-  await chooser.setFiles({
-    name: 'preset.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(text),
-  });
-}
-
-// The background shows the notifications of its client.
-async function shownNotifications(client: RoomClient): Promise<string[]> {
-  return client.background.evaluate(() => window.mockPlatform.shownNotifications());
+  await uploadBrowserFile(
+    page,
+    page.getByRole('button', { name: UPLOAD }).first(),
+    'preset.json',
+    text,
+  );
 }

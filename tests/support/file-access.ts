@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { Result } from 'better-result';
 
 export type TestFileAccessCapability = 'open-only' | 'write-and-follow';
@@ -147,6 +147,22 @@ export async function installBrowserFileAccessFake(page: Page): Promise<void> {
         text: '',
         lastModified: nextModifiedAt,
       });
+  });
+}
+
+export async function uploadFile(
+  page: Page,
+  button: Locator,
+  name: string,
+  text: string,
+): Promise<void> {
+  const choosing = page.waitForEvent('filechooser');
+  await button.click();
+  const chooser = await choosing;
+  await chooser.setFiles({
+    name,
+    mimeType: 'application/json',
+    buffer: Buffer.from(text),
   });
 }
 

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
-import { UI_CHANNEL } from '@/core/ui-messages';
 import {
+  readProjection,
   ADD,
   connectionIdOf,
   openClientBackground,
@@ -207,33 +207,7 @@ async function openClient(
 
 // The engine's own answer to a projection request: its sync state.
 async function syncRead(page: Page): Promise<SyncRead> {
-  return page.evaluate(
-    (channel) =>
-      new Promise<SyncRead>((resolve) => {
-        const nonce = `read-${Date.now()}`;
+  const { state, firstCatchUpDone, gmLink, role } = (await readProjection(page)).sync;
 
-        const stop = window.mockPlatform.broadcast.onMessage(channel, (event) => {
-          const message = Object(event.data);
-
-          if (message.t !== 'projection' || message.nonce !== nonce || message.i !== message.n) {
-            return;
-          }
-
-          stop();
-          resolve({
-            state: String(message.sync.state),
-            firstCatchUpDone: Boolean(message.sync.firstCatchUpDone),
-            gmLink: String(message.sync.gmLink),
-            role: String(message.sync.role),
-          });
-        });
-
-        void window.mockPlatform.broadcast.sendMessage(
-          channel,
-          { t: 'projection-request', nonce },
-          { destination: 'LOCAL' },
-        );
-      }),
-    UI_CHANNEL,
-  );
+  return { state, firstCatchUpDone, gmLink, role };
 }

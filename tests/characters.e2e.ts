@@ -5,8 +5,9 @@ import type { JsonValue } from '@/core/json';
 import { blockDataSchema } from '@/core/records';
 import { cssValue } from './support/colors';
 import {
+  reloadClient as reloadRoom,
+  simulateBackgroundMessage as postToWindow,
   ADD,
-  openBackground,
   openRoom,
   sheetRecords,
   syncRead,
@@ -412,13 +413,6 @@ function openWithSheets(
   return openRoom(page, context, sheets.flatMap(sheetRecords));
 }
 
-async function reloadRoom(page: Page, context: BrowserContext, background: Page): Promise<void> {
-  await background.close();
-  await page.reload();
-  await openBackground(context);
-  await expect(page.getByRole('button', { name: ADD })).toBeVisible();
-}
-
 async function storedTexts(page: Page, form: string): Promise<string[]> {
   return page.evaluate(
     ([prefix, start]) =>
@@ -476,17 +470,6 @@ async function lastDelta(page: Page): Promise<Delta | undefined> {
   });
 
   return deltas.at(-1);
-}
-
-// Plays the background's part: the window cannot tell this message from one the engine sent.
-async function postToWindow(page: Page, message: JsonValue): Promise<void> {
-  await page.evaluate(
-    ([channel, text]) => {
-      const data = JSON.parse(text);
-      void window.mockPlatform.broadcast.sendMessage(channel, data, { destination: 'LOCAL' });
-    },
-    [CHANNEL, JSON.stringify(message)] as const,
-  );
 }
 
 async function savedAfterSettling(page: Page): Promise<Saved> {
