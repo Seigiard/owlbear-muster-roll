@@ -28,12 +28,12 @@ export type DocSection = Omit<PresetSection, 'rows'> & { uid: string; rows: read
 
 export type DocTab = Omit<PresetTab, 'sections'> & { uid: string; sections: readonly DocSection[] };
 
-export type DocSheetSet = Omit<SheetSetTemplate, 'tabs'> & {
+type DocSheetSet = Omit<SheetSetTemplate, 'tabs'> & {
   uid: string;
   tabs: readonly DocTab[];
 };
 
-export type DocSingleSheet = Omit<SingleSheetTemplate, 'tabs'> & {
+type DocSingleSheet = Omit<SingleSheetTemplate, 'tabs'> & {
   uid: string;
   tabs: readonly DocTab[];
 };
@@ -47,14 +47,14 @@ export type BuilderDocument = {
   originRepeatIds?: ReadonlyMap<string, string>;
 };
 
-export type SerializedOriginRepeatId = {
+type SerializedOriginRepeatId = {
   path: readonly number[];
   id: string;
 };
 
 export type CellKind = PresetCell['kind'];
 
-export type TemplateKind = 'set' | 'single';
+type TemplateKind = 'set' | 'single';
 
 // The tree's first item. The window has no uid of its own, as a preset has one window at most.
 export const WINDOW_UID = 'window';
@@ -87,7 +87,7 @@ export const EMPTY_DOCUMENT: BuilderDocument = { templates: [] };
 let uidCounter = 0;
 
 // Uids live only in one page load, so a counter keeps them unique.
-export function mintUid(): string {
+function mintUid(): string {
   uidCounter += 1;
 
   return `n${uidCounter}`;
@@ -366,22 +366,6 @@ export function templateOf(document: BuilderDocument, uid: string): DocTemplate 
     : (document.templates[path.template] ?? null);
 }
 
-export function findTemplate(document: BuilderDocument, uid: string): DocTemplate | null {
-  return document.templates.find((template) => template.uid === uid) ?? null;
-}
-
-export function findTab(document: BuilderDocument, uid: string): DocTab | null {
-  const path = locate(document, uid);
-
-  return path?.kind === 'tab' ? (document.templates[path.template]?.tabs[path.tab] ?? null) : null;
-}
-
-export function findSection(document: BuilderDocument, uid: string): DocSection | null {
-  const path = locate(document, uid);
-
-  return path?.kind === 'section' ? sectionOf(document.templates[path.template], path) : null;
-}
-
 export function findCell(document: BuilderDocument, uid: string): DocCell | null {
   const path = locate(document, uid);
 
@@ -391,14 +375,14 @@ export function findCell(document: BuilderDocument, uid: string): DocCell | null
 }
 
 // A section of a template by its tab and its index in that tab.
-export type SectionSpot = { tab: number; section: number };
+type SectionSpot = { tab: number; section: number };
 
-export function sectionOf(template: DocTemplate | undefined, spot: SectionSpot): DocSection | null {
+function sectionOf(template: DocTemplate | undefined, spot: SectionSpot): DocSection | null {
   return template?.tabs[spot.tab]?.sections[spot.section] ?? null;
 }
 
 // Every section of a template across its tabs, in tab order.
-export function templateSections(template: DocTemplate): DocSection[] {
+function templateSections(template: DocTemplate): DocSection[] {
   return template.tabs.flatMap((tab) => tab.sections);
 }
 
@@ -480,7 +464,7 @@ function physicalRepeatPath(
 
 // The ids that share a scope with a token cell. Token and repeat ids are not formula fields, but
 // they still need distinct suggestions in the builder.
-export function scopeIds(template: DocTemplate, spot: SectionSpot): Set<string> {
+function scopeIds(template: DocTemplate, spot: SectionSpot): Set<string> {
   const own = sectionOf(template, spot);
 
   const sections =
@@ -769,7 +753,7 @@ export function nameFieldCandidates(template: DocTemplate): string[] {
   return repeatNameFieldCandidates(template, { kind: 'template', template: 0 });
 }
 
-export type RepeatItemPath = Extract<ItemPath, { kind: 'template' | 'tab' | 'section' | 'row' }>;
+type RepeatItemPath = Extract<ItemPath, { kind: 'template' | 'tab' | 'section' | 'row' }>;
 
 type ScopedRepeatItemPath = Exclude<RepeatItemPath, { kind: 'template' }>;
 

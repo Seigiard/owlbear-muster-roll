@@ -34,6 +34,6 @@ export function rollNotificationText(
   return text.roll(roll.roller, sheet, roll.cell, result);
 }
 
-export function formatRollNumber(value: number): string {
+function formatRollNumber(value: number): string {
   return NUMBER_FORMAT.format(value);
 }

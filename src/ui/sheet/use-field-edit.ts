@@ -17,7 +17,7 @@ import type { CommandOutcomePromise, ReplicaClient } from '@/ui/replica-client';
 
 import type { LocalFieldValues } from './local-field-values';
 
-export type FieldFlushes = {
+type FieldFlushes = {
   // Returns the function that takes the flush back out.
   register: (flush: () => void) => () => void;
   flushAll: () => void;
@@ -42,7 +42,7 @@ export type FieldPlace = {
 
 export type FieldErrorKind = 'bad-number' | 'too-long';
 
-export type TextFieldEdit = {
+type TextFieldEdit = {
   text: string;
   error: FieldErrorKind | null;
   onFocus: () => void;
@@ -51,9 +51,9 @@ export type TextFieldEdit = {
   onKeyDown: (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
 };
 
-export type CheckFieldEdit = { checked: boolean; onToggle: () => void };
+type CheckFieldEdit = { checked: boolean; onToggle: () => void };
 
-export type SelectFieldEdit = { value: string; onChange: (value: string) => void };
+type SelectFieldEdit = { value: string; onChange: (value: string) => void };
 
 type FieldArguments = {
   place: FieldPlace;

@@ -18,13 +18,7 @@ import {
   type Phase,
 } from '@/replica/catch-up-table';
 
-export { catchUpTable, livenessTable } from '@/replica/catch-up-table';
-
-export type { Effect, Event, LivenessEvent, LivenessPhase, Phase } from '@/replica/catch-up-table';
-
-export type { CatchUpTiming } from '@/replica/catch-up-table';
-
-export type { CatchUpTrigger, PartyMember } from '@/replica/catch-up-table';
+export type { PartyMember } from '@/replica/catch-up-table';
 
 export type CatchUpTimer =
   | { readonly kind: 'catch-up' }
@@ -54,9 +48,9 @@ export type CatchUpDecision =
       readonly hadData: boolean;
     };
 
-export type CatchUpView = Omit<SyncState, 'role'>;
+type CatchUpView = Omit<SyncState, 'role'>;
 
-export type CatchUpOptions = {
+type CatchUpOptions = {
   readonly timing: CatchUpTiming;
   readonly random: () => number;
   readonly newId: () => string;

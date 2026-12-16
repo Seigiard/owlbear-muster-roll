@@ -13,10 +13,10 @@ import {
 // CAP-25, AD-24: a field id rename and the formulas that follow it.
 
 // A cell of a template by position.
-export type TemplateCellPlace = TemplateRowPlace & { cellIndex: number };
+type TemplateCellPlace = TemplateRowPlace & { cellIndex: number };
 
 // The template after the rename, and how many formulas changed.
-export type FieldRename = { template: Template; formulas: number };
+type FieldRename = { template: Template; formulas: number };
 
 const DIGIT = /[0-9]/;
 

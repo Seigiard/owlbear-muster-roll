@@ -202,7 +202,7 @@ const roomMessageSchema = z.discriminatedUnion('t', [
   resetSchema,
 ]);
 
-export type CommitMessage = z.infer<typeof commitSchema>;
+type CommitMessage = z.infer<typeof commitSchema>;
 
 export type EditId = z.infer<typeof editIdSchema>;
 
@@ -210,19 +210,17 @@ export type ProposeMessage = z.infer<typeof proposeSchema>;
 
 export type RejectMessage = z.infer<typeof rejectSchema>;
 
-export type RejectReason = RejectMessage['reason'];
-
-export type StateRequestMessage = z.infer<typeof stateRequestSchema>;
+type StateRequestMessage = z.infer<typeof stateRequestSchema>;
 
 export type StateMessage = z.infer<typeof stateSchema>;
 
-export type PingMessage = z.infer<typeof pingSchema>;
+type PingMessage = z.infer<typeof pingSchema>;
 
 export type AliveMessage = z.infer<typeof aliveSchema>;
 
 export type RollMessage = z.infer<typeof rollSchema>;
 
-export type ResetMessage = z.infer<typeof resetSchema>;
+type ResetMessage = z.infer<typeof resetSchema>;
 
 // What a roll carries apart from the envelope.
 export type RollContent = Omit<RollMessage, 'v' | 'g' | 't'>;
@@ -230,7 +228,7 @@ export type RollContent = Omit<RollMessage, 'v' | 'g' | 't'>;
 export type RoomMessage = z.infer<typeof roomMessageSchema>;
 
 // `newer-version` asks the UI for a reload. The other two are dropped in silence.
-export type RoomMessageFailure = 'invalid-message' | 'older-version' | 'newer-version';
+type RoomMessageFailure = 'invalid-message' | 'older-version' | 'newer-version';
 
 export function parseRoomMessage(candidate: JsonValue): Result<RoomMessage, RoomMessageFailure> {
   const envelope = envelopeSchema.safeParse(candidate);
@@ -277,7 +275,7 @@ export function admitRoomMessage(
 }
 
 // A commit as sent: `acks` goes only with a commit that answers proposals.
-export type CommitEnvelope = Omit<CommitMessage, 'acks'> & { acks?: EditId[] };
+type CommitEnvelope = Omit<CommitMessage, 'acks'> & { acks?: EditId[] };
 
 // The envelope of a commit with no records and no acks, measured by the size splitter.
 export function commitEnvelope(generation: Generation): CommitEnvelope {
@@ -310,7 +308,7 @@ export function proposeMessages(generation: Generation, record: VersionedRecord)
 }
 
 // Why a GM client rejects a proposal: `stale` always carries the GM's current record, `denied` none.
-export type RejectAnswer = { reason: 'denied' } | { reason: 'stale'; current: VersionedRecord };
+type RejectAnswer = { reason: 'denied' } | { reason: 'stale'; current: VersionedRecord };
 
 export function rejectMessage(
   generation: Generation,

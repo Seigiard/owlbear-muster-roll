@@ -18,15 +18,15 @@ import type { Generation } from '@/core/storage-key';
 const RAW_GROUP_BYTES = MESSAGE_BYTE_LIMIT * 4;
 
 // A group holds up to RAW_GROUP_BYTES and one more record, so an honest answer stays far below.
-export const STATE_INFLATED_BYTE_LIMIT = RAW_GROUP_BYTES * 2;
+const STATE_INFLATED_BYTE_LIMIT = RAW_GROUP_BYTES * 2;
 
 const stateRecordsSchema = z.array(recordSchema);
 
 // `skipped` holds the keys of records that do not fit one message even alone. Input refuses such a
 // record, so one here is broken.
-export type StateAnswer = { messages: StateMessage[]; skipped: string[] };
+type StateAnswer = { messages: StateMessage[]; skipped: string[] };
 
-export type StateRecordsFailure = 'invalid-records';
+type StateRecordsFailure = 'invalid-records';
 
 type EncodedPart = { records: string };
 

@@ -144,7 +144,7 @@ export function useTabKeyEntersAtSelection(): void {
 
 // A mouse wheel has only a vertical delta. A trackpad or a tilt wheel that has a horizontal one
 // already scrolls the row by itself.
-export function scrollSideways(event: ReactWheelEvent<HTMLDivElement>): void {
+function scrollSideways(event: ReactWheelEvent<HTMLDivElement>): void {
   if (event.deltaX !== 0 || event.deltaY === 0) {
     return;
   }

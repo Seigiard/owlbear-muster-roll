@@ -22,7 +22,7 @@ import type { StorageFailure, StoragePort } from '@/platform/ports';
 
 export type RecordStoreFailure = RecordFailure | StorageFailure | StorageKeyFailure;
 
-export type GenerationLoad = { records: VersionedRecord[]; corruptKeys: string[] };
+type GenerationLoad = { records: VersionedRecord[]; corruptKeys: string[] };
 
 export type RecordStore = {
   write: (

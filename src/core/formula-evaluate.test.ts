@@ -14,7 +14,7 @@ import {
 } from '@/core/formula-evaluate';
 import type { TemplateLayout, TemplateRowPlace } from '@/core/preset';
 import { Result } from 'better-result';
-import type { FieldValues } from '@/core/sheet-values';
+import type { FieldValueMap } from '@/core/sheet-values';
 
 // Sections: 0 the sheet grid, 1 attacks (repeat), 2 inventory (repeat), 3 a dice row with no field.
 // `bonus` sits in the attack row and in the grid row named `level`. `weight` only in inventory.
@@ -75,11 +75,11 @@ const TEMPLATE: TemplateLayout = {
 const DICE_ROW: TemplateRowPlace = { tabIndex: 0, sectionIndex: 3, rowIndex: 0 };
 const ATTACK_ROW: TemplateRowPlace = { tabIndex: 0, sectionIndex: 1, rowIndex: 0 };
 const LEVEL_ROW: TemplateRowPlace = { tabIndex: 0, sectionIndex: 0, rowIndex: 6 };
-const NO_VALUES: FieldValues = new Map();
+const NO_VALUES: FieldValueMap = new Map();
 
 // plain rows of the sheet by row id. `weight` here belongs to no sheet row, so it must never be
 // read. `old` is a row a preset change removed from the template.
-const SHEET: ReadonlyMap<string, FieldValues> = new Map<string, FieldValues>([
+const SHEET: ReadonlyMap<string, FieldValueMap> = new Map<string, FieldValueMap>([
   ['str', new Map([['str', 14]])],
   ['str_tired', new Map([['str_tired', 2]])],
   ['dex', new Map([['dex', 3]])],
@@ -95,16 +95,16 @@ const SHEET: ReadonlyMap<string, FieldValues> = new Map<string, FieldValues>([
   ['old', new Map([['old', 5]])],
 ]);
 
-const ATTACK_INSTANCE: FieldValues = new Map<string, string | number>([
+const ATTACK_INSTANCE: FieldValueMap = new Map<string, string | number>([
   ['attack', 'Меч'],
   ['bonus', 5],
 ]);
 
-function sheetWith(rowId: string, values: FieldValues): (id: string) => FieldValues {
+function sheetWith(rowId: string, values: FieldValueMap): (id: string) => FieldValueMap {
   return (id) => (id === rowId ? values : (SHEET.get(id) ?? NO_VALUES));
 }
 
-function sheetRow(rowId: string): FieldValues {
+function sheetRow(rowId: string): FieldValueMap {
   return SHEET.get(rowId) ?? NO_VALUES;
 }
 
@@ -211,7 +211,7 @@ describe('evaluateFormula', () => {
       Result.ok({ roll: 14, faces: [1, 10, 3], target: 2, targetFaces: [2], outcome: 'failure' }),
     );
   });
-  test.each<[string, FieldValues, number]>([
+  test.each<[string, FieldValueMap, number]>([
     ['checked', new Map([['bless', true]]), 8],
     ['unchecked', new Map([['bless', false]]), 7],
     ['with no key', NO_VALUES, 7],
@@ -225,7 +225,7 @@ describe('evaluateFormula', () => {
       Result.ok({ roll: expected, faces: [7], target: null, targetFaces: [], outcome: null }),
     );
   });
-  test.each<[string, string, FieldValues]>([
+  test.each<[string, string, FieldValueMap]>([
     ['an empty number field', 'str', NO_VALUES],
     ['an empty text field', 'note', NO_VALUES],
     ['a text field of letters', 'note', new Map([['note', 'abc']])],
@@ -261,7 +261,7 @@ describe('evaluateFormula', () => {
     // #then
     expect(result).toEqual(Result.err({ code: 'field', fieldId: id }));
   });
-  test.each<[string, TemplateRowPlace, FieldValues]>([
+  test.each<[string, TemplateRowPlace, FieldValueMap]>([
     ['a non-repeat row', DICE_ROW, NO_VALUES],
     ['another repeat section', ATTACK_ROW, ATTACK_INSTANCE],
   ])('a repeat field used from %s gives the field error naming it', (_case, from, ownRow) => {
@@ -310,7 +310,7 @@ describe('evaluateFormula', () => {
       ],
     };
 
-    const block: FieldValues = new Map<string, number | string>([
+    const block: FieldValueMap = new Map<string, number | string>([
       ['attack', 'Лук'],
       ['bonus', 3],
       ['range', 2],

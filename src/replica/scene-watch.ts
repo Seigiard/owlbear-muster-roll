@@ -6,7 +6,7 @@ import type { Schedule } from '@/platform/ports';
 
 export type SceneWatch = { stop: () => void };
 
-export type SceneWatchHandlers = {
+type SceneWatchHandlers = {
   report?: FailureReporter;
   signal: AbortSignal;
   schedule: Schedule;

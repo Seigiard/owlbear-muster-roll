@@ -28,7 +28,7 @@ import {
 import type { VersionedRecord } from '@/core/records';
 import { rowShownTo } from '@/core/visibility';
 import { repeatBlockName } from '@/core/sheets';
-import { repeatBlocks, rowValues, sectionTitle, type FieldValues } from '@/core/sheet-values';
+import { repeatBlocks, rowValues, sectionTitle, type FieldValueMap } from '@/core/sheet-values';
 import type { Command } from '@/core/ui-messages';
 import { copy } from '@/copy';
 import { Button } from '@/ui/primitives/button';
@@ -106,7 +106,7 @@ type PlainContentProps = Omit<SheetSectionProps, 'templateTitle'>;
 type SheetRow = {
   key: string;
   cells: readonly PresetCell[];
-  values: FieldValues;
+  values: FieldValueMap;
   place: FieldPlace | null;
   dice: DiceRow;
   pending: RowPending;
@@ -1000,7 +1000,7 @@ function placeOf(
 function valuesOfBlock(
   records: ReadonlyMap<string, VersionedRecord>,
   block: BlockAddress,
-): FieldValues {
+): FieldValueMap {
   const parent = parentOf(block);
   const sectionId = sectionIdOf(block);
   const instanceId = blockIdOf(block);

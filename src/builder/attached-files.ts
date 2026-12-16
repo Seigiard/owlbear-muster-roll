@@ -1,6 +1,6 @@
 import type { FileContents, FileReference } from '@/core/file-access';
 
-export type AttachedFileStatus =
+type AttachedFileStatus =
   | { kind: 'synchronized' }
   | { kind: 'saved' }
   | { kind: 'blocked' }
@@ -15,12 +15,12 @@ export type AttachedFile = {
   status: AttachedFileStatus;
 };
 
-export type FileConflict = {
+type FileConflict = {
   contents: FileContents;
   canonicalText: string;
 };
 
-export type AttachedFileState = {
+type AttachedFileState = {
   file: AttachedFile | null;
   lastText: string | null;
   lastDocumentText: string | null;
@@ -37,7 +37,7 @@ export type AttachedFilesState = {
   snapshot: AttachedFileState;
 };
 
-export type AttachedFilesAction =
+type AttachedFilesAction =
   | {
       type: 'attach';
       kind: keyof AttachedFilesState;
@@ -93,7 +93,7 @@ export type AttachedFilesAction =
       documentText: string;
     };
 
-export function emptyAttachedFileState(): AttachedFileState {
+function emptyAttachedFileState(): AttachedFileState {
   return {
     file: null,
     lastText: null,

@@ -32,7 +32,7 @@ export type PresetMigration = {
   last: PlannedWrite[];
 };
 
-export type TemplateScopes = {
+type TemplateScopes = {
   rows: Map<string, PresetFieldCell[]>;
   rowFields: Map<string, { rowId: string; field: PresetFieldCell }>;
   sections: Map<string, PresetFieldCell[]>;
@@ -246,7 +246,7 @@ export function stripToTemplate<Stripped extends Pick<VersionedRecord, 'k' | 'd'
   return sameJson(cells, data.cells) ? record : { ...record, d: { ...data, cells } };
 }
 
-export function keptCells(cells: Cells, fields: readonly PresetFieldCell[]): Cells {
+function keptCells(cells: Cells, fields: readonly PresetFieldCell[]): Cells {
   return Object.fromEntries(
     Object.entries(cells).filter(([id, [value]]) => {
       const field = fields.find((item) => item.id === id);
@@ -356,7 +356,7 @@ export function templateScopes(layout: TemplateLayout): TemplateScopes {
   return scopes;
 }
 
-export function holdsValue(field: PresetFieldCell | undefined, value: FieldValue): boolean {
+function holdsValue(field: PresetFieldCell | undefined, value: FieldValue): boolean {
   return field !== undefined && acceptedFieldValue(field, value).isOk();
 }
 

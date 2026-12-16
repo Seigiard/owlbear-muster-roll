@@ -5,7 +5,7 @@ import { Result } from 'better-result';
 // Keeps String.fromCharCode under the engine's argument limit.
 const BASE64_CHUNK_BYTES = 0x8000;
 
-export type InflateFailure = 'invalid-data' | 'too-large';
+type InflateFailure = 'invalid-data' | 'too-large';
 
 // Text deflated and base64-encoded, as the `preset` record and `state` messages carry it.
 export function deflateToBase64(text: string): string {

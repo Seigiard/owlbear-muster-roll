@@ -62,7 +62,6 @@ export {
   type FakeDiceAnswer,
   type FakeDiceExtension,
   type MockRoom,
-  type MockScene,
 };
 
 const MOCK_PLAYER_ID = 'mock-player';
@@ -110,10 +109,10 @@ export type MockClient = {
 };
 
 // One context menu port call, in the order this page made it.
-export type ContextMenuCall = { kind: 'create' | 'remove'; id: string };
+type ContextMenuCall = { kind: 'create' | 'remove'; id: string };
 
 // One scene label call, read or write, in the order this page made it.
-export type SceneLabelCall = { kind: 'read' | 'write'; itemId: string };
+type SceneLabelCall = { kind: 'read' | 'write'; itemId: string };
 
 export type WindowSizeCall = WindowSize;
 
@@ -768,7 +767,7 @@ export function createMockPlatform(
 }
 
 // The one GM client every test had before rooms had several.
-export function defaultClient(room: MockRoom): MockClient {
+function defaultClient(room: MockRoom): MockClient {
   return {
     room,
     connectionId: MOCK_CONNECTION_ID,

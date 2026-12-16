@@ -13,7 +13,7 @@ export type SnapshotState =
   | { phase: 'asking'; data: string; count: number; sheets: number; digest: string; ask: number }
   | { phase: 'importing'; data: string; outcome: CommandOutcomePromise<undefined>; ask: number };
 
-export type SnapshotAction =
+type SnapshotAction =
   | { type: 'reset' }
   | { type: 'file-error'; message: string }
   | { type: 'check-requested'; data: string; outcome: Promise<CommandOutcome<ErasedCounts>> }

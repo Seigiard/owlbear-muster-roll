@@ -38,7 +38,7 @@ export type SheetSummary = Pick<SheetData, 'set' | 'order'> & { sheetId: string 
 
 // AD-4: who besides a GM may edit a sheet. `per-player`: a player holding a live `acl:` of it.
 // `players-edit`: every player. `none`: no player.
-export type WriteRule = 'per-player' | 'players-edit' | 'none';
+type WriteRule = 'per-player' | 'players-edit' | 'none';
 
 // The field whose root cell names a sheet, with its preset row address.
 export type NameField = { rowId: string; fieldId: string };

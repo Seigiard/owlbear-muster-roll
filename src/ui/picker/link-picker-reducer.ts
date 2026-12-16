@@ -10,7 +10,7 @@ export type PickerFacts = {
   arrived: LinkTarget | null;
 };
 
-export type PickerLabel =
+type PickerLabel =
   | { kind: 'pending' | 'reading' | 'unreadable' | 'unlabelable' }
   | { kind: 'read'; text: string };
 
@@ -31,7 +31,7 @@ type NotifyingAttempt = Omit<WritingAttempt, 'phase'> & { phase: 'notifying' };
 
 type ClosingAttempt = Omit<WaitingAttempt, 'phase'> & { phase: 'closing' };
 
-export type PickerAttempt = WaitingAttempt | WritingAttempt | NotifyingAttempt | ClosingAttempt;
+type PickerAttempt = WaitingAttempt | WritingAttempt | NotifyingAttempt | ClosingAttempt;
 
 export type PickerState = {
   validToken: boolean;
@@ -44,7 +44,7 @@ export type PickerState = {
   closed: boolean;
 };
 
-export type PickerAction =
+type PickerAction =
   | { type: 'facts'; facts: PickerFacts }
   | { type: 'label-read'; result: { text: string | null } | { failed: true } }
   | { type: 'offer'; wanted: boolean }

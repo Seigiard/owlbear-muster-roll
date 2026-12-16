@@ -49,10 +49,10 @@ function assemblyFor(part: ProjectionMessage, current: Assembly | undefined): As
 }
 
 // `urgent` skips the spacing queue, for a window that is closing.
-export type SendCommandOptions = { urgent?: boolean };
+type SendCommandOptions = { urgent?: boolean };
 
 // A roll request as a view makes it. The client adds the id.
-export type RollRequest = Omit<RollRequestMessage, 't' | 'id'>;
+type RollRequest = Omit<RollRequestMessage, 't' | 'id'>;
 
 export type CommandOutcome<Answer> =
   | { kind: 'answered'; answer: Answer }

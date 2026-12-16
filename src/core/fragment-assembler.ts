@@ -9,13 +9,13 @@ export type FragmentAssemblerLimits = {
   retentionMs: number;
 };
 
-export type FragmentAssemblerPart = {
+type FragmentAssemblerPart = {
   i: number;
   n: number;
   record: VersionedRecord;
 };
 
-export type AssemblyOutcome =
+type AssemblyOutcome =
   | { kind: 'complete'; record: VersionedRecord }
   | { kind: 'waiting' }
   | { kind: 'ignored' }
@@ -24,7 +24,7 @@ export type AssemblyOutcome =
       reason: 'too-many-parts' | 'count-mismatch' | 'duplicate-part' | 'too-large';
     };
 
-export type FragmentAssembler = {
+type FragmentAssembler = {
   add: (key: string, part: FragmentAssemblerPart, now: number) => AssemblyOutcome;
   clear: () => void;
 };

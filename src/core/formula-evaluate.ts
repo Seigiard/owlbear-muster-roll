@@ -19,9 +19,9 @@ import {
 } from '@/core/preset';
 import type { FieldValue } from '@/core/records';
 import { Result } from 'better-result';
-import { isChecked, valueText, type FieldValues } from '@/core/sheet-values';
+import { isChecked, valueText, type FieldValueMap } from '@/core/sheet-values';
 
-const NO_VALUES: FieldValues = new Map();
+const NO_VALUES: FieldValueMap = new Map();
 
 // The comparison's left side is the roll and its right side the target. With no comparison the
 // whole tree is the roll, `target` and `outcome` are `null` and `targetFaces` is empty. `faces` are
@@ -43,7 +43,7 @@ export type FieldLookup = (id: string) => number | null;
 
 // The number of sides chosen by a dice-choice field, or `null` for an unknown, empty, non-die or
 // differently typed value. A stale value that is still a die size remains usable.
-export type DiceFieldLookup = (id: string) => number | null;
+type DiceFieldLookup = (id: string) => number | null;
 
 // A value in [0, 1), as `Math.random` returns.
 export type RandomSource = () => number;
@@ -58,9 +58,9 @@ export type DiceTerm = { count: number; sides: number };
 export type DieFace = { sides: number; face: number };
 
 // The values of the plain row named by `rowId`, read from the sheet's root block.
-export type SheetRowValues = (rowId: string) => FieldValues;
+type SheetRowValues = (rowId: string) => FieldValueMap;
 
-export type BlockValues = (scopePath: readonly string[]) => FieldValues | null;
+type BlockValues = (scopePath: readonly string[]) => FieldValueMap | null;
 
 // Walks the Story 1.5 tree in order, left before right, so dice faces come out in tree order. The
 // first failure stops the walk, and the faces rolled so far are discarded.
@@ -245,7 +245,7 @@ export function formulaDiceFieldLookup(
   layout: TemplateLayout,
   from: TemplateRowPlace,
   sheetRow: SheetRowValues,
-  ownBlock: FieldValues = NO_VALUES,
+  ownBlock: FieldValueMap = NO_VALUES,
   blockAt: BlockValues = () => null,
 ): DiceFieldLookup {
   const section = sectionAt(layout, from);
@@ -350,7 +350,7 @@ export function formulaFieldLookup(
   layout: TemplateLayout,
   from: TemplateRowPlace,
   sheetRow: SheetRowValues,
-  ownBlock: FieldValues = NO_VALUES,
+  ownBlock: FieldValueMap = NO_VALUES,
   blockAt: BlockValues = () => null,
 ): FieldLookup {
   const section = sectionAt(layout, from);
@@ -453,9 +453,9 @@ function blockValuesFor(
   layout: TemplateLayout,
   from: TemplateRowPlace,
   scopePath: readonly string[],
-  ownBlock: FieldValues,
+  ownBlock: FieldValueMap,
   blockAt: BlockValues,
-): FieldValues {
+): FieldValueMap {
   const ownScopePath = repeatScopePathAt(layout, from);
 
   if (

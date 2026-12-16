@@ -2,7 +2,7 @@ import type { PreviewThemeName } from '@/ui/themes';
 
 // The builder follows the system colour scheme until the GM flips "Светлая тема". The browser keeps
 // that choice under this key.
-export const THEME_STORAGE_KEY = 'muster-roll-builder-theme';
+const THEME_STORAGE_KEY = 'muster-roll-builder-theme';
 
 const LIGHT_SCHEME_QUERY = '(prefers-color-scheme: light)';
 

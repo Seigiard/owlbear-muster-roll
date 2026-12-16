@@ -727,7 +727,7 @@ function orderReversePickerIds(
 
 // The visible parts joined by commas, so a screen reader does not run them together. Built here,
 // as the computed name of separate spans adds a space before each comma.
-export function targetAccessibleName(choice: PickerTarget): string {
+function targetAccessibleName(choice: PickerTarget): string {
   return [
     shownName(targetIdentity(choice)),
     pickerTargetNeedsCellIdentity(choice) ? choice.cellId : null,

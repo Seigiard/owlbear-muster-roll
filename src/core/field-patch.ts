@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 import {
   blockKeyOf,
-  blockPathSchema,
   scopePathOf,
   type BlockAddress,
   wireBlockPathSchema,
@@ -27,19 +26,6 @@ import {
 import { Result } from 'better-result';
 
 const targetIdSchema = z.string().min(1).max(64);
-
-// A patch lands in the record of one preset row, or of one repeat block, which holds the fields of
-// every row of its section.
-export const fieldPatchTargetSchema = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('row'), rowId: targetIdSchema }),
-  z.strictObject({
-    kind: z.literal('rep'),
-    block: z.strictObject({
-      sheetId: targetIdSchema,
-      path: blockPathSchema,
-    }),
-  }),
-]);
 
 // The wire message keeps arrays mutable for the JSON transport. Public callers may still provide
 // readonly tuples; the client copies them at the transport boundary.
@@ -70,6 +56,8 @@ const VALUE_SCHEMAS = {
 // window does not know the background's connection id, and both sides must measure the same record.
 const AUTHOR_STAND_IN = 'a'.repeat(64);
 
+// A patch lands in the record of one preset row, or of one repeat block, which holds the fields of
+// every row of its section.
 export type FieldPatchTarget =
   | { kind: 'row'; rowId: string }
   | { kind: 'rep'; block: BlockAddress };
@@ -79,7 +67,7 @@ export type FieldPatchValue = FieldValue | null;
 
 export type PatchedRecord = { k: string; d: z.infer<typeof blockDataSchema> };
 
-export type FieldPatchFailure = 'unknown-instance' | 'unchanged';
+type FieldPatchFailure = 'unknown-instance' | 'unchanged';
 
 export function patchRecordKey(sheetId: string, target: FieldPatchTarget): string {
   if (target.kind === 'row') return rowKey(sheetId, target.rowId);

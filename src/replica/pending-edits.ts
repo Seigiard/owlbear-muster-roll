@@ -32,7 +32,7 @@ export type PlayerEditCommand = ProposalCommand;
 
 export type DenialCause = 'gone' | 'too-large' | 'denied';
 
-export type Denial = { notify: false } | { notify: true; cause?: DenialCause };
+type Denial = { notify: false } | { notify: true; cause?: DenialCause };
 
 type PendingEditsOptions = {
   timing: Pick<Timing, 'proposeResendStartMs' | 'proposeResendMaxMs' | 'editDeniedQuietMs'>;

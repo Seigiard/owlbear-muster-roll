@@ -10,7 +10,7 @@ import {
   cellVisibleLabel,
   isChecked,
   valueText,
-  type FieldValues,
+  type FieldValueMap,
 } from '@/core/sheet-values';
 import { copy } from '@/copy';
 import { CellTooltip } from '@/ui/primitives/tooltip';
@@ -30,7 +30,7 @@ type SheetCellProps = {
   cell: PresetCell;
   // The cells before this one in its row, where its label comes from.
   before: readonly PresetCell[];
-  values: FieldValues;
+  values: FieldValueMap;
   // `null` for a row with no field, which has no record.
   place: FieldPlace | null;
   readOnly: boolean;
@@ -50,12 +50,12 @@ export type TokenCellTools = {
 
 // UX-DR28: `disabled` for a field of a row whose removal waits for a GM. `marked` shows the field's
 // own "Ожидает". `rowMarkId` names the row's mark, which describes each of its fields.
-export type CellPending = { disabled: boolean; marked: boolean; rowMarkId: string | null };
+type CellPending = { disabled: boolean; marked: boolean; rowMarkId: string | null };
 
 type FieldProps = {
   field: PresetFieldCell;
   label: string;
-  values: FieldValues;
+  values: FieldValueMap;
   place: FieldPlace;
   pending: CellPending;
   focusPreview?: boolean;

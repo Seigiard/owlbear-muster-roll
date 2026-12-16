@@ -42,9 +42,9 @@ const RUSSIAN_LATIN: ReadonlyMap<string, string> = new Map([
 // A short id reads well in a formula. The suffix still fits a template id's limit.
 const BASE_MAX_LENGTH = 32;
 
-export const FALLBACK_FIELD_ID = 'field';
+const FALLBACK_FIELD_ID = 'field';
 
-export const FALLBACK_TEMPLATE_ID = 'sheet';
+const FALLBACK_TEMPLATE_ID = 'sheet';
 
 const COMBINING_MARKS = /\p{Mn}/gu;
 

@@ -96,7 +96,7 @@ export function canEdit(
   return record !== undefined && record.d !== null;
 }
 
-export type PlayerEditTarget =
+type PlayerEditTarget =
   | { kind: 'row'; rowId: string }
   | { kind: 'rep'; block: BlockAddress; fieldId?: string };
 
@@ -145,7 +145,7 @@ export type ProposalContext = {
 // AD-4: what a GM client does with a player's proposal. `commit` merges the proposed record
 // unchanged and commits it. `commit-existing` commits `record`, the GM's own, in its place. Both
 // echo the proposer's `(k, c, a)`. `stale` answers with `current`.
-export type ProposalVerdict =
+type ProposalVerdict =
   | { kind: 'commit' }
   | { kind: 'commit-existing'; record: VersionedRecord }
   | { kind: 'denied' }

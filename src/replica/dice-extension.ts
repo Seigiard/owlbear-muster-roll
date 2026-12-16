@@ -31,7 +31,7 @@ const LOCAL: BroadcastOptions = { destination: 'LOCAL' };
 
 // One roll for the dice extension. `playerId` is this client's own player: the extension rolls only
 // for the player of the client it runs in.
-export type DiceExtensionRoll = {
+type DiceExtensionRoll = {
   terms: readonly DiceTerm[];
   notation: string;
   playerId: string;
@@ -43,11 +43,11 @@ export type DiceExtensionRoll = {
 // extension rolls for Muster Roll, or knows no access, as the commercial Dice+. `pending`: a GM was
 // asked and has not answered yet. `unknown`: the extension has no answer, and nobody waits for one.
 // `refused`: the GM denied, or no GM was in the room to answer.
-export type DiceAccess = 'permitted' | 'pending' | 'unknown' | 'refused';
+type DiceAccess = 'permitted' | 'pending' | 'unknown' | 'refused';
 
 // Whether a roll may use the extension: `absent` when the latest probe had no answer, else what
 // this client knows of access.
-export type DiceExtensionReadiness = 'absent' | DiceAccess;
+type DiceExtensionReadiness = 'absent' | DiceAccess;
 
 // `stopped`: the background page stopped while the roll waited, so nothing more happens with it.
 export type DiceExtensionRollFailure = { code: 'failed'; reason: string } | { code: 'stopped' };

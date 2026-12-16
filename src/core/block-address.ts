@@ -15,19 +15,19 @@ export type BlockAddress = Readonly<{
   path: readonly string[];
 }>;
 
-export type WireFieldPatchTarget = Readonly<{
+type WireFieldPatchTarget = Readonly<{
   sectionId: string;
   instanceId: string;
   path?: readonly string[];
 }>;
 
-export type WireBlockTarget = {
+type WireBlockTarget = {
   sectionId: string;
   instanceId: string;
   path?: string[];
 };
 
-export type AddressFieldPatchTarget = Readonly<{
+type AddressFieldPatchTarget = Readonly<{
   kind: 'rep';
   block: BlockAddress;
 }>;

@@ -9,7 +9,7 @@ const textValueSchema = z.string().min(1);
 
 export const DUPLICATE_COUNT_MIN = 1;
 
-export const DUPLICATE_COUNT_MAX = 50;
+const DUPLICATE_COUNT_MAX = 50;
 
 // A name that ends in a space and digits. The base is greedy, so "Скелет 1 2" has the base
 // "Скелет 1" and the number 2.
@@ -22,11 +22,11 @@ const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 // The longest name a duplicate gives a repeat block, in code points.
 const BLOCK_NAME_MAX_LENGTH = 100;
 
-export type DuplicateCountFailure = 'invalid-count';
+type DuplicateCountFailure = 'invalid-count';
 
 // A number too long to fit a name even with no base, which only a name longer than the limit can
 // lead to.
-export type DuplicateNameFailure = 'name-too-long';
+type DuplicateNameFailure = 'name-too-long';
 
 type NumberedName = { base: string; number: bigint };
 

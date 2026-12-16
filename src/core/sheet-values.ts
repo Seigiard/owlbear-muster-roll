@@ -17,19 +17,19 @@ import {
   type VersionedRecord,
 } from '@/core/records';
 
-export type FieldValues = ReadonlyMap<string, FieldValue>;
+export type FieldValueMap = ReadonlyMap<string, FieldValue>;
 
 // One repeat block of one sheet: the values of every row of its section.
-export type RepeatBlock = { instanceId: string; order: number; values: FieldValues };
+type RepeatBlock = { instanceId: string; order: number; values: FieldValueMap };
 
-const NO_VALUES: FieldValues = new Map();
+const NO_VALUES: FieldValueMap = new Map();
 
 // A tombstone or a missing record reads as a row with no values.
 export function rowValues(
   records: ReadonlyMap<string, VersionedRecord>,
   sheetId: string,
   rowId: string | null,
-): FieldValues {
+): FieldValueMap {
   if (rowId === null) {
     return NO_VALUES;
   }

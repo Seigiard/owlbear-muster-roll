@@ -149,13 +149,6 @@ export type SheetSetTemplate = Omit<Template, 'repeat'> & { repeat: { nameField:
 
 export type SingleSheetTemplate = Omit<Template, 'repeat'> & { repeat?: undefined };
 
-export function isSheetSet<T extends { repeat?: unknown }>(
-  template: T,
-): template is T & { repeat: { nameField: string } };
-export function isSheetSet(template: { repeat?: { nameField: string } }): boolean {
-  return template.repeat !== undefined;
-}
-
 export type TemplateLayout = { tabs: readonly PresetTab[] };
 
 export type PresetTab = z.infer<typeof tabSchema>;
@@ -189,7 +182,7 @@ export const WINDOW_SIZE_LIMITS = {
   height: { min: 360, max: 1080 },
 } as const;
 
-export type FieldReference =
+type FieldReference =
   | { scope: 'block'; scopeId?: string; scopePath?: readonly string[] }
   | { scope: 'sheet'; rowId: string };
 
@@ -232,7 +225,7 @@ export type PresetFailure =
   | { code: 'blank-name'; detail: string; cell: 'field' | 'dice' }
   | { code: 'long-name'; detail: string; cell: 'field' | 'dice' };
 
-export type PresetProblem = { failure: PresetFailure; path: readonly number[] };
+type PresetProblem = { failure: PresetFailure; path: readonly number[] };
 
 type FieldScope = {
   ids: Set<string>;
@@ -337,10 +330,6 @@ export function sectionFields(section: PresetSection): PresetFieldCell[] {
   );
 }
 
-export function sectionFirstField(section: PresetSection): PresetFieldCell | null {
-  return sectionFields(section)[0] ?? null;
-}
-
 export function repeatSectionId(section: PresetSection): string | null {
   return section.repeat?.id ?? null;
 }
@@ -421,7 +410,7 @@ export function expandedTabs(
   return result;
 }
 
-export type RepeatTabPlace = { place: { tabIndex: number }; tab: PresetTab };
+type RepeatTabPlace = { place: { tabIndex: number }; tab: PresetTab };
 
 export function repeatTabById(layout: TemplateLayout, id: string): RepeatTabPlace | null {
   const tabIndex = layout.tabs.findIndex((candidate) => candidate.repeat?.id === id);
@@ -467,7 +456,7 @@ export function repeatSectionPlaceByPath(
   return null;
 }
 
-export type RepeatScope = {
+type RepeatScope = {
   place: TemplateSectionPlace;
   section: PresetSection;
   row: PresetRow | null;
@@ -1232,8 +1221,4 @@ function short(value: string): string {
   return chars.length > DETAIL_MAX_CHARACTERS
     ? `${chars.slice(0, DETAIL_MAX_CHARACTERS).join('')}…`
     : value;
-}
-
-export function hasField(row: PresetRow, id: string): boolean {
-  return rowCells(row).some((item) => item.kind === 'field' && item.id === id);
 }

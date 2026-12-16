@@ -18,7 +18,7 @@ export type FileAccessFailure = {
 
 export type FileAccessResult<Value> = Result<Value, FileAccessFailure>;
 
-export type FileOpenRequest = {
+type FileOpenRequest = {
   mode: 'open' | 'save';
   suggestedName?: string;
 };

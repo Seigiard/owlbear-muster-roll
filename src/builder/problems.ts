@@ -19,7 +19,7 @@ import {
 } from './document';
 
 // A preset with no templates is the builder's own problem: its message says what to add.
-export type BuilderFailure = PresetFailure | { code: 'no-templates' };
+type BuilderFailure = PresetFailure | { code: 'no-templates' };
 
 // AD-22: one problem of the draft, at the item it names. Every other failure is the upload's own,
 // so its message is the upload's reason.

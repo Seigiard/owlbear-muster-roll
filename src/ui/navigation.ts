@@ -4,22 +4,22 @@ import type { CommandOutcome } from '@/ui/replica-client';
 
 export const SETTINGS_TAB = 'settings';
 
-export type PresetState = 'unknown' | 'absent' | 'present';
+type PresetState = 'unknown' | 'absent' | 'present';
 
-export type NavigationDeleteAsk = { sheet: string; request: number };
+type NavigationDeleteAsk = { sheet: string; request: number };
 
-export type NavigationBlockReveal = {
+type NavigationBlockReveal = {
   sheet: string;
   block: BlockAddress | null;
   cellId: string;
   focus: boolean;
 };
 
-export type NavigationFocusAfterLoss =
+type NavigationFocusAfterLoss =
   | { kind: 'tab' }
   | { kind: 'actions'; sheet: string; tab: string | null };
 
-export type NavigationTabReveal = { tab: string; focus: boolean };
+type NavigationTabReveal = { tab: string; focus: boolean };
 
 export type TemplateTabSelection =
   | number
@@ -28,7 +28,7 @@ export type TemplateTabSelection =
       block: BlockAddress | null;
     };
 
-export type NavigationState = {
+type NavigationState = {
   selectedTab: string;
   chosenTemplateTabs: ReadonlyMap<string, TemplateTabSelection>;
   seenPresetState: PresetState;
@@ -43,7 +43,7 @@ export type NavigationState = {
   tabReveal: NavigationTabReveal | null;
 };
 
-export type NavigationEvent =
+type NavigationEvent =
   | { type: 'projection'; isGm: boolean; tabIds: readonly string[]; presetState: PresetState }
   | { type: 'select-sidebar-entry'; id: string; listed: boolean }
   | {

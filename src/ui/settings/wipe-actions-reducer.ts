@@ -6,12 +6,12 @@ import type { CommandOutcome, CommandOutcomePromise } from '@/ui/replica-client'
 // and writes nothing. `asking` shows the block, `wiping` waits for the answer. `ask` counts the
 // questions, so a new one remounts the block and its focus goes to "Отменить" again.
 // `untilCatchUpEnds` marks a message that holds only while catch-up runs, so its end clears it.
-export type WipeState =
+type WipeState =
   | { phase: 'idle'; message: string | null; untilCatchUpEnds?: boolean; ask: number }
   | { phase: 'asking'; ask: number }
   | { phase: 'wiping'; outcome: CommandOutcomePromise<undefined>; ask: number };
 
-export type WipeAction =
+type WipeAction =
   | { type: 'ask'; catchingUp: boolean }
   | { type: 'cancel' }
   | { type: 'confirm'; outcome: CommandOutcomePromise<undefined> }

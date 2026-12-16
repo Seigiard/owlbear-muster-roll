@@ -40,7 +40,7 @@ type PreparedRoll = Pick<EvaluatedRoll, 'sheetId' | 'hidden' | 'sheetName'> & {
   dice: PreparedDiceRoll;
 };
 
-export type RollSender = {
+type RollSender = {
   role: PlayerRole;
   name: string;
 };
