@@ -1,0 +1,12 @@
+# agnix lints the agent instruction files this project writes: CLAUDE.md, its own skills and agent settings.
+# Backlog tasks, BMAD output and the BMAD skills installed by its installer are records or vendored files.
+exclude = [
+  "node_modules/**",
+  ".git/**",
+  "dist/**",
+  "backlog/**",
+  "_bmad/**",
+  "_bmad-output/**",
+  "prototypes/**",
+  ".claude/skills/bmad-*/**",
+]

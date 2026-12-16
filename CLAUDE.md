@@ -38,12 +38,16 @@ The paths in the commit choose the checks. For a normal commit, inspect `git dif
 
 | Paths | Local checks |
 |---|---|
-| Source or tests (`src/`, `tests/`, `scripts/`, `tools/`, `test-setup.ts`), root HTML entry pages, shipped assets or presets (`public/`, `presets/`), `package.json`, `bun.lock`, or configuration consumed by these checks | Full check: `bunx oxfmt --ignore-path .gitignore --check .`, `bun run lint`, `bun run typecheck`, `bun test`, `bun run mutants` (on committed files; it refuses a dirty target), `bun run test:browser`, `bun run build`. |
+| Source or tests (`src/`, `tests/`, `scripts/`, `tools/`, `test-setup.ts`), root HTML entry pages, shipped assets or presets (`public/`, `presets/`), `package.json`, `bun.lock`, or configuration consumed by these checks | Full check: `bun run check` (on committed files; its `mutants` step refuses a dirty target), then `bun run test:browser`. |
 | Backlog records (`backlog/`) | Read each touched task with `backlog task view <id> --plain`: the CLI must read it and its fields must match the intended change. Run `backlog doctor` for ID and dependency diagnostics, the touched-path format check below, and `git diff --cached --check`. |
 | Formal models: `formal/<area>/` or the model's skill in `.claude/skills/` | Run that area's `formal/<area>/check.sh` and `formal/drift.sh`. |
 | Documentation: `docs/`, `_bmad-output/`, `GLOSSARY.md`, `CLAUDE.md`, or other Markdown outside source/test/config paths | Run the touched-path format check below and `git diff --cached --check`. Changes to `docs/preset-format.md` or `docs/example-preset.json` also require the example's parse test from the preset-format block. |
 
 `bun run test:browser` needs Chromium; run it outside the sandbox. Node comes from `.node-version` (Node 26), which CI and Cloudflare Workers Builds both read. mise reads it only with `idiomatic_version_file_enable_tools` including `node`; otherwise install Node 26 another way and check `node -v`. Do not add `.tool-versions`: Workers Builds fails on it. Playwright starts Vite with `--no-turbo-fast-api-calls`, because Node 26.13.1 and earlier abort the server mid-run (nodejs/node#66870); keep the flag until a Node 26 release carries the fix.
+
+`bun run check` also calls tools outside npm, pinned in `mise.toml`; `mise install` installs them.
+
+A finding is fixed in the code. When a rule cannot hold, the owner decides on an exception: one path and one rule with its reason, in that tool's config (`.betterleaks.toml`, `osv-scanner.toml`, `typos.toml`, `.fallowrc.json`). An exception that hides a security finding carries a review date. `fallow-baseline.json` holds the dead code that predates the check; fallow writes it (`bunx fallow dead-code --save-baseline fallow-baseline.json`), and a rewrite only drops findings that are gone.
 
 When browser suites run concurrently in multiple checkouts, run `bun run test:browser --workers=1` in each checkout. If Playwright finishes and lists failed tests, save its log and copy `test-results/` aside. The rerun replaces `test-results/`. Wait for the other browser suites to finish. In the same checkout, run `bun run test:browser --last-failed --workers=1 --trace=on` before any other browser tests there. Compare the trace with the original failure. A passing rerun does not make the full suite green or show that load caused the failure. For startup errors, inspect the original runner and server output instead.
 
@@ -53,9 +57,9 @@ For paths outside the table, inspect their consumers; use the full check if they
 
 For a merge commit, record conflicted paths before resolving them. Classify those paths plus every extra manual edit, including edits to auto-merged files; cleanly auto-merged source stays outside the classification. A merge with only documentation and backlog conflicts therefore uses the smaller rows.
 
-PR CI (`.github/workflows/ci.yml`) is the backstop: on every PR, docs-only included, it runs every full-check command except `bun run test:browser`, plus `formal/drift.sh`, and every `formal/*/check.sh` when the PR touches `formal/`. The smaller local sets defer those checks to CI. Browser tests remain a local responsibility for full-check commits only.
+PR CI (`.github/workflows/ci.yml`) is the backstop: on every PR, docs-only included, it runs `bun run check`, and every `formal/*/check.sh` when the PR touches `formal/`. The smaller local sets defer those checks to CI. Browser tests remain a local responsibility for full-check commits only.
 
-Lefthook (`lefthook.yml`) lints and formats matching staged files before a commit. Its pre-push hook runs `bun run typecheck` and `formal/drift.sh` on every push, docs-only pushes included. `formal/drift.sh` fails when a file a formal model covers changed after the model's sync commit; bring the model in line through its skill, then move `sync` in `formal/<area>/coverage.txt`.
+Lefthook (`lefthook.yml`) runs the staged-file checks on commit and the whole-project ones on every push, docs-only pushes included. `formal/drift.sh` fails when a file a formal model covers changed after the model's sync commit; bring the model in line through its skill, then move `sync` in `formal/<area>/coverage.txt`.
 </important>
 
 <important if="you are about to deploy, release, or touch wrangler.toml or the production URL">

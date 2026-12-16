@@ -15,3 +15,6 @@ test-results/
 
 # revmux review calibration for this project; the rest of .revmux/ stays local
 !.revmux/profile.md
+
+# The global gitignore of some developers hides mise.toml; this project tracks it.
+!mise.toml
