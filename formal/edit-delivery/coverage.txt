@@ -2,7 +2,7 @@
 # formal/drift.sh fails when a listed file changed after the sync commit.
 # Move the sync commit only after the model describes the new code
 # (.claude/skills/edit-delivery/SKILL.md, coverage record).
-sync 887b6c32e787b6c4b89d1cb03c3a9d046d0b8f10
+sync d4ce0fbe3381d552d1de13565b586abb5c81efba
 src/replica/pending-edits.ts
 src/replica/proposal-queue.ts
 src/core/compose.ts
