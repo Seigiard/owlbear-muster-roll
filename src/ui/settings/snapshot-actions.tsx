@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useReducer, useRef } from 'react';
+import { useEffect, useLayoutEffect, useReducer } from 'react';
 import type { ReactNode } from 'react';
 import { FileTrigger } from 'react-aria-components';
 
@@ -18,6 +18,7 @@ import type { ReplicaClient } from '@/ui/replica-client';
 import { SnapshotConfirmation } from '@/ui/settings/snapshot-confirmation';
 import { initialSnapshotState, snapshotReducer } from '@/ui/settings/snapshot-actions-reducer';
 import { fileFailureText } from '@/ui/settings/snapshot-text';
+import { useRefocusButton } from '@/ui/settings/use-refocus-button';
 
 const ACCEPTED_FILE_TYPES = ['.json', 'application/json'];
 
@@ -48,17 +49,19 @@ export function useSnapshotActions({
   client,
 }: SnapshotActionsOptions): SnapshotActionsParts {
   const [state, dispatch] = useReducer(snapshotReducer, initialSnapshotState);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const refocus = useRef(false);
   const { sendCommand, requestSnapshotCheck } = client;
   const waiting = state.phase === 'checking' || state.phase === 'importing';
+  const reason = snapshotDisabledReason(preset, catchingUp);
+  const importReason = reason ?? (waiting ? copy.loading : undefined);
+  const buttonEnabled = importReason === undefined;
+  const { buttonRef, requestRefocus } = useRefocusButton(state.phase === 'idle', buttonEnabled);
 
   useLayoutEffect(() => {
     if (catchingUp && state.phase === 'asking') {
-      refocus.current = true;
+      requestRefocus();
       dispatch({ type: 'catch-up-started' });
     }
-  }, [catchingUp, state.phase]);
+  }, [catchingUp, requestRefocus, state.phase]);
 
   useEffect(() => {
     if (!waiting) {
@@ -109,7 +112,7 @@ export function useSnapshotActions({
             expectedDigest: state.digest,
           });
 
-          refocus.current = true;
+          requestRefocus();
           dispatch({ type: 'confirm', outcome: sent });
           backToButton();
         }}
@@ -120,25 +123,8 @@ export function useSnapshotActions({
       />
     ) : null;
 
-  const reason = snapshotDisabledReason(preset, catchingUp);
   // The download needs the preset, and its reason says so.
   const downloadPreset = reason === undefined ? preset : null;
-  const importReason = reason ?? (waiting ? copy.loading : undefined);
-  const buttonEnabled = importReason === undefined;
-
-  // The block closed while the button was disabled, so the focus fell to the page. It goes back
-  // once the button can take it, unless the GM has put it somewhere since.
-  useEffect(() => {
-    if (state.phase !== 'idle' || !refocus.current || !buttonEnabled) {
-      return;
-    }
-
-    refocus.current = false;
-
-    if (document.activeElement === null || document.activeElement === document.body) {
-      buttonRef.current?.focus();
-    }
-  }, [state.phase, buttonEnabled]);
 
   const importButton = (
     <Button ref={buttonRef} disabledReason={importReason}>

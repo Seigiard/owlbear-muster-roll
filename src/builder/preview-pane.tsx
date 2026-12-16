@@ -7,7 +7,12 @@ import { Result } from 'better-result';
 import { rollDiceCell } from '@/core/dice-roll';
 import { blockAddress, blockIdOf, sectionIdOf } from '@/core/block-address';
 import { type Command, type RollOutcome } from '@/core/ui-messages';
-import { DEFAULT_WINDOW_SIZE, encodePreset, type RenderedTab } from '@/core/preset';
+import {
+  DEFAULT_WINDOW_SIZE,
+  encodePreset,
+  shownRepeatTabs,
+  type RenderedTab,
+} from '@/core/preset';
 import { newInstanceId } from '@/core/ids';
 import { renderedTabs as renderTabs } from '@/core/rendered-tabs';
 import type { VersionedRecord } from '@/core/records';
@@ -39,6 +44,7 @@ import type { ShellTab } from '@/ui/shell/tab-bar';
 
 import type { BuilderStore } from './builder-store';
 import {
+  findCell,
   indexPath,
   locate,
   templateOf,
@@ -327,14 +333,7 @@ export function PreviewPane({
         return;
       }
 
-      const path = locate(document, selection);
-
-      const cell =
-        path?.kind === 'cell'
-          ? document.templates[path.template]?.tabs[path.tab]?.sections[path.section]?.rows[
-              path.row
-            ]?.cells[path.cell]
-          : undefined;
+      const cell = findCell(document, selection);
 
       if (cell?.kind !== 'field') {
         return;
@@ -386,16 +385,7 @@ export function PreviewPane({
 
   const visibleRepeatTabs = useMemo(
     () =>
-      template === null || renderSheetId === null
-        ? []
-        : template.tabs
-            .filter(
-              (candidate, sourceIndex) => candidate.repeat !== undefined && tabIsShown(sourceIndex),
-            )
-            .filter(
-              (candidate, index, all) =>
-                all.findIndex((other) => other.repeat?.id === candidate.repeat?.id) === index,
-            ),
+      template === null || renderSheetId === null ? [] : shownRepeatTabs(template.tabs, tabIsShown),
     // oxlint-disable-next-line react/preserve-manual-memoization -- Tab entries are derived from immutable preset snapshots.
     [renderSheetId, tabIsShown, template],
   );
@@ -550,13 +540,7 @@ export function PreviewPane({
 
     const cellTarget = event.target.closest('[data-cell]');
     const selected = selection === uid;
-    const path = locate(document, uid);
-
-    const cell =
-      path?.kind === 'cell'
-        ? document.templates[path.template]?.tabs[path.tab]?.sections[path.section]?.rows[path.row]
-            ?.cells[path.cell]
-        : undefined;
+    const cell = findCell(document, uid);
 
     const editable = !sample && cell?.kind === 'field' && roleCanEdit;
 

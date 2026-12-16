@@ -13,7 +13,12 @@ import {
   type BlockAddress,
 } from '@/core/block-address';
 import { newInstanceId, newSheetId } from '@/core/ids';
-import { openTabIndex, type RenderedTab, type SheetSetTemplate } from '@/core/preset';
+import {
+  openTabIndex,
+  shownRepeatTabs,
+  type RenderedTab,
+  type SheetSetTemplate,
+} from '@/core/preset';
 import type { VersionedRecord } from '@/core/records';
 import { renderedTabs as renderTabs, sameRenderedTab } from '@/core/rendered-tabs';
 import { isSheetSet, sheetKey } from '@/core/sheets';
@@ -789,16 +794,9 @@ function WindowRoot({
     const visibleRepeatTabs =
       sheet === null
         ? []
-        : sheet.policy.template.tabs
-            .filter(
-              (candidate, sourceIndex) =>
-                candidate.repeat !== undefined &&
-                tabShownTo(role, sheet.policy.template, sourceIndex),
-            )
-            .filter(
-              (candidate, index, all) =>
-                all.findIndex((other) => other.repeat?.id === candidate.repeat?.id) === index,
-            );
+        : shownRepeatTabs(sheet.policy.template.tabs, (index) =>
+            tabShownTo(role, sheet.policy.template, index),
+          );
 
     const shellTabs: ShellTab[] = [
       ...(sheet === null

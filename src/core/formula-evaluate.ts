@@ -248,27 +248,12 @@ export function formulaDiceFieldLookup(
   ownBlock: FieldValueMap = NO_VALUES,
   blockAt: BlockValues = () => null,
 ): DiceFieldLookup {
-  const section = sectionAt(layout, from);
-
   return (id) => {
-    const reference = resolveFieldReference(layout, from, id);
+    const resolved = resolvedFieldLookup(layout, from, id);
 
-    if (reference === null || section === null) {
-      return null;
-    }
+    if (resolved === null) return null;
 
-    const scopePath =
-      reference.scope === 'block' ? (reference.scopePath ?? repeatScopePathAt(layout, from)) : [];
-
-    const cell =
-      reference.scope === 'block'
-        ? (scopeFieldsAt(
-            layout,
-            from,
-            reference.scopeId ?? repeatScopeIdsAt(layout, from)[0] ?? '',
-            scopePath,
-          ).find((field) => field.id === id) ?? null)
-        : fieldInCells(plainRow(layout, reference.rowId) ?? [], id);
+    const { reference, cell, scopePath } = resolved;
 
     if (cell === null || cell.type !== 'dice-choice') {
       return null;
@@ -353,27 +338,12 @@ export function formulaFieldLookup(
   ownBlock: FieldValueMap = NO_VALUES,
   blockAt: BlockValues = () => null,
 ): FieldLookup {
-  const section = sectionAt(layout, from);
-
   return (id) => {
-    const reference = resolveFieldReference(layout, from, id);
+    const resolved = resolvedFieldLookup(layout, from, id);
 
-    if (reference === null || section === null) {
-      return null;
-    }
+    if (resolved === null) return null;
 
-    const scopePath =
-      reference.scope === 'block' ? (reference.scopePath ?? repeatScopePathAt(layout, from)) : [];
-
-    const cell =
-      reference.scope === 'block'
-        ? (scopeFieldsAt(
-            layout,
-            from,
-            reference.scopeId ?? repeatScopeIdsAt(layout, from)[0] ?? '',
-            scopePath,
-          ).find((field) => field.id === id) ?? null)
-        : fieldInCells(plainRow(layout, reference.rowId) ?? [], id);
+    const { reference, cell, scopePath } = resolved;
 
     if (cell === null) {
       return null;
@@ -386,6 +356,48 @@ export function formulaFieldLookup(
 
     return fieldNumber(cell, values.get(id));
   };
+}
+
+type ReferencedFieldCell = {
+  cell: PresetFieldCell | null;
+  scopePath: readonly string[];
+};
+
+function resolvedFieldLookup(
+  layout: TemplateLayout,
+  from: TemplateRowPlace,
+  id: string,
+):
+  | (ReferencedFieldCell & { reference: NonNullable<ReturnType<typeof resolveFieldReference>> })
+  | null {
+  const section = sectionAt(layout, from);
+  const reference = resolveFieldReference(layout, from, id);
+
+  if (reference === null || section === null) return null;
+
+  return { reference, ...referencedFieldCell(layout, from, reference, id) };
+}
+
+function referencedFieldCell(
+  layout: TemplateLayout,
+  from: TemplateRowPlace,
+  reference: NonNullable<ReturnType<typeof resolveFieldReference>>,
+  id: string,
+): ReferencedFieldCell {
+  const scopePath =
+    reference.scope === 'block' ? (reference.scopePath ?? repeatScopePathAt(layout, from)) : [];
+
+  const cell =
+    reference.scope === 'block'
+      ? (scopeFieldsAt(
+          layout,
+          from,
+          reference.scopeId ?? repeatScopeIdsAt(layout, from)[0] ?? '',
+          scopePath,
+        ).find((field) => field.id === id) ?? null)
+      : fieldInCells(plainRow(layout, reference.rowId) ?? [], id);
+
+  return { cell, scopePath };
 }
 
 // A `check` field is never empty: only `true` counts as 1. A `number` or `text` field counts only

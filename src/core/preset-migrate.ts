@@ -4,6 +4,8 @@ import { sameJson } from '@/core/json';
 import { linkTargetOf, liveLinkTarget } from '@/core/link-target';
 import {
   firstFieldId,
+  nonRepeatRowsFields,
+  nonRepeatSectionFields,
   repeatSectionId,
   type Preset,
   type PresetFieldCell,
@@ -296,15 +298,7 @@ export function templateScopes(layout: TemplateLayout): TemplateScopes {
     const tabPath = tab.repeat === undefined ? [] : [tab.repeat.id];
 
     if (tab.repeat !== undefined) {
-      const fields = tab.sections.flatMap((section) =>
-        section.repeat === undefined
-          ? section.rows
-              .filter((row) => row.repeat === undefined)
-              .flatMap((row) =>
-                row.cells.filter((cell): cell is PresetFieldCell => cell.kind === 'field'),
-              )
-          : [],
-      );
+      const fields = tab.sections.flatMap(nonRepeatSectionFields);
 
       scopes.parents.set(tab.repeat.id, null);
       scopes.sections.set(tab.repeat.id, fields);
@@ -316,11 +310,7 @@ export function templateScopes(layout: TemplateLayout): TemplateScopes {
       const sectionPath = sectionId === null ? tabPath : [...tabPath, sectionId];
 
       if (sectionId !== null) {
-        const fields = section.rows
-          .filter((row) => row.repeat === undefined)
-          .flatMap((row) =>
-            row.cells.filter((cell): cell is PresetFieldCell => cell.kind === 'field'),
-          );
+        const fields = nonRepeatRowsFields(section);
 
         scopes.parents.set(sectionId, tab.repeat?.id ?? null);
         scopes.sections.set(sectionId, fields);

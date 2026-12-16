@@ -1,11 +1,13 @@
-import { useEffect, useId, useReducer, useRef, useState } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
+import { useEffect, useReducer, useState } from 'react';
+import type { ReactNode } from 'react';
 
 import { copy } from '@/copy';
+import { Confirmation } from '@/ui/confirmation';
 import { Button } from '@/ui/primitives/button';
 import type { ReplicaClient } from '@/ui/replica-client';
 
 import { initialWipeState, wipeReducer } from './wipe-actions-reducer';
+import { useRefocusButton } from './use-refocus-button';
 
 export { wipeRejectionText } from './wipe-actions-reducer';
 
@@ -27,11 +29,12 @@ type WipeActionsParts = {
 // written. During catch-up the button waits, and the replica refuses a wipe as well.
 export function useWipeActions({ catchingUp, client }: WipeActionsOptions): WipeActionsParts {
   const [state, dispatch] = useReducer(wipeReducer, initialWipeState);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  // Set on confirm: the button waits while the wipe does, so it takes the focus again after.
-  const refocus = useRef(false);
   const { sendCommand } = client;
   const waiting = state.phase === 'wiping';
+  const reason = catchingUp || waiting ? copy.loading : undefined;
+  const message = state.phase === 'idle' ? state.message : null;
+  const buttonEnabled = reason === undefined;
+  const { buttonRef, requestRefocus } = useRefocusButton(state.phase === 'idle', buttonEnabled);
 
   // The catch-up state this render last saw, so its end clears a message that only held during it.
   const [seenCatchingUp, setSeenCatchingUp] = useState(catchingUp);
@@ -75,7 +78,8 @@ export function useWipeActions({ catchingUp, client }: WipeActionsOptions): Wipe
         onConfirm={() => {
           const sent = sendCommand({ type: 'wipe' });
 
-          refocus.current = true;
+          // Set on confirm: the button waits while the wipe does, so it takes the focus again after.
+          requestRefocus();
           dispatch({ type: 'confirm', outcome: sent });
           backToButton();
         }}
@@ -85,24 +89,6 @@ export function useWipeActions({ catchingUp, client }: WipeActionsOptions): Wipe
         }}
       />
     ) : null;
-
-  const reason = catchingUp || waiting ? copy.loading : undefined;
-  const message = state.phase === 'idle' ? state.message : null;
-  const buttonEnabled = reason === undefined;
-
-  // The focus fell to the page while the button waited. It goes back once the button can take it,
-  // unless the GM has put it somewhere since.
-  useEffect(() => {
-    if (state.phase !== 'idle' || !refocus.current || !buttonEnabled) {
-      return;
-    }
-
-    refocus.current = false;
-
-    if (document.activeElement === null || document.activeElement === document.body) {
-      buttonRef.current?.focus();
-    }
-  }, [state.phase, buttonEnabled]);
 
   return {
     confirmation,
@@ -125,38 +111,22 @@ export function useWipeActions({ catchingUp, client }: WipeActionsOptions): Wipe
   };
 }
 
-type WipeConfirmationProps = { onConfirm: () => void; onCancel: () => void };
-
 // UX-DR25: one block for the whole wipe, at the top of the content area, as the delete block is.
 // The focus starts on "Отменить".
-function WipeConfirmation({ onConfirm, onCancel }: WipeConfirmationProps): ReactNode {
-  const textId = useId();
-
-  function handleKeyDown(event: KeyboardEvent<HTMLFieldSetElement>): void {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      onCancel();
-    }
-  }
-
+function WipeConfirmation({
+  onConfirm,
+  onCancel,
+}: {
+  onConfirm: () => void;
+  onCancel: () => void;
+}): ReactNode {
   return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape cancels from any focused control in this confirmation.
-    <fieldset
-      aria-labelledby={textId}
-      onKeyDown={handleKeyDown}
-      className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-hairline bg-surface-raised p-2"
-    >
-      <p id={textId} className="min-w-0 flex-1 text-text">
-        {copy.wipeConfirmation}
-      </p>
-      <div className="flex gap-2">
-        <Button variant="primary" onPress={onConfirm}>
-          {copy.command.wipe}
-        </Button>
-        <Button focusOnMount onPress={onCancel}>
-          {copy.command.cancel}
-        </Button>
-      </div>
-    </fieldset>
+    <Confirmation
+      text={copy.wipeConfirmation}
+      confirmLabel={copy.command.wipe}
+      cancelLabel={copy.command.cancel}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    />
   );
 }
