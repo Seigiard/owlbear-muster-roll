@@ -1,0 +1,12 @@
+[files]
+# Generated or tool-managed records: BMAD output, Backlog tasks, the vendored lint rules and throwaway prototypes.
+extend-exclude = ["_bmad/", "_bmad-output/", "backlog/", "prototypes/", "tools/oxlint/anti-slop/"]
+
+[default.extend-words]
+# Dice notation, as in `NdM`.
+Nd = "Nd"
+# Willpower, a Cairn ability score.
+WIL = "WIL"
+wil = "wil"
+# A player id in merge tests (`p-oly`).
+oly = "oly"
