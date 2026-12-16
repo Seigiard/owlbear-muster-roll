@@ -737,7 +737,8 @@ export async function startReplicaEngine(
   function dropStaleOpen(): void {
     if (
       heldOpen !== null &&
-      (now() >= heldOpenUntil || !openTargetShown(openRequestTarget(heldOpen)))
+      (now() >= heldOpenUntil ||
+        !openTargetShown({ block: heldOpen.block, cellId: heldOpen.cellId }))
     ) {
       heldOpen = null;
     }
@@ -748,10 +749,6 @@ export async function startReplicaEngine(
     const live = liveLinkTarget(replica, presetOf(replica.get('preset')), target);
 
     return live !== null && linkTargetShownTo(role, live);
-  }
-
-  function openRequestTarget(request: OpenSheetTarget): LinkTarget {
-    return { block: request.block, cellId: request.cellId };
   }
 
   function dropOpen(id: string): void {
@@ -1427,7 +1424,7 @@ async function settledWithin(
   signal: AbortSignal,
   schedule: Platform['clock']['schedule'],
 ): Promise<void> {
-  let cancel = (): void => undefined;
+  let cancel: (() => void) | undefined;
 
   const deadline = new Promise<void>((resolve) => {
     cancel = schedule(signal, milliseconds, resolve);
@@ -1438,7 +1435,7 @@ async function settledWithin(
   } catch (error) {
     report(new MessageRejectedFailure({ reason: String(error) }));
   } finally {
-    cancel();
+    cancel?.();
   }
 }
 

@@ -54,7 +54,7 @@ export function encodeSnapshot(
   generation: Generation,
   records: readonly VersionedRecord[],
 ): Result<SnapshotValue, EncodeFailure> {
-  const snapshot: Snapshot = { g: generation, records: [...records].sort(byKey) };
+  const snapshot: Snapshot = { g: generation, records: [...records].toSorted(byKey) };
   const text = canonicalJson(snapshot);
 
   // A copy this client could not read back would fail every read-back.

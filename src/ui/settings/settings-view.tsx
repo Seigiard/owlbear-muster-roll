@@ -122,9 +122,11 @@ export function SettingsView({
           <p>{copy.diagnostics.empty}</p>
         ) : (
           <ul className="flex flex-col gap-1">
+            {/* oxlint-disable react/no-array-index-key -- diagnostics stay in order and have no stable identity. */}
             {entries.map((entry, index) => (
               <li key={`${entry}-${index}`}>{entry}</li>
             ))}
+            {/* oxlint-enable react/no-array-index-key */}
           </ul>
         )}
       </details>

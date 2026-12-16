@@ -242,6 +242,7 @@ export function PreviewPane({
     () => ({
       // SAFETY: the preview's local sender returns the same answered outcome as ReplicaClient after
       // applying only the three commands that the preview composes.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the local preview sender implements the generic command/answer contract.
       sendCommand: ((command: Command) => {
         const editable =
           problems.length === 0 &&

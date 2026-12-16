@@ -1,7 +1,7 @@
 import { nanoid } from 'nanoid';
 
 import { fitsOneMessage } from '@/core/message-size';
-import { mutableJson, type ReadonlyJsonValue } from '@/core/json';
+import { mutableJson } from '@/core/json';
 import type { Timing } from '@/core/timing';
 import {
   parseInternalEngineMessage,
@@ -35,6 +35,19 @@ type Assembly = {
   parts: Map<number, ProjectionMessage>;
 };
 
+function assemblyFor(part: ProjectionMessage, current: Assembly | undefined): Assembly {
+  if (
+    current !== undefined &&
+    current.engine === part.engine &&
+    current.seq === part.seq &&
+    current.n === part.n
+  ) {
+    return current;
+  }
+
+  return { engine: part.engine, seq: part.seq, n: part.n, parts: new Map() };
+}
+
 // `urgent` skips the spacing queue, for a window that is closing.
 export type SendCommandOptions = { urgent?: boolean };
 
@@ -56,11 +69,6 @@ export type CommandOutcomePromise<Answer> = {
 };
 
 type SendableCommand = Command;
-
-function readonlyJsonOf(value: WireWindowMessage): ReadonlyJsonValue {
-  // SAFETY: transport messages are built only from JSON-compatible wire schemas and values.
-  return value as ReadonlyJsonValue;
-}
 
 type AnswerFor<CommandType extends SendableCommand> = CommandType extends {
   type: 'preset-upload';
@@ -141,7 +149,7 @@ export function startReplicaClient(
   let incompleteTimer: ReturnType<typeof setTimeout> | undefined;
 
   function send(message: WireWindowMessage): Promise<void> {
-    return sendQueue.enqueue(UI_CHANNEL, mutableJson(readonlyJsonOf(message)), LOCAL);
+    return sendQueue.enqueue(UI_CHANNEL, mutableJson(message), LOCAL);
   }
 
   function sendRequest(): void {
@@ -180,19 +188,6 @@ export function startReplicaClient(
 
     delivery = { phase: 'requesting', nonce: newId(), buffered: answers };
     sendRequest();
-  }
-
-  function assemblyFor(part: ProjectionMessage, current: Assembly | undefined): Assembly {
-    if (
-      current !== undefined &&
-      current.engine === part.engine &&
-      current.seq === part.seq &&
-      current.n === part.n
-    ) {
-      return current;
-    }
-
-    return { engine: part.engine, seq: part.seq, n: part.n, parts: new Map() };
   }
 
   function bufferAnswers(answers: readonly AnswerMessage[]): void {
@@ -370,20 +365,21 @@ export function startReplicaClient(
       pending.set(id, { resolve, timer, onWaitingAccess });
     });
 
-    const sendRequest = (): void => {
+    const sendWindowRequest = (): void => {
       sendMessage().catch((error) => {
         console.error('Muster Roll could not send a window request', error);
       });
     };
 
     if (sendImmediately) {
-      sendRequest();
+      sendWindowRequest();
     } else {
-      queueMicrotask(sendRequest);
+      queueMicrotask(sendWindowRequest);
     }
 
     // SAFETY: `pending` resolves this promise only with `CommandOutcome<Answer>`; the unknown
     // resolver type prevents a generic promise from being assigned without this boundary cast.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the generic resolver is correlated with the requested answer type.
     return promise as CommandOutcomePromise<Answer>;
   }
 
@@ -413,9 +409,9 @@ export function startReplicaClient(
       // Only a window that holds the records can find the sheet. The engine sends the request
       // again after the projection this window waits for.
       if (delivery.phase === 'live') {
-        const { t: _type, ...request } = wireOpenSheetOf(message);
+        const { t: _type, ...openRequest } = wireOpenSheetOf(message);
 
-        store.setOpenRequest(request);
+        store.setOpenRequest(openRequest);
       }
     } else if (isAnswerMessage(message)) {
       if (delivery.phase === 'live') {
@@ -444,6 +440,7 @@ export function startReplicaClient(
   return {
     // SAFETY: the implementation handles every `Command` with its corresponding `AnswerFor`
     // result; this assertion exposes that relationship through the generic public method.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the generic public method preserves each command's answer type.
     sendCommand: ((command: SendableCommand, options?: SendCommandOptions) => {
       const id = newId();
       const wireCommand = wireCommandOf(command);
@@ -454,7 +451,7 @@ export function startReplicaClient(
         command: wireCommand,
       };
 
-      const transportMessage = mutableJson(readonlyJsonOf(message));
+      const transportMessage = mutableJson(message);
 
       if (!fitsOneMessage(transportMessage)) {
         const outcome = Promise.resolve({

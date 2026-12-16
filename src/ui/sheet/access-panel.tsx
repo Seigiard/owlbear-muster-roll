@@ -70,11 +70,11 @@ export function AccessPanel({
     const pending = [...state.acl.values(), ...(state.owner === null ? [] : [state.owner])];
     let active = true;
 
-    for (const change of pending) {
-      void change.outcome
+    for (const accessEdit of pending) {
+      void accessEdit.outcome
         .then((outcome) => {
           if (active) {
-            dispatch({ t: 'outcome', target: change, outcome });
+            dispatch({ t: 'outcome', target: accessEdit, outcome });
           }
         })
         .catch((error) => {
@@ -88,8 +88,8 @@ export function AccessPanel({
   }, [state.acl, state.owner]);
 
   useEffect(() => {
-    const playerIds = [...state.acl].flatMap(([playerId, change]) =>
-      canEdit(records, sheetId, playerId) === change.on ? [playerId] : [],
+    const playerIds = [...state.acl].flatMap(([playerId, accessChange]) =>
+      canEdit(records, sheetId, playerId) === accessChange.on ? [playerId] : [],
     );
 
     const ownerSettled = state.owner !== null && owner === state.owner.playerId;

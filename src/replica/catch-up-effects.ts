@@ -135,7 +135,7 @@ export function createCatchUpEffects(ports: CatchUpEffectsPorts): CatchUpEffects
                 if (!result.isOk()) {
                   ports.report(result.error);
 
-                  return;
+                  return Promise.resolve();
                 }
 
                 return run(ports.catchUp.partyRead(decision.r, result.value));

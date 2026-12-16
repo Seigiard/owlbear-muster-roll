@@ -288,14 +288,25 @@ export function proposeMessage(generation: Generation, record: VersionedRecord):
   return { v: FORMAT_VERSION, g: generation, t: 'propose', records: [record], i: 1, n: 1 };
 }
 
+function numberedProposeMessage(
+  generation: Generation,
+  fragment: VersionedRecord,
+  index: number,
+  count: number,
+): ProposeMessage {
+  const message = proposeMessage(generation, fragment);
+  message.i = index + 1;
+  message.n = count;
+
+  return message;
+}
+
 export function proposeMessages(generation: Generation, record: VersionedRecord): ProposeMessage[] {
   const fragments = fragmentRecords([record]);
 
-  return fragments.map((fragment, index) => ({
-    ...proposeMessage(generation, fragment),
-    i: index + 1,
-    n: fragments.length,
-  }));
+  return fragments.map((fragment, index) =>
+    numberedProposeMessage(generation, fragment, index, fragments.length),
+  );
 }
 
 // Why a GM client rejects a proposal: `stale` always carries the GM's current record, `denied` none.

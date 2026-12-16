@@ -171,7 +171,7 @@ function sectionToPreset(section: DocSection): PresetSection {
     rows: rows.map((row) => {
       const { uid: _rowUid, cells, ...rowRest } = row;
 
-      return { ...rowRest, cells: cells.map(cellToPreset) };
+      return Object.assign(rowRest, { cells: cells.map(cellToPreset) });
     }),
   };
 }
@@ -488,16 +488,27 @@ export function scopeIds(template: DocTemplate, spot: SectionSpot): Set<string> 
       ? [own]
       : templateSections(template).filter((section) => section.repeat === undefined);
 
-  return new Set([
-    ...scopeFieldIds(template, spot),
-    ...sections.flatMap((section) => [
-      ...(section.repeat === undefined ? [] : [section.repeat.id]),
-      ...section.rows.flatMap((row) => [
-        ...(row.repeat === undefined ? [] : [row.repeat.id]),
-        ...row.cells.flatMap((cell) => (cell.kind === 'token' ? [cell.id] : [])),
-      ]),
-    ]),
-  ]);
+  const ids = new Set(scopeFieldIds(template, spot));
+
+  for (const section of sections) {
+    if (section.repeat !== undefined) {
+      ids.add(section.repeat.id);
+    }
+
+    for (const row of section.rows) {
+      if (row.repeat !== undefined) {
+        ids.add(row.repeat.id);
+      }
+
+      for (const cell of row.cells) {
+        if (cell.kind === 'token') {
+          ids.add(cell.id);
+        }
+      }
+    }
+  }
+
+  return ids;
 }
 
 export function formulaFieldIds(

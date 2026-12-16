@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, PointerEvent, FocusEvent, KeyboardEvent } from 'react';
 import { Tooltip, TooltipTriggerStateContext } from 'react-aria-components';
 
@@ -199,6 +199,16 @@ export function CellTooltip({ name, children, className }: CellTooltipProps): Re
     }
   }
 
+  const triggerState = useMemo(
+    () => ({
+      isOpen,
+      shouldSkipAnimation: true,
+      open: () => setIsOpen(true),
+      close: () => setIsOpen(false),
+    }),
+    [isOpen],
+  );
+
   return (
     <span
       ref={triggerRef}
@@ -211,14 +221,7 @@ export function CellTooltip({ name, children, className }: CellTooltipProps): Re
       onKeyDownCapture={onKeyDown}
     >
       {children}
-      <TooltipTriggerStateContext.Provider
-        value={{
-          isOpen,
-          shouldSkipAnimation: true,
-          open: () => setIsOpen(true),
-          close: () => setIsOpen(false),
-        }}
-      >
+      <TooltipTriggerStateContext.Provider value={triggerState}>
         <Tooltip
           isOpen={isOpen}
           onOpenChange={(open) => {

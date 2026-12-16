@@ -391,11 +391,13 @@ function SelectField({
       >
         <option value="">{copy.emptySelectOption}</option>
         {stale}
+        {/* oxlint-disable react/no-array-index-key -- preset options stay in order and may repeat. */}
         {field.options.map((option, index) => (
-          <option key={`${option}-${index}`} value={option}>
+          <option key={index} value={option}>
             {option}
           </option>
         ))}
+        {/* oxlint-enable react/no-array-index-key */}
       </select>
       {pending.marked ? <PendingMark id={markId} /> : null}
     </span>

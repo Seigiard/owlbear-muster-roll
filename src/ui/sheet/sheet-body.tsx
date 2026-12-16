@@ -182,6 +182,7 @@ export function SheetBody({
   const displayedTabIndex = displayedTab?.sourceIndex ?? openTab;
   const displayedTabBlock = displayedTab?.block ?? null;
 
+  /* oxlint-disable react/no-array-index-key -- sections stay in preset order and have no stable id. */
   const sections = (template.tabs[displayedTabIndex]?.sections ?? []).flatMap((section, index) =>
     sectionShownTo(role, template, displayedTabIndex, index)
       ? [
@@ -204,6 +205,7 @@ export function SheetBody({
         ]
       : [],
   );
+  /* oxlint-enable react/no-array-index-key */
 
   const tabContent = (
     <>

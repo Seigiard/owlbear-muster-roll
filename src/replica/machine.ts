@@ -26,6 +26,7 @@ export function step<Phase extends Tagged<string>, Event extends Tagged<string>,
   // SAFETY: every phase kind is a mapped key in TransitionTable.
   const row = table[phase.kind as Phase['kind']];
   // SAFETY: every event kind is a mapped key in the selected phase row.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- indexed mapped unions lose their phase/event correlation to TypeScript.
   const cell = row[event.kind as Event['kind']] as Cell<Phase, Event, Phase, Effect>;
 
   return cell === 'ignore' ? { phase, effects: [] } : cell(phase, event);

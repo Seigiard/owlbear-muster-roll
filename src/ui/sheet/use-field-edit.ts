@@ -91,6 +91,13 @@ const NO_EDIT: EditState = { draft: null, error: null };
 
 const IME_KEY_CODE = 229;
 
+function frozenAt(value: FieldPatchValue | null): EditState {
+  return {
+    draft: { text: valueText(value ?? undefined), baseline: value, changed: false, typed: false },
+    error: null,
+  };
+}
+
 export const FieldEditingContext = createContext<FieldEditing | null>(null);
 
 export function createFieldFlushes(): FieldFlushes {
@@ -136,14 +143,6 @@ export function useTextFieldEdit(
     if (shownLocallyChanged(previous, next)) {
       editing.localValues.changed(place.sheetId);
     }
-  }
-
-  // Shows the value as it is now and measures change from it.
-  function frozenAt(value: FieldPatchValue | null): EditState {
-    return {
-      draft: { text: valueText(value ?? undefined), baseline: value, changed: false, typed: false },
-      error: null,
-    };
   }
 
   function save(mode: SaveMode): void {
@@ -240,7 +239,7 @@ export function useTextFieldEdit(
     const draft = state.draft;
 
     if (draft === null || !draft.changed || !draft.typed) {
-      return;
+      return undefined;
     }
 
     pauseTimer.current = setTimeout(() => {
@@ -447,7 +446,7 @@ function useShownValue(
 
   useEffect(() => {
     if (held === null) {
-      return;
+      return undefined;
     }
 
     let active = true;

@@ -349,7 +349,7 @@ export function createMockPlatform(
     changeScene('items', (scene) => ({ ...scene, labels: { ...scene.labels, [itemId]: label } }));
   }
 
-  const platform: MockPlatform = {
+  const activePlatform: MockPlatform = {
     clock: { now: () => Date.now(), schedule },
     onReady: (callback) => {
       queueMicrotask(callback);
@@ -764,7 +764,7 @@ export function createMockPlatform(
     },
   };
 
-  return platform;
+  return activePlatform;
 }
 
 // The one GM client every test had before rooms had several.

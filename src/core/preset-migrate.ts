@@ -76,17 +76,17 @@ export function presetDiff(
     const before = templateScopes(template);
     const after = next === undefined ? null : templateScopes(next);
 
-    for (const sheetId of templateSheetIds(records.values(), oldPreset!, template).sort()) {
+    for (const sheetId of templateSheetIds(records.values(), oldPreset!, template).toSorted()) {
       const blocks = [...records.values()]
         .filter((record) => parseBlockKey(record.k)?.sheetId === sheetId)
-        .sort((a, b) => (a.k < b.k ? -1 : 1));
+        .toSorted((a, b) => (a.k < b.k ? -1 : 1));
 
       const lostBefore = erased.length;
       const sectionIds = [...before.sections.keys()];
 
       const moving = blocks
         .filter((record) => record.d !== null)
-        .sort((a, b) => {
+        .toSorted((a, b) => {
           const firstPart = parseRepeatPath(a.k);
           const secondPart = parseRepeatPath(b.k);
 
@@ -219,7 +219,7 @@ export function presetDiff(
     count: erased.length - sheets,
     sheets,
     digest: erasedDigest(erased),
-    removed: Object.fromEntries([...removed].map(([id, ids]) => [id, [...ids].sort()])),
+    removed: Object.fromEntries([...removed].map(([id, ids]) => [id, [...ids].toSorted()])),
     first,
     last: effectiveLast,
   };
@@ -384,7 +384,7 @@ function repeatScopeTarget(address: BlockAddress, after: TemplateScopes): string
 export function erasedDigest(erased: readonly string[]): string {
   let hash = 0x811c9dc5;
 
-  for (const byte of new TextEncoder().encode([...erased].sort().join('\u0001'))) {
+  for (const byte of new TextEncoder().encode([...erased].toSorted().join('\u0001'))) {
     hash ^= byte;
     hash = Math.imul(hash, 0x01000193);
   }

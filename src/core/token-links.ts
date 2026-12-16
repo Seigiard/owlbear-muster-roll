@@ -162,7 +162,7 @@ export function tokensToUnlink(
         tokenIdSchema.safeParse(tokenId).success &&
         (records.get(linkKey(tokenId))?.d ?? null) !== null,
     )
-    .sort();
+    .toSorted();
 }
 
 // The `linkTargetKey` of every target at least one live link names, for the token status of a sheet
@@ -428,7 +428,7 @@ export function openTarget(
 }
 
 function linkEntries(links: ReadonlyMap<string, LiveLinkTarget>): TokenMenuEntry[] {
-  const tokenIds = [...links.keys()].sort();
+  const tokenIds = [...links.keys()].toSorted();
 
   const link: TokenMenuEntry = {
     action: 'link',
@@ -463,7 +463,7 @@ function openEntry(links: ReadonlyMap<string, LiveLinkTarget>): TokenMenuEntry |
   const filters = OPEN_ROLES.flatMap((role): TokenMenuFilter[] => {
     const tokenIds = [...links]
       .flatMap(([tokenId, live]) => (linkTargetShownTo(role, live) ? [tokenId] : []))
-      .sort();
+      .toSorted();
 
     return tokenIds.length === 0
       ? []

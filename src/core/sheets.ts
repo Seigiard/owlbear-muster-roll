@@ -262,7 +262,7 @@ export function dependentSheetId(key: string, record: Pick<VersionedRecord, 'd'>
 export function sortSheets<Sheet extends Pick<SheetSummary, 'sheetId' | 'order'>>(
   sheets: readonly Sheet[],
 ): Sheet[] {
-  return [...sheets].sort((first, second) => {
+  return [...sheets].toSorted((first, second) => {
     if (first.order !== second.order) {
       return first.order - second.order;
     }
