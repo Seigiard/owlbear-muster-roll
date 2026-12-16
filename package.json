@@ -12,6 +12,7 @@
     "lint:workflows": "jactionlint",
     "lint:shell": "shellcheck formal/*.sh formal/*/check.sh tests/support/dev-owlbear/bunx tests/support/dev-owlbear/cloudflared",
     "lint:spelling": "typos",
+    "lint:agents": "agnix . --strict",
     "lint:secrets": "betterleaks git . -c .betterleaks.toml --no-banner --redact -l warn",
     "audit:deps": "osv-scanner scan source --lockfile bun.lock --config osv-scanner.toml",
     "format": "oxfmt --ignore-path .gitignore .",
