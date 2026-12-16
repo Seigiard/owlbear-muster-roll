@@ -9,6 +9,7 @@
     "port-contract:live": "bun scripts/port-contract-live.ts",
     "build": "vite build",
     "lint": "oxlint --type-aware",
+    "lint:workflows": "jactionlint",
     "format": "oxfmt --ignore-path .gitignore .",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
