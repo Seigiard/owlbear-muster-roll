@@ -10,9 +10,7 @@
     "node_modules": "present"
   },
   "identity": "dc1",
-  "unused_files": [
-    "unused-file:src/ui/stub-rolling.ts"
-  ],
+  "unused_files": [],
   "unused_exports": [
     "unused-export:src/builder/attached-files.ts:emptyAttachedFileState",
     "unused-export:src/builder/document.ts:findSection",
