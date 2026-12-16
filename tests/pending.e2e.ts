@@ -503,7 +503,7 @@ async function proposalCount(page: Page, key: string): Promise<number> {
 async function proposedKeys(page: Page): Promise<string[]> {
   const proposed = await page.evaluate(() => window.proposed);
 
-  return [...new Set(proposed.map((one) => one.k))].sort();
+  return [...new Set(proposed.map((one) => one.k))].toSorted();
 }
 
 // The newest proposal of a key that starts with `prefix`.
@@ -514,7 +514,7 @@ async function newestProposal(page: Page, prefix: string): Promise<Proposed> {
     )
     .toBe(true);
   const proposed = await page.evaluate(() => window.proposed);
-  const newest = proposed.filter((one) => one.k.startsWith(prefix)).at(-1);
+  const newest = proposed.findLast((one) => one.k.startsWith(prefix));
 
   if (newest === undefined) {
     throw new Error(`no proposal of ${prefix}`);

@@ -118,7 +118,7 @@ function gmLink(client: Client): GmLink {
 }
 
 function keysOf(client: Client): string[] {
-  return [...client.store.$records.get().keys()].sort();
+  return [...client.store.$records.get().keys()].toSorted();
 }
 
 function syncState(client: Client): string {

@@ -118,7 +118,7 @@ test('two GMs preserve exact different fields of one root in both views, storage
     values(storedRecord(second, root.k)),
     values(shown(reloaded, root.k)),
     values(storedRecord(reloaded, root.k)),
-  ]).toEqual(Array(4).fill({ str: 12, tired: false }));
+  ]).toEqual(Array.from({ length: 4 }, () => ({ str: 12, tired: false })));
 });
 
 test('concurrent edits to different cells of a repeat block both persist', async () => {

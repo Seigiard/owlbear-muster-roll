@@ -763,7 +763,7 @@ function deferred<Value>(): Deferred<Value> {
 }
 
 function sortedParty(client: Client): PartyEntry[] {
-  return [...client.store.$party.get()].sort((first, second) =>
+  return [...client.store.$party.get()].toSorted((first, second) =>
     first.id < second.id ? -1 : first.id > second.id ? 1 : 0,
   );
 }
@@ -799,7 +799,7 @@ function commits(room: Room, from: string): VersionedRecord[][] {
 }
 
 function sortedByKey(records: readonly VersionedRecord[]): VersionedRecord[] {
-  return [...records].sort((first, second) =>
+  return [...records].toSorted((first, second) =>
     first.k < second.k ? -1 : first.k > second.k ? 1 : 0,
   );
 }

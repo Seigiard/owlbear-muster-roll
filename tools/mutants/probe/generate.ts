@@ -51,6 +51,11 @@ const swaps: Partial<Record<SyntaxKind, string>> = {
   [SyntaxKind.MinusToken]: '+',
 };
 
+const isStringLiteralOperand = (expression: Expression): boolean =>
+  isStringLiteral(expression) ||
+  isTemplateExpression(expression) ||
+  isNoSubstitutionTemplateLiteral(expression);
+
 export async function generate(file: string, source: string): Promise<Mutation[]> {
   const sourceFile = await parseSourceFile(file, source);
   const mutations: Mutation[] = [];
@@ -76,11 +81,6 @@ export async function generate(file: string, source: string): Promise<Mutation[]
   const visit = (node: Node): void => {
     if (isBinaryExpression(node)) {
       const replacement = swaps[node.operatorToken.kind];
-
-      const isStringLiteralOperand = (expression: Expression): boolean =>
-        isStringLiteral(expression) ||
-        isTemplateExpression(expression) ||
-        isNoSubstitutionTemplateLiteral(expression);
 
       if (
         replacement !== undefined &&
@@ -172,7 +172,7 @@ export async function generate(file: string, source: string): Promise<Mutation[]
     const nth = (nthByAnchor.get(key) ?? 0) + 1;
     nthByAnchor.set(key, nth);
 
-    return { ...mutation, nth };
+    return Object.assign(mutation, { nth });
   });
 }
 

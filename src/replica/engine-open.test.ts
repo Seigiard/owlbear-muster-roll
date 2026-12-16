@@ -658,9 +658,9 @@ function target(background: Background, window: Window): Omit<OpenSheetRequest, 
   const request = background.requests.find((one) => one.id === id);
 
   if (request === undefined) return null;
-  const { id: _id, ...target } = request;
+  const { id: _id, ...openTarget } = request;
 
-  return target;
+  return openTarget;
 }
 
 function localEngineMessageTypes(messages: readonly JsonValue[]): EngineMessage['t'][] {

@@ -5,7 +5,7 @@ import { blockDataSchema } from '@/core/records';
 import {
   openBackground,
   openRoom,
-  record,
+  record as makeRecord,
   sheetRecord,
   sheetRecords,
   storedCell,
@@ -246,7 +246,7 @@ test('a single sheet sidebar entry shows its title, read-only, with no delete', 
   context,
 }) => {
   // #given
-  await openRoom(page, context, [...PARTY, record('blk:inv', { gold: 12 })], TWO_SETS);
+  await openRoom(page, context, [...PARTY, makeRecord('blk:inv', { gold: 12 })], TWO_SETS);
   // #when
   await page.getByRole('tab', { name: 'Инвентарь' }).click();
   // #then
@@ -263,7 +263,7 @@ test('a single sheet sidebar entry shows its title, read-only, with no delete', 
 function ship(order: number): StoredRecord[] {
   return [
     sheetRecord({ id: 'ladya', name: 'Ладья', order, set: 'ship' }),
-    record('blk:ladya', { ship_name: 'Ладья' }),
+    makeRecord('blk:ladya', { ship_name: 'Ладья' }),
   ];
 }
 

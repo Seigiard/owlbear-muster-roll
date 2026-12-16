@@ -482,7 +482,6 @@ export function createRoomRig(options: RoomRigOptions = {}): RoomRig {
 function createManualClock() {
   let now = 1_700_000_000_000;
   const timers = new Set<{ due: number; fire: () => void; cancel: () => void }>();
-  const turn = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
 
   const clock: Platform['clock'] = {
     now: () => now,
@@ -515,7 +514,7 @@ function createManualClock() {
     await turn();
 
     while (true) {
-      const next = [...timers].sort((a, b) => a.due - b.due)[0];
+      const next = [...timers].toSorted((a, b) => a.due - b.due)[0];
 
       if (next === undefined || next.due > target) {
         break;
@@ -540,7 +539,7 @@ function createManualClock() {
         return;
       }
 
-      const next = [...timers].sort((a, b) => a.due - b.due)[0];
+      const next = [...timers].toSorted((a, b) => a.due - b.due)[0];
 
       if (next === undefined) {
         throw new Error('manual clock has no timer while waiting for live');
@@ -556,6 +555,10 @@ function createManualClock() {
       now = 1_700_000_000_000;
     },
   };
+}
+
+function turn(): Promise<void> {
+  return new Promise((resolve) => setImmediate(resolve));
 }
 
 export async function waitUntil(condition: () => boolean): Promise<void> {
@@ -734,7 +737,7 @@ export function storedRecord(
 }
 
 export function storedKeys(client: Pick<RigClient, 'backing'>): string[] {
-  return [...client.backing.keys()].sort();
+  return [...client.backing.keys()].toSorted();
 }
 
 export function copyValue(

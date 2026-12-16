@@ -27,6 +27,8 @@ const GENERATION: Generation = { n: 0, a: '' };
 const DEFAULT: WindowSizeCall = { width: 600, height: 600 };
 const WIDE: WindowSizeCall = { width: 900, height: 700 };
 
+function ignoreError(_error: Error): void {}
+
 const NAME_SECTION: PresetSection = {
   rows: [{ cells: [{ kind: 'field', type: 'text', id: 'name' }] }],
 };
@@ -273,7 +275,7 @@ describe('the window size after a preset change', () => {
   test('an unrelated replica change does not schedule an in-flight size retry before rejection', async () => {
     // #given
     const sizes: WindowSizeCall[] = [];
-    let rejectFirst = (_error: Error): void => undefined;
+    let rejectFirst: (error: Error) => void = ignoreError;
 
     const firstSize = new Promise<void>((_resolve, reject) => {
       rejectFirst = reject;

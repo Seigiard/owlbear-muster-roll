@@ -130,11 +130,7 @@ for (const mode of ['dark', 'light'] as const) {
     page,
   }) => {
     // #given
-    await openWindow(page);
-
-    if (mode === 'light') {
-      await setTheme(page, LIGHT_THEME);
-    }
+    await openWindowInTheme(page, mode);
 
     // #when
     const pairs = [
@@ -148,22 +144,36 @@ for (const mode of ['dark', 'light'] as const) {
       })),
     ];
 
-    const failing: string[] = [];
-
-    for (const { text, surface, minimum } of pairs) {
-      // Every surface sits on the window surface, so a translucent one shows it through.
-      const back = await layeredColor(page, ['--color-surface', ...surface]);
-      const front = await layeredColor(page, ['--color-surface', ...surface, text]);
-      const ratio = contrastRatio(front, back);
-
-      if (ratio < minimum) {
-        failing.push(`${text} on ${surface.join(' + ')}: ${ratio.toFixed(2)}`);
-      }
-    }
+    const failing = await contrastFailures(page, pairs);
 
     // #then
     expect(failing).toEqual([]);
   });
+}
+
+async function openWindowInTheme(page: Page, mode: 'dark' | 'light'): Promise<void> {
+  await openWindow(page);
+
+  if (mode === 'light') {
+    await setTheme(page, LIGHT_THEME);
+  }
+}
+
+async function contrastFailures(
+  page: Page,
+  pairs: readonly { text: string; surface: readonly string[]; minimum: number }[],
+): Promise<string[]> {
+  const failures = await Promise.all(
+    pairs.map(async ({ text, surface, minimum }) => {
+      const back = await layeredColor(page, ['--color-surface', ...surface]);
+      const front = await layeredColor(page, ['--color-surface', ...surface, text]);
+      const ratio = contrastRatio(front, back);
+
+      return ratio < minimum ? `${text} on ${surface.join(' + ')}: ${ratio.toFixed(2)}` : null;
+    }),
+  );
+
+  return failures.filter((failure): failure is string => failure !== null);
 }
 
 test('a theme change does not reload the window', async ({ page }) => {

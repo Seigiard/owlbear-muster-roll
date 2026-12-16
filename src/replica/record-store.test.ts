@@ -436,7 +436,7 @@ describe('record store generations', () => {
     // #when
     store.removeIncomplete();
     // #then
-    expect([...storage.entries.keys()].sort()).toEqual([
+    expect([...storage.entries.keys()].toSorted()).toEqual([
       'mr4:other:2:b:#incomplete',
       'mr4:other:2:b:link:t',
       'mr4:r:1:a:link:t',
@@ -454,7 +454,10 @@ describe('record store generations', () => {
     // #when
     store.removeGenerationsBelow({ n: 2, a: 'b' });
     // #then
-    expect([...storage.entries.keys()].sort()).toEqual(['mr4:other:0::link:t', 'mr4:r:2:b:link:t']);
+    expect([...storage.entries.keys()].toSorted()).toEqual([
+      'mr4:other:0::link:t',
+      'mr4:r:2:b:link:t',
+    ]);
   });
   test('reads a generation kept by its marker as the highest, also with no record', () => {
     // #given
@@ -465,7 +468,7 @@ describe('record store generations', () => {
     // #when
     const generation = store.readHighestGeneration();
     // #then
-    expect({ generation, keys: [...storage.entries.keys()].sort() }).toEqual({
+    expect({ generation, keys: [...storage.entries.keys()].toSorted() }).toEqual({
       generation: Result.ok({ n: 3, a: 'w' }),
       keys: ['mr4:r:1:a:link:t', 'mr4:r:3:w:#generation'],
     });
@@ -505,7 +508,7 @@ describe('record store generations', () => {
     // #when
     const removed = store.removeOlderFormats();
     // #then
-    expect({ removed, keys: [...storage.entries.keys()].sort() }).toEqual({
+    expect({ removed, keys: [...storage.entries.keys()].toSorted() }).toEqual({
       removed: Result.ok(undefined),
       keys: ['mr1:other:0::blk:liza', 'mr4:r:1:a:link:t', 'unrelated'],
     });

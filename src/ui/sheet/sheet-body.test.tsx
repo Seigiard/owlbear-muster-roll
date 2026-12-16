@@ -475,6 +475,7 @@ async function renderSheet(
   const root = createRoot(container);
 
   // SAFETY: this harness sends only commands whose successful answer is `undefined`.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- this harness answers each command with its required `undefined` payload.
   const sendCommand = ((command: Command) => {
     commands.push(command);
 

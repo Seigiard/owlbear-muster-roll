@@ -546,7 +546,7 @@ async function moduleNames(repository: string): Promise<string[]> {
     }
   }
 
-  return names.sort();
+  return names.toSorted();
 }
 
 async function repositoryRoot(): Promise<string> {

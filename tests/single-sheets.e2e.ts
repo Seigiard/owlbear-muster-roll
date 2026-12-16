@@ -10,7 +10,7 @@ import {
   openClientWindow,
   openRoom,
   pcSheet,
-  record,
+  record as makeRecord,
   repRecord,
   seedStorage,
   storedData,
@@ -170,7 +170,7 @@ test('a value of a single sheet is stored in its materialized root and stays aft
   await expect(page.getByRole('textbox', { name: 'Золото', exact: true })).toHaveValue('12');
   expect({
     sheet: await storedData(page, 'blk:inventory'),
-    roots: (await storedRecords(page, 'blk:')).map((record) => record.k).sort(),
+    roots: (await storedRecords(page, 'blk:')).map((record) => record.k).toSorted(),
   }).toEqual({
     sheet: { order: 0, cells: { gold: [12, 2, 'mock-connection'] } },
     roots: ['blk:gm_notes', 'blk:inventory', 'blk:journal', 'blk:npc'],
@@ -295,9 +295,9 @@ test('removing a repeat block with two token links tombstones both links and lea
   await openNpcTab(page, context, [
     npcBlock('skel', 'Скелет', 0),
     npcBlock('gob', 'Гоблин', 1),
-    record('link:t1', { s: 'npc', path: ['npc_name', 'skel'], c: 'token' }),
-    record('link:t2', { s: 'npc', path: ['npc_name', 'skel'], c: 'token' }),
-    record('link:t3', { s: 'npc', path: ['npc_name', 'gob'], c: 'token' }),
+    makeRecord('link:t1', { s: 'npc', path: ['npc_name', 'skel'], c: 'token' }),
+    makeRecord('link:t2', { s: 'npc', path: ['npc_name', 'skel'], c: 'token' }),
+    makeRecord('link:t3', { s: 'npc', path: ['npc_name', 'gob'], c: 'token' }),
   ]);
   // #when
   await page.getByRole('button', { name: 'Удалить блок 1', exact: true }).click();
@@ -326,10 +326,10 @@ test("a player's removal of a linked repeat block is committed by the GM client 
     ...pcSheet('anya', 'Аня', 0),
     repRecord('anya', 'attack', 'sword', 0, { attack: 'Меч' }),
     repRecord('anya', 'attack', 'bow', 1, { attack: 'Лук' }),
-    record('acl:anya:lisa', { name: 'Лиза' }),
-    record('link:t1', { s: 'anya', path: ['attack', 'sword'], c: 'token' }),
-    record('link:t2', { s: 'anya', path: ['attack', 'sword'], c: 'token' }),
-    record('link:t3', { s: 'anya', c: 'token' }),
+    makeRecord('acl:anya:lisa', { name: 'Лиза' }),
+    makeRecord('link:t1', { s: 'anya', path: ['attack', 'sword'], c: 'token' }),
+    makeRecord('link:t2', { s: 'anya', path: ['attack', 'sword'], c: 'token' }),
+    makeRecord('link:t3', { s: 'anya', c: 'token' }),
   ]);
 
   await expect(gm.window.getByRole('button', { name: ADD })).toBeVisible();

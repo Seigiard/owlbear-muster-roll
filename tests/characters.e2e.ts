@@ -331,6 +331,7 @@ test('sidebar entries sort by order, then by sheetId in code unit order, the sam
     { id: 'z', name: 'Зет', order: 0 },
   ]);
 
+  await expect(page.getByRole('tab')).toHaveCount(6);
   await expectSidebarEntryNames(page, ['Зет', 'А', 'Бэ', 'NPC', 'Инвентарь', SETTINGS]);
   // #when
   await reloadRoom(page, context, background);
@@ -481,8 +482,7 @@ async function lastDelta(page: Page): Promise<Delta | undefined> {
 async function postToWindow(page: Page, message: JsonValue): Promise<void> {
   await page.evaluate(
     ([channel, text]) => {
-      // SAFETY: the text is the JSON.stringify of a JsonValue, one line below.
-      const data = JSON.parse(text) as JsonValue;
+      const data = JSON.parse(text);
       void window.mockPlatform.broadcast.sendMessage(channel, data, { destination: 'LOCAL' });
     },
     [CHANNEL, JSON.stringify(message)] as const,

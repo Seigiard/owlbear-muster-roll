@@ -153,7 +153,7 @@ async function moduleNames(): Promise<string[]> {
   return directory
     .filter((file) => file !== 'probe-baseline.json')
     .map((file) => file.replace(/\.json$/, ''))
-    .sort();
+    .toSorted();
 }
 
 async function loadMutants(module: string): Promise<Mutant[]> {

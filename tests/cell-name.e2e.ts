@@ -233,13 +233,7 @@ test('the tooltip geometry assertion distinguishes overlap, separation and a mis
     apart: await boxesOverlap(page.locator('#first'), page.locator('#apart')),
   };
 
-  let missing = '';
-
-  try {
-    await boxesOverlap(page.locator('#first'), page.locator('#hidden'));
-  } catch (error) {
-    missing = error instanceof Error ? error.message : String(error);
-  }
+  const missing = await overlapFailure(page, '#first', '#hidden');
 
   // #then
   expect({ ...control, missing }).toEqual({
@@ -248,6 +242,16 @@ test('the tooltip geometry assertion distinguishes overlap, separation and a mis
     missing: 'both elements need boxes',
   });
 });
+
+async function overlapFailure(page: Page, first: string, second: string): Promise<string> {
+  try {
+    await boxesOverlap(page.locator(first), page.locator(second));
+
+    return '';
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+}
 
 test.describe('touch tooltip', () => {
   test.use({ hasTouch: true });

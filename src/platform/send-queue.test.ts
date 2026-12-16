@@ -37,6 +37,8 @@ const TIMING: Timing = {
 
 const LOCAL = { destination: 'LOCAL' } as const;
 
+function noOperation(): void {}
+
 type Rig = {
   sent: JsonValue[];
   waits: number[];
@@ -119,7 +121,7 @@ describe('send queue', () => {
     // #given
     const rig = createRig();
     const started: JsonValue[] = [];
-    let finishFirst: (result: SendResult) => void = () => undefined;
+    let finishFirst: (result: SendResult) => void = noOperation;
 
     const queue = createSendQueue(
       {

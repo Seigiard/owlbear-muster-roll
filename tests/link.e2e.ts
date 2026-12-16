@@ -121,7 +121,7 @@ test(`the picker with no target shows "${NO_SHEETS}"`, async ({ page, context })
   const picker = await openPicker(context, 'tok-new');
   // #then
   await expect(picker.getByText(NO_SHEETS)).toBeVisible();
-  expect(await picker.getByRole('button').count()).toBe(0);
+  await expect(picker.getByRole('button')).toHaveCount(0);
 });
 
 test('a pick writes the link, closes the popover, and the token cell shows the status', async ({
@@ -210,7 +210,7 @@ test('a token id no link can hold shows the failure at once and no sheet to pick
   const picker = await openPicker(context, 'bad:token');
   // #then
   await expect(picker.getByText(LINK_FAILED)).toBeVisible();
-  expect(await picker.getByRole('button').count()).toBe(0);
+  await expect(picker.getByRole('button')).toHaveCount(0);
 });
 
 test('a pick of a sheet deleted while the picker was open shows the failure and writes nothing', async ({

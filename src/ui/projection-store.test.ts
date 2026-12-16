@@ -196,7 +196,9 @@ describe("projection store's pending entries", () => {
     const entry = store.$pending.get().get(STR_ROW.k);
     expect({
       kind: entry?.kind,
-      fields: [...(entry?.fields ?? [])].sort(([first], [second]) => first.localeCompare(second)),
+      fields: [...(entry?.fields ?? [])].toSorted(([first], [second]) =>
+        first.localeCompare(second),
+      ),
     }).toEqual({
       kind: 'edit',
       fields: [

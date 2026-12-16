@@ -28,13 +28,15 @@ const NEW_RECORD: VersionedRecord = {
 
 const RECORDS = [mergeRecords(RECORD, NEW_RECORD)];
 
+function noOperation(): void {}
+
 function createHeldWriteCopy() {
   let metadata: JsonObject = {};
   let writes = 0;
   let activeWrites = 0;
   let peakWrites = 0;
   let heldWrite: Promise<void> | null = null;
-  let releaseWrite = (): void => undefined;
+  let releaseWrite: () => void = noOperation;
   let afterWrite: (() => void) | null = null;
 
   const metadataPort = {

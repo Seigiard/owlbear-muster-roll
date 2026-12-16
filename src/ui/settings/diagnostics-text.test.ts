@@ -3,6 +3,14 @@ import { describe, expect, test } from 'bun:test';
 import type { Diagnostic } from '@/core/ui-messages';
 import { diagnosticsText } from './diagnostics-text';
 
+function firstFormatTime(at: number): string {
+  return at === 1 ? '08:02:03' : '14:03:27';
+}
+
+function fixedFormatTime(): string {
+  return '08:02:03';
+}
+
 describe('diagnosticsText', () => {
   test('shows the newest diagnostic first with its time, tag and optional detail', () => {
     // #given
@@ -11,10 +19,8 @@ describe('diagnosticsText', () => {
       { at: 2, tag: 'PartyReadFailure' },
     ];
 
-    const formatTime = (at: number): string => (at === 1 ? '08:02:03' : '14:03:27');
-
     // #when
-    const entries = diagnosticsText(diagnostics, formatTime);
+    const entries = diagnosticsText(diagnostics, firstFormatTime);
 
     // #then
     expect(entries).toEqual([
@@ -26,10 +32,8 @@ describe('diagnosticsText', () => {
   test('shows no entries for an empty diagnostic list', () => {
     // #given
     const diagnostics: Diagnostic[] = [];
-    const formatTime = (): string => '08:02:03';
-
     // #when
-    const entries = diagnosticsText(diagnostics, formatTime);
+    const entries = diagnosticsText(diagnostics, fixedFormatTime);
 
     // #then
     expect(entries).toEqual([]);

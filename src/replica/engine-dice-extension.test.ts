@@ -26,7 +26,7 @@ import { copy } from '@/copy';
 import {
   createRoomRig,
   diagnostics,
-  outcome,
+  outcome as rigOutcome,
   pause,
   requestRoll as trackedRoll,
   waitUntil,
@@ -420,7 +420,7 @@ function requestRoll(client: Client, request: RollRequest): string {
 // The outcome that ends the roll. Waiting for the GM is none.
 async function finalOutcome(client: Client, id: string): Promise<RollOutcome> {
   const final = (): RollOutcome | undefined => {
-    const settled = outcome(client, id);
+    const settled = rigOutcome(client, id);
 
     return settled?.kind === 'answered'
       ? rollOutcomeMessageSchema.shape.outcome.parse(settled.answer)

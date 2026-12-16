@@ -10,7 +10,7 @@ import {
   openClientBackground,
   openClientWindow,
   pcSheet,
-  record,
+  record as makeRecord,
   seedStorage,
   STORAGE_PREFIX,
   storedCell,
@@ -81,7 +81,11 @@ const PRESET = {
 };
 
 const PRESET_TEXT = JSON.stringify(PRESET);
-const RECORDS: StoredRecord[] = [...pcSheet('brok', 'Брок', 0), record('blk:brok', { str: 14 })];
+
+const RECORDS: StoredRecord[] = [
+  ...pcSheet('brok', 'Брок', 0),
+  makeRecord('blk:brok', { str: 14 }),
+];
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 600, height: 600 });
@@ -96,8 +100,8 @@ test('a GM on a new device gets the sheets a live GM holds and saves them', asyn
   // #then
   await expect(b.window.getByRole('tab', { name: 'Брок', selected: true })).toBeVisible();
   await expect(strength(b.window)).toHaveValue('14');
-  expect((await deviceKeys(b.window, 'b')).sort()).toEqual(
-    [`${STORAGE_PREFIX}preset`, `${STORAGE_PREFIX}blk:brok`, `${STORAGE_PREFIX}blk:npc`].sort(),
+  expect((await deviceKeys(b.window, 'b')).toSorted()).toEqual(
+    [`${STORAGE_PREFIX}preset`, `${STORAGE_PREFIX}blk:brok`, `${STORAGE_PREFIX}blk:npc`].toSorted(),
   );
 });
 

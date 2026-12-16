@@ -359,15 +359,11 @@ test('a message with a higher v is dropped and shows the new-version banner', as
 
 test('a player client merges a GM commit and persists nothing', async ({ context }) => {
   // #given
-  const [a] = await openGmClients(context, RECORDS, JSON.stringify(PRESET), GM_A);
+  const a = firstClient(await openGmClients(context, RECORDS, JSON.stringify(PRESET), GM_A));
   const playerWindow = await openClientWindow(context, PLAYER);
   await listenDeltaKeys(playerWindow);
   await openClientBackground(context, PLAYER);
   await expect(playerWindow.getByRole('tab', { name: 'Брок' })).toBeVisible();
-
-  if (a === undefined) {
-    throw new Error('the GM client did not open');
-  }
 
   // #when
   await a.window.getByRole('button', { name: ADD }).click();
@@ -375,6 +371,16 @@ test('a player client merges a GM commit and persists nothing', async ({ context
   await expect.poll(() => heardKeys(playerWindow)).toContainEqual(expect.stringMatching(/^blk:/));
   expect(await deviceKeys(playerWindow, 'p')).toEqual([]);
 });
+
+function firstClient<T>(clients: readonly T[]): T {
+  const client = clients[0];
+
+  if (client === undefined) {
+    throw new Error('the GM client did not open');
+  }
+
+  return client;
+}
 
 async function twoGms(context: BrowserContext): Promise<[RoomClient, RoomClient]> {
   const [a, b] = await openGmClients(context, RECORDS, JSON.stringify(PRESET), GM_A, GM_B);

@@ -583,10 +583,10 @@ async function startClient(
 
           return scene.getItemIds();
         },
-        getItemBounds: (itemIds) => {
+        getItemBounds: (requestedItemIds) => {
           sceneCalls += 1;
 
-          return scene.getItemBounds(itemIds);
+          return scene.getItemBounds(requestedItemIds);
         },
         onItemsChange: (callback) => {
           sceneCalls += 1;
@@ -624,8 +624,8 @@ async function startClient(
 }
 
 // A room whose open scene holds these items.
-function openRoom(itemIds: string[], ready = true): Room {
-  return roomRig.openRoom({ itemIds, ready });
+function openRoom(openedItemIds: string[], ready = true): Room {
+  return roomRig.openRoom({ itemIds: openedItemIds, ready });
 }
 
 function post(room: Room, from: string, data: JsonValue): void {

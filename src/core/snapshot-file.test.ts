@@ -386,7 +386,7 @@ describe('formatSnapshotFile', () => {
 
     // Records, sections and every object's keys come in the other order, at other versions.
     const reordered = [...list]
-      .reverse()
+      .toReversed()
       .map((one) => record(one.k, reversedKeys(one.d), one.c + 7));
 
     // #when
@@ -421,8 +421,8 @@ describe('snapshotFileSchema', () => {
   });
   test('accepts two links to one target', () => {
     // #given
-    const candidate = file({
-      sheets: [{ ...sheet('s'), blocks: [block('attack', 'i1')] }],
+    const candidate = snapshotFileFixture({
+      sheets: [{ ...snapshotSheetFixture('s'), blocks: [snapshotBlockFixture('attack', 'i1')] }],
       links: [link('t1', 's'), link('t2', 's'), link('t3', 's', 'i1'), link('t4', 's', 'i1')],
     });
 
@@ -433,7 +433,7 @@ describe('snapshotFileSchema', () => {
   });
   test('accepts a single sheet with no set and no order', () => {
     // #given
-    const candidate = file({
+    const candidate = snapshotFileFixture({
       sheets: [{ id: 'npc', cells: fixtureSnapshotCells({}), blocks: fixtureSnapshotBlocks({}) }],
     });
 
@@ -444,39 +444,55 @@ describe('snapshotFileSchema', () => {
   });
   test.each<[string, JsonValue]>([
     ['no type, as a preset file has none', { v: 3, sheets: [], links: [] }],
-    ['the type of a preset', { ...file({}), type: 'muster-roll/preset' }],
-    ['an older v', { ...file({}), v: 3 }],
-    ['a newer v', { ...file({}), v: 5 }],
-    ['a preset', { ...file({}), preset: 'x' }],
-    ['two sheets with one id', file({ sheets: [sheet('s'), sheet('s')] })],
+    ['the type of a preset', { ...snapshotFileFixture({}), type: 'muster-roll/preset' }],
+    ['an older v', { ...snapshotFileFixture({}), v: 3 }],
+    ['a newer v', { ...snapshotFileFixture({}), v: 5 }],
+    ['a preset', { ...snapshotFileFixture({}), preset: 'x' }],
+    [
+      'two sheets with one id',
+      snapshotFileFixture({ sheets: [snapshotSheetFixture('s'), snapshotSheetFixture('s')] }),
+    ],
     [
       'two blocks with one path',
-      file({
-        sheets: [{ ...sheet('s'), blocks: [block('attack', 'i1'), block('attack', 'i1')] }],
+      snapshotFileFixture({
+        sheets: [
+          {
+            ...snapshotSheetFixture('s'),
+            blocks: [snapshotBlockFixture('attack', 'i1'), snapshotBlockFixture('attack', 'i1')],
+          },
+        ],
       }),
     ],
     [
       'one block instance id under two paths',
-      file({
-        sheets: [{ ...sheet('s'), blocks: [block('attack', 'i1'), block('item', 'i1')] }],
+      snapshotFileFixture({
+        sheets: [
+          {
+            ...snapshotSheetFixture('s'),
+            blocks: [snapshotBlockFixture('attack', 'i1'), snapshotBlockFixture('item', 'i1')],
+          },
+        ],
       }),
     ],
     [
       'two links with one token',
-      file({ sheets: [sheet('s'), sheet('r')], links: [link('t1', 's'), link('t1', 'r')] }),
+      snapshotFileFixture({
+        sheets: [snapshotSheetFixture('s'), snapshotSheetFixture('r')],
+        links: [link('t1', 's'), link('t1', 'r')],
+      }),
     ],
-    ['a link to a sheet the file does not hold', file({ links: [link('t1', 's')] })],
+    ['a link to a sheet the file does not hold', snapshotFileFixture({ links: [link('t1', 's')] })],
     [
       'a link to a repeat block the sheet does not hold',
-      file({
-        sheets: [{ ...sheet('s'), blocks: [block('attack', 'i1')] }],
+      snapshotFileFixture({
+        sheets: [{ ...snapshotSheetFixture('s'), blocks: [snapshotBlockFixture('attack', 'i1')] }],
         links: [link('t1', 's', 'i2')],
       }),
     ],
-    ['a sheet id with ":"', file({ sheets: [sheet('a:b')] })],
+    ['a sheet id with ":"', snapshotFileFixture({ sheets: [snapshotSheetFixture('a:b')] })],
     [
       'a sheet with set and no order',
-      file({
+      snapshotFileFixture({
         sheets: [
           {
             id: 's',
@@ -489,14 +505,20 @@ describe('snapshotFileSchema', () => {
     ],
     [
       'a sheet with order and no set',
-      file({
+      snapshotFileFixture({
         sheets: [
           { id: 's', order: 0, cells: fixtureSnapshotCells({}), blocks: fixtureSnapshotBlocks({}) },
         ],
       }),
     ],
-    ['a set that is no template id', file({ sheets: [sheet('s', { set: 'Персонажи' })] })],
-    ['a sheet with a name', file({ sheets: [{ ...sheet('s'), name: 'Брок' }] })],
+    [
+      'a set that is no template id',
+      snapshotFileFixture({ sheets: [snapshotSheetFixture('s', { set: 'Персонажи' })] }),
+    ],
+    [
+      'a sheet with a name',
+      snapshotFileFixture({ sheets: [{ ...snapshotSheetFixture('s'), name: 'Брок' }] }),
+    ],
   ])('refuses a file with %s', (_name, candidate) => {
     // #when
     const parsed = snapshotFileSchema.safeParse(candidate);
@@ -553,7 +575,7 @@ function byKey(records: readonly VersionedRecord[]): Map<string, VersionedRecord
   return assembleRecords(records);
 }
 
-function file(parts: { sheets?: JsonValue[]; links?: JsonValue[] }): JsonObject {
+function snapshotFileFixture(parts: { sheets?: JsonValue[]; links?: JsonValue[] }): JsonObject {
   return {
     v: 4,
     type: 'muster-roll/snapshot',
@@ -563,7 +585,7 @@ function file(parts: { sheets?: JsonValue[]; links?: JsonValue[] }): JsonObject 
 }
 
 // A sheet of a sheet set.
-function sheet(id: string, parts: { set?: string } = {}): JsonObject {
+function snapshotSheetFixture(id: string, parts: { set?: string } = {}): JsonObject {
   return {
     id,
     set: parts.set ?? 'pc',
@@ -573,7 +595,7 @@ function sheet(id: string, parts: { set?: string } = {}): JsonObject {
   };
 }
 
-function block(scopeId: string, instanceId: string): JsonObject {
+function snapshotBlockFixture(scopeId: string, instanceId: string): JsonObject {
   return { path: [scopeId, instanceId], order: 0, cells: {} };
 }
 
@@ -591,7 +613,7 @@ function reversedKeys(value: JsonValue): JsonValue {
   if (value instanceof Object) {
     return Object.fromEntries(
       Object.entries(value)
-        .reverse()
+        .toReversed()
         .map(([key, inner]) => [key, reversedKeys(inner)]),
     );
   }

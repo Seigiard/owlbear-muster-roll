@@ -98,6 +98,8 @@ type MetadataGate = {
   rejectWrites: boolean;
 };
 
+function noOperation(): void {}
+
 function sheet(id: string, order = 0, c = 1, a = 'seed'): VersionedRecord {
   return { k: `blk:${id}`, d: { set: 'pc', order, cells: {} }, c, a, l: [1, 'seed'] };
 }
@@ -150,7 +152,7 @@ function createGate(): MetadataGate {
     dropWrites: false,
     rejectWrites: false,
     holdNextRead: () => {
-      let release = (): void => undefined;
+      let release: () => void = noOperation;
       gate.heldRead = new Promise((resolve) => {
         release = resolve;
       });
@@ -274,7 +276,7 @@ describe('writer triggers', () => {
     const renamed: Preset = {
       ...PRESET,
       templates: PRESET.templates.map((template) =>
-        template.id === 'pc' ? { ...template, title: 'Герои' } : template,
+        template.id === 'pc' ? Object.assign({}, template, { title: 'Герои' }) : template,
       ),
     };
 

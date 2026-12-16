@@ -782,7 +782,7 @@ describe('importSnapshot', () => {
           },
         ];
       })
-      .sort((first, second) => first.key.localeCompare(second.key));
+      .toSorted((first, second) => first.key.localeCompare(second.key));
 
     // #then
     expect({ blocks: blockSummary, count: result.value.count }).toEqual({

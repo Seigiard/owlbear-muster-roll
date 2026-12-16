@@ -38,7 +38,7 @@ test('projection assembles all cells of a fragmented root', () => {
   if (!fragments.isOk()) throw new Error(fragments.error);
   const projection = createProjectionStore();
   // #when
-  projection.replaceAll([...fragments.value].reverse(), [], [], sync);
+  projection.replaceAll([...fragments.value].toReversed(), [], [], sync);
   // #then
   expect(cellValues(blockDataSchema.parse(projection.$records.get().get(root.k)?.d).cells)).toEqual(
     { a: first, b: second },

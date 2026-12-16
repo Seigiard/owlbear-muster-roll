@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { z } from 'zod';
 import type { PresetFailure } from '@/core/preset';
 import { presetFailureMessage, presetRejectionMessage } from './preset-errors';
 
@@ -82,8 +81,7 @@ describe('presetFailureMessage', () => {
     ],
   ] as const)('gives the dice-choice failure %j its exact message', (failure, message) => {
     // #when
-    // SAFETY: the table supplies the exact future PresetFailure variants from the approved spec.
-    const presetFailure = z.unknown().parse(failure) as PresetFailure;
+    const presetFailure: PresetFailure = failure;
 
     const actual = (() => {
       try {
