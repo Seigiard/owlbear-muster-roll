@@ -1,9 +1,11 @@
 ---
 id: TASK-162
 title: Extract the duplicated production code that fallow dupes reports
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T08:48:24Z'
+updated_date: '2026-12-16T11:14:43Z'
 labels:
   - tooling
   - refactor
@@ -23,3 +25,11 @@ TASK-160 found 17 clone groups in production code (0.95%), held in the fallow du
 - [ ] #1 Each listed clone group is extracted into one shared function, component or hook, with behaviour unchanged under the existing suites
 - [ ] #2 The fallow dupes baseline loses the extracted groups, and the groups left are each named with the reason they stay
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Extract every real clone group per the spec at _bmad-output/implementation-artifacts/spec-task-162-extract-production-clones.md (owner chose all real duplicates: the 10 listed groups plus the 6 small groups of the same logic).
+2. Re-save fallow-dupes-baseline.json; keep only reasoned groups, or delete it and its references when empty.
+3. Verify with bun run lint:dupes, bun run check and bun run test:browser; review with code-review.
+<!-- SECTION:PLAN:END -->
