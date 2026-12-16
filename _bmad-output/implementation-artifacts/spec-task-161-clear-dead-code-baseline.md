@@ -2,7 +2,7 @@
 title: 'TASK-161: Clear the fallow dead-code baseline'
 type: 'refactor'
 created: '2026-12-16'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: 'b49ef12c4d3ceda0cf3fdc80cb3a522d2aa215ac'
@@ -36,10 +36,10 @@ context: ['{project-root}/CLAUDE.md', '{project-root}/GLOSSARY.md']
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/**`, `tools/**` -- apply fallow's `remove-export` fixes, then delete each declaration oxlint reports unused -- removes the 212 export-only findings.
-- [ ] same paths -- delete the 31 declarations used nowhere -- they are dead code.
-- [ ] `src/core/preset.ts`, `src/core/sheets.ts`, `src/replica/machine.ts`, `src/core/sheet-values.ts`, `src/core/ui-messages.ts`, `src/replica/failures.ts` and importers -- resolve the 4 duplicate exports as in the Code Map -- one name, one meaning.
-- [ ] `fallow-baseline.json`, `package.json`, `.oxfmtrc.json`, `CLAUDE.md` -- delete the baseline, drop `--baseline fallow-baseline.json` from `lint:dead-code`, remove its oxfmt ignore and its CLAUDE.md sentence -- nothing is left to hide.
+- [x] `src/**`, `tools/**` -- apply fallow's `remove-export` fixes, then delete each declaration oxlint reports unused -- removes the 212 export-only findings.
+- [x] same paths -- delete the 31 declarations used nowhere -- they are dead code.
+- [x] `src/core/preset.ts`, `src/core/sheets.ts`, `src/replica/machine.ts`, `src/core/sheet-values.ts`, `src/core/ui-messages.ts`, `src/replica/failures.ts` and importers -- resolve the 4 duplicate exports as in the Code Map -- one name, one meaning.
+- [x] `fallow-baseline.json`, `package.json`, `.oxfmtrc.json`, `CLAUDE.md` -- delete the baseline, drop `--baseline fallow-baseline.json` from `lint:dead-code`, remove its oxfmt ignore and its CLAUDE.md sentence -- nothing is left to hide.
 
 **Acceptance Criteria:**
 - Given the branch, when `bunx fallow dead-code --fail-on-issues` runs with no baseline, then it exits 0.
@@ -48,9 +48,17 @@ context: ['{project-root}/CLAUDE.md', '{project-root}/GLOSSARY.md']
 
 ## Implementation Notes
 
+- `fallow fix` removed the export-only findings; declarations left unused were deleted, as were the 31 used nowhere.
+- Duplicate exports: `isSheetSet` kept in `src/core/sheets.ts` (the `src/core/preset.ts` copy removed); the transition-table `Cell` and the replica `Diagnostic` became module-private; the Map form of field values is now `FieldValueMap` (`src/core/sheet-values.ts`), leaving `FieldValues` to the record schema. No GLOSSARY term changed.
+- One exception remains: `timing` in `src/platform/obr/index.ts`, exempted in `.fallowrc.json` `ignoreExports`, because a production build reaches the adapter only through the `@/platform/current` alias that tsconfig maps to the mock.
+- `formal/*/coverage.txt` sync lines moved to the code commit; the covered files changed only by removed exports and declarations.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+- Round 01-initial (revmux `mixed`, 6/6): low — CLAUDE.md dupes-baseline sentence lost its antecedent; fixed. low — `fieldPatchTargetSchema`'s comment was left above another schema; moved to `FieldPatchTarget`. low — the OBR `timing` exception was inline with a wrong reason, against CLAUDE.md's config rule; moved to `.fallowrc.json` with the alias reason.
+- Round 02-after-fix (revmux `final`, 2/2): no findings. Carry-over layer: no open decision, unresolved finding, deferral or corrected criterion.
 
 ## Verification
 
