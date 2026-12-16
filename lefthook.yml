@@ -8,10 +8,23 @@ pre-commit:
       glob: '*.{ts,tsx,css,json}'
       run: bunx oxfmt --ignore-path .gitignore --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
+    secrets:
+      run: betterleaks git --pre-commit --staged -c .betterleaks.toml --no-banner --redact -l warn
+    spelling:
+      run: typos --force-exclude {staged_files}
 
 pre-push:
+  parallel: true
   commands:
     typecheck:
       run: bun run typecheck
     formal-drift:
       run: formal/drift.sh
+    dead-code:
+      run: bun run lint:dead-code
+    workflows:
+      run: bun run lint:workflows
+    shell:
+      run: bun run lint:shell
+    agents:
+      run: bun run lint:agents

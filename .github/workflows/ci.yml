@@ -19,20 +19,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Full history: the secrets scan reads every commit and formal/drift.sh compares commits.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
+      # Installs the check tools pinned in mise.toml.
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: bun install --frozen-lockfile
-      - run: bunx oxfmt --ignore-path .gitignore --check .
-      - run: bun run lint
-      - run: bun run typecheck
-      - run: bun test
-      - run: bun run mutants
-      - run: bun run build
+      - run: bun run check
 
   formal:
     name: Formal models
@@ -42,9 +42,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      # A model that passes on code it no longer describes looks like a proof.
-      - name: Check that no model drifted from its code
-        run: formal/drift.sh
       # TLC takes minutes, so it runs only when a model changes, or on demand.
       - name: Decide whether to run the models
         id: models
