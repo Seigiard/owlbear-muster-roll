@@ -1,9 +1,11 @@
 ---
 id: TASK-161
 title: Clear the fallow dead-code baseline
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T05:27:42Z'
+updated_date: '2026-12-16T09:35:02Z'
 labels:
   - tooling
 dependencies: []
@@ -22,3 +24,9 @@ fallow-baseline.json holds 248 dead-code findings that predate the fallow check 
 - [ ] #2 fallow-baseline.json is deleted, or holds only entries with a recorded reason
 - [ ] #3 bun run check passes
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Implement the spec _bmad-output/implementation-artifacts/spec-task-161-clear-dead-code-baseline.md through bmad-build: drop export from the 212 findings used in their own file, delete the 31 declarations used nowhere, resolve the 4 duplicate exports (merge isSheetSet, rename Cell/FieldValues/Diagnostic where distinct), delete fallow-baseline.json and its references, move the formal sync lines, verify with fallow dead-code --fail-on-issues, bun run check and test:browser.
+<!-- SECTION:PLAN:END -->
