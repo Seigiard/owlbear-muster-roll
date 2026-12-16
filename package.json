@@ -10,6 +10,7 @@
     "build": "vite build",
     "lint": "oxlint --type-aware",
     "lint:workflows": "jactionlint",
+    "lint:shell": "shellcheck formal/*.sh formal/*/check.sh tests/support/dev-owlbear/bunx tests/support/dev-owlbear/cloudflared",
     "format": "oxfmt --ignore-path .gitignore .",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
