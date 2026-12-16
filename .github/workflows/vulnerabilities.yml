@@ -1,0 +1,22 @@
+name: Vulnerabilities
+
+# A new advisory can land without any change here, and an exception in osv-scanner.toml expires on its date.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Scan bun.lock
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: osv-scanner
+      - run: osv-scanner scan source --lockfile bun.lock --config osv-scanner.toml
