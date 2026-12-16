@@ -3,6 +3,11 @@
   "entry": ["src/**/*.type-test.ts"],
   "ignorePatterns": ["_bmad/**", "_bmad-output/**", "prototypes/**", "tools/oxlint/anti-slop/**"],
   "ignoreBinaries": ["agnix", "betterleaks", "jactionlint", "osv-scanner", "shellcheck", "typos"],
+  "ignoreExports": [
+    // A production build aliases `@/platform/current` to this adapter (vite.config.ts), while
+    // tsconfig maps the alias to the mock adapter, so fallow never sees `timing` imported here.
+    { "file": "src/platform/obr/index.ts", "exports": ["timing"] }
+  ],
   "duplicates": {
     // E2E tests repeat scenario presets and steps on purpose, and the mutation runner is not
     // shipped; duplication is gated in production code only.
