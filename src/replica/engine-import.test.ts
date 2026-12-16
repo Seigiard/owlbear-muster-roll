@@ -1,5 +1,8 @@
-import { fixtureSnapshotCells, fixtureSnapshotBlocks } from '../../tests/support/block-fixtures';
-import { fixtureRecord } from '../../tests/support/block-fixtures';
+import {
+  fixtureSnapshotCells,
+  fixtureSnapshotBlocks,
+  fixtureRecord,
+} from '../../tests/support/block-fixtures';
 import { describe, expect, test } from 'bun:test';
 import { inflateSync, strFromU8 } from 'fflate';
 import type { JsonValue } from '@/core/json';

@@ -4,6 +4,7 @@ import type { JsonObject, JsonValue } from '@/core/json';
 import { platform as currentPlatform } from '@/platform/current';
 import { StorageFailure, type PlayerRole } from '@/platform/ports';
 import { LIGHT_THEME } from '../../../tests/support/colors';
+// oxlint-disable-next-line import/no-duplicates -- tsconfig maps `@/platform/current` to this adapter; the test reads both to show the alias picks it.
 import { createMemoryBus, createMemoryRoom, createMockPlatform, type MockPlatform } from './index';
 import { createPageRoom, type MockRoom, type MockScene } from './room';
 

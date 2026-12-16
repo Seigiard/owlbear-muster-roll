@@ -20,8 +20,8 @@ import {
   formatPresetFile,
   type Preset,
   type PresetFailure,
+  encodePreset,
 } from '@/core/preset';
-import { encodePreset } from '@/core/preset';
 import { Result } from 'better-result';
 import {
   importSnapshot,

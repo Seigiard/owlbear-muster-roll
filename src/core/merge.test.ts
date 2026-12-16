@@ -1,5 +1,4 @@
-import { fixturePatch } from '../../tests/support/block-fixtures';
-import { fixtureRecord } from '../../tests/support/block-fixtures';
+import { fixturePatch, fixtureRecord } from '../../tests/support/block-fixtures';
 import { describe, expect, test } from 'bun:test';
 import fc from 'fast-check';
 import {

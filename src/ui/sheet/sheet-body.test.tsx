@@ -1,6 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { createElement, type ComponentProps } from 'react';
-import { act } from 'react';
+import { createElement, type ComponentProps, act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 
 import { blockAddress } from '@/core/block-address';
