@@ -44,7 +44,7 @@ type TokenControlProps = {
 
 // CAP-18, CAP-32: the GM's token as one icon. While a linked token of the target is on the open
 // scene, it is the toggle that selects them on the map; otherwise it shows the token status.
-export function TokenControl({
+function TokenControl({
   target,
   linked,
   toggleName = copy.command.selectOnMap,

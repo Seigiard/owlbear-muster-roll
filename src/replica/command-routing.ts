@@ -20,7 +20,7 @@ export type CommandRouteContext = {
   live: boolean;
 };
 
-export type CommandRoute =
+type CommandRoute =
   | { kind: 'player' }
   | { kind: 'reject'; reason: RejectionReason }
   | { kind: 'queue' }
@@ -60,7 +60,7 @@ export function decideCommandRoute(
   }
 }
 
-export type PresetDiffRoute = { kind: 'reject'; reason: RejectionReason } | { kind: 'preset-diff' };
+type PresetDiffRoute = { kind: 'reject'; reason: RejectionReason } | { kind: 'preset-diff' };
 
 export function decidePresetDiffRoute(context: CommandRouteContext): PresetDiffRoute {
   if (context.role !== 'GM') {
@@ -70,7 +70,7 @@ export function decidePresetDiffRoute(context: CommandRouteContext): PresetDiffR
   return context.live ? { kind: 'preset-diff' } : { kind: 'reject', reason: 'catching-up' };
 }
 
-export type PresetBatchResult<RecordValue> = {
+type PresetBatchResult<RecordValue> = {
   applied: RecordValue[];
   complete: boolean;
 };
@@ -94,7 +94,7 @@ export function runPresetBatch<RecordValue>(
   return { applied, complete: true };
 }
 
-export type ReplayedPending = {
+type ReplayedPending = {
   applied: VersionedRecord[];
   completed: string[];
 };

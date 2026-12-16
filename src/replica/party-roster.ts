@@ -5,7 +5,7 @@ import type { FailureReporter } from '@/replica/failures';
 // `name` is the player name the party lists for the connection.
 export type RoomSender = { role: PlayerRole; playerId: string; name: string };
 
-export type PartyRoster = {
+type PartyRoster = {
   // The sender behind a connection id, or `null` when the party does not know it after one re-read.
   senderOf: (connectionId: string) => Promise<RoomSender | null>;
   // The party as last read, one entry per connection, for the access panel.

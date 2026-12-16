@@ -1,6 +1,6 @@
-export type PreviewEditingState = string | null;
+type PreviewEditingState = string | null;
 
-export type PreviewEditingAction =
+type PreviewEditingAction =
   | { type: 'cell-clicked'; uid: string; selected: boolean; editable: boolean }
   | { type: 'enter-pressed'; uid: string; editable: boolean }
   | { type: 'selection-changed'; uid: string | null }

@@ -93,7 +93,7 @@ const UNREADABLE_STORAGE_MARK = '(unreadable)';
 // mark goes with the next record saved, or when the replica is replaced.
 const GENERATION_SAVE_MARK = '(generation-save)';
 
-export type ReplicaEnginePlatform = Pick<
+type ReplicaEnginePlatform = Pick<
   Platform,
   | 'clock'
   | 'action'
@@ -108,7 +108,7 @@ export type ReplicaEnginePlatform = Pick<
   | 'storage'
 >;
 
-export type EngineTiming = Pick<
+type EngineTiming = Pick<
   Timing,
   | 'catchUpTimeoutMs'
   | 'stateAnswerDelayMinMs'

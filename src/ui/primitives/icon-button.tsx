@@ -10,7 +10,7 @@ export const ICON_BUTTON_CLASS =
   'touch-target w-[32px] shrink-0 rounded-md border border-transparent text-text-muted';
 
 // One hover per tone, so two hover fills never compete for the same button.
-export const ICON_BUTTON_HOVER_CLASS = 'data-hovered:bg-fill data-hovered:text-text';
+const ICON_BUTTON_HOVER_CLASS = 'data-hovered:bg-fill data-hovered:text-text';
 
 const PRESSED_CLASS = 'border-accent/40 bg-accent-soft text-accent-ink';
 

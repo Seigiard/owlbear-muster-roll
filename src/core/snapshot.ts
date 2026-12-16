@@ -18,7 +18,7 @@ export const ROOM_METADATA_BYTE_LIMIT = 15500;
 
 // Deflate shrinks record JSON a few times over, so an honest copy that fits the metadata limit
 // inflates far below this. A crafted one stops here before the parse.
-export const SNAPSHOT_INFLATED_BYTE_LIMIT = ROOM_METADATA_BYTE_LIMIT * 64;
+const SNAPSHOT_INFLATED_BYTE_LIMIT = ROOM_METADATA_BYTE_LIMIT * 64;
 
 // Read first and alone, so a copy of a newer build is refused before its data is touched.
 const versionSchema = z.object({ v: z.number() });
@@ -43,10 +43,10 @@ export type SnapshotValue = z.infer<typeof snapshotValueSchema>;
 // `invalid-snapshot`: a copy that does not decode.
 export type SnapshotFailure = 'newer-version' | 'older-version' | 'invalid-snapshot';
 
-export type EncodeFailure = 'too-large';
+type EncodeFailure = 'too-large';
 
 // The bytes the room copy takes in the metadata JSON, and the bytes left under the limit.
-export type RoomCopyUsage = { usedBytes: number; freeBytes: number };
+type RoomCopyUsage = { usedBytes: number; freeBytes: number };
 
 // AD-8 step 3: every record, tombstones and versions included, sorted by key, so two clients with
 // one replica write one value.

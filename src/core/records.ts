@@ -44,19 +44,19 @@ export const recordKeySchema = z.union([
 ]);
 
 // Empty text is represented by a null cell, never "".
-export const fieldValueSchema = z.union([z.number(), z.string().min(1), z.boolean()]);
+const fieldValueSchema = z.union([z.number(), z.string().min(1), z.boolean()]);
 
 export const fieldValuesSchema = dictionaryOf(z.string().min(1), fieldValueSchema);
 
-export const lifecycleSchema = z.tuple([z.number().int().positive(), z.string().min(1)]);
+const lifecycleSchema = z.tuple([z.number().int().positive(), z.string().min(1)]);
 
-export const cellSchema = z.tuple([
+const cellSchema = z.tuple([
   fieldValueSchema.nullable(),
   z.number().int().positive(),
   z.string().min(1),
 ]);
 
-export const cellsSchema = dictionaryOf(z.string().min(1), cellSchema);
+const cellsSchema = dictionaryOf(z.string().min(1), cellSchema);
 
 export const presetDataSchema = z.base64().min(1);
 
@@ -98,8 +98,6 @@ export type SheetData = z.infer<typeof sheetDataSchema>;
 export type FieldValue = z.infer<typeof fieldValueSchema>;
 
 export type FieldValues = z.infer<typeof fieldValuesSchema>;
-
-export type RepData = z.infer<typeof repDataSchema>;
 
 export type BlockData = z.infer<typeof blockDataSchema>;
 
@@ -176,7 +174,7 @@ export function blockPathKey(sheetId: string, path: readonly string[]): string {
   return blockKeyOf(address);
 }
 
-export type BlockPathParts = { sheetId: string; path: string[] };
+type BlockPathParts = { sheetId: string; path: string[] };
 
 export function parseBlockPathKey(key: string): BlockPathParts | null {
   const parsed = parseBlockKey(key);
@@ -204,7 +202,7 @@ function versionedRecordOf<Key extends z.ZodType, Data extends z.ZodType>(key: K
 
 // An object with string keys. zod's record skips an own `__proto__` key in silence, as JSON.parse
 // makes one, so the value under it would vanish. Such an object is refused instead.
-export function dictionaryOf<Value extends z.ZodType>(key: z.ZodString, value: Value) {
+function dictionaryOf<Value extends z.ZodType>(key: z.ZodString, value: Value) {
   return z
     .unknown()
     .refine(

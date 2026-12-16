@@ -73,7 +73,7 @@ export type GenerationFlowPorts = {
   reply: (message: EngineMessage) => void;
 };
 
-export type AdoptFromCopyDecisions = {
+type AdoptFromCopyDecisions = {
   adoptionStaged: CatchUpDecision[];
 };
 

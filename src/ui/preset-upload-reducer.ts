@@ -20,7 +20,7 @@ export type UploadState =
       ask: number;
     };
 
-export type UploadAction =
+type UploadAction =
   | { type: 'reset' }
   | { type: 'file-error'; message: string }
   | {
@@ -44,9 +44,9 @@ export type UploadAction =
       result: UploadOutcome;
     };
 
-export type UploadLoss = { count: number; sheets: number; digest: string };
+type UploadLoss = { count: number; sheets: number; digest: string };
 
-export type UploadMessage = { text: string; tone: 'error' | 'result' };
+type UploadMessage = { text: string; tone: 'error' | 'result' };
 
 type UploadRequest =
   | Promise<CommandOutcome<ErasedCounts>>

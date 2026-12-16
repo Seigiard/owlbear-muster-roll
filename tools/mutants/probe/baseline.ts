@@ -11,12 +11,7 @@ export type BaselineEntry = Pick<Mutation, 'file' | 'fn' | 'op' | 'text' | 'nth'
   reason: string;
 };
 
-export type BaselineInput = Pick<Mutation, 'file' | 'fn' | 'op' | 'text' | 'nth'> & {
-  verdict: string;
-  reason: string;
-};
-
-export type Comparison = {
+type Comparison = {
   newSurvivors: ProbeRow[];
   newTimeouts: ProbeRow[];
   missing: BaselineEntry[];

@@ -36,7 +36,7 @@ import {
 } from '@/core/preset';
 import { cellValues, repDataSchema, type FieldValue, type VersionedRecord } from '@/core/records';
 import { Result } from 'better-result';
-import { cellLabel, rowValues, type FieldValues } from '@/core/sheet-values';
+import { cellLabel, rowValues, type FieldValueMap } from '@/core/sheet-values';
 
 // What a window shows in a field it holds locally: unsent text, or an input error.
 export const shownValueSchema = z.discriminatedUnion('kind', [
@@ -58,7 +58,7 @@ export const dicePlaceSchema = z.strictObject({
 export type ShownValue = z.infer<typeof shownValueSchema>;
 
 // By field id. The window keeps only the entry a formula in the rolled row resolves to.
-export type ShownValues = ReadonlyMap<string, ShownValue>;
+type ShownValues = ReadonlyMap<string, ShownValue>;
 
 export type DicePlace = z.infer<typeof dicePlaceSchema>;
 
@@ -125,7 +125,7 @@ export function diceBlockOf(
 }
 
 // `cell` is the preceding text label, or the formula with each Nd(id) written as NdM.
-export type DiceRoll = { cell: string; result: RollResult };
+type DiceRoll = { cell: string; result: RollResult };
 
 // `field` names the referenced field by its label, or by its id when it is not on the sheet.
 // `not-dice` is a place with no dice cell or a repeat block that is gone.
@@ -197,7 +197,7 @@ export function prepareDiceRoll(
     path: place.path,
   };
 
-  let ownBlock: FieldValues | undefined;
+  let ownBlock: FieldValueMap | undefined;
 
   if (place.instanceId !== null) {
     const block = blockValues(layout, records, sheetId, place);
@@ -297,7 +297,7 @@ function blockValues(
   records: ReadonlyMap<string, VersionedRecord>,
   sheetId: string,
   place: DicePlace,
-): FieldValues | null {
+): FieldValueMap | null {
   const block = diceBlockOf(layout, sheetId, place);
 
   if (block === null || !isLiveBlock(records, block)) {
@@ -314,7 +314,7 @@ function blockValuesAtScope(
   sheetId: string,
   path: readonly string[] | undefined,
   scopePath: readonly string[],
-): FieldValues | null {
+): FieldValueMap | null {
   if (path === undefined) {
     return null;
   }
@@ -357,7 +357,7 @@ function blockValuesAtScope(
 
 // A shown text stands in for the stored value, and an empty one for no value. Every row gets the
 // same overlay: an id names one field in the scope it resolves in, and only that row reads it.
-function withShown(values: FieldValues, shown: ShownValues): FieldValues {
+function withShown(values: FieldValueMap, shown: ShownValues): FieldValueMap {
   if (shown.size === 0) {
     return values;
   }

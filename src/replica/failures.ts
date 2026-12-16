@@ -57,7 +57,7 @@ export function taggedSendFailure(failure: SendFailure | SendFailureData): SendF
   return failure instanceof SendFailure ? failure : new SendFailure(failure);
 }
 
-export function taggedStorageFailure(
+function taggedStorageFailure(
   failure: StorageFailure | StorageFailureData,
 ): InstanceType<typeof StorageFailure> {
   return failure instanceof StorageFailure ? failure : new StorageFailure(failure);
@@ -71,13 +71,13 @@ export function recordStoreFailure(failure: RecordStoreFailure): ReplicaFailure 
   return taggedStorageFailure(failure);
 }
 
-export type Diagnostic = {
+type Diagnostic = {
   tag: string;
   at: number;
   detail?: string;
 };
 
-export function report(failure: ReplicaFailure): Omit<Diagnostic, 'at'> {
+function report(failure: ReplicaFailure): Omit<Diagnostic, 'at'> {
   return {
     tag: failure._tag,
     detail: failure.match({
@@ -97,7 +97,7 @@ export function report(failure: ReplicaFailure): Omit<Diagnostic, 'at'> {
   };
 }
 
-export type FailureSink = {
+type FailureSink = {
   report: FailureReporter;
   recent: () => readonly Diagnostic[];
   subscribe: (listener: (entry: Diagnostic, failure: ReplicaFailure) => void) => () => void;

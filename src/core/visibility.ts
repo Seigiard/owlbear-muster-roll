@@ -26,12 +26,12 @@ type FieldVisibilityTarget =
 
 // One template as the sidebar lists it: a sheet set with its live sheets, or a single sheet, whose
 // sheet id is its template id.
-export type VisibleTemplate =
+type VisibleTemplate =
   | { kind: 'set'; template: Template; sheets: SheetSummary[] }
   | { kind: 'single'; template: Template };
 
 // The templates a role sees, in preset order.
-export type VisibleSheets = VisibleTemplate[];
+type VisibleSheets = VisibleTemplate[];
 
 // CAP-2: a GM sees every template, a player only those with `visibility` other than "gm".
 export function templateShownTo(role: PlayerRole, template: Template): boolean {

@@ -1,7 +1,7 @@
 import { FORMULA_FUNCTION_NAMES, isFieldId } from '@/core/field-id';
 import { Result } from 'better-result';
 
-export const FORMULA_MAX_LENGTH = 200;
+const FORMULA_MAX_LENGTH = 200;
 
 const DICE_COUNT_MAX = 100;
 const DICE_SIDES_MAX = 1000;
@@ -13,7 +13,7 @@ const NAME = /[A-Za-z_][A-Za-z0-9_]*/y;
 const SYMBOL = /<=|>=|[-+*/()<>]/y;
 const NAME_CHARACTER = /[A-Za-z0-9_]/;
 
-export type FormulaFunction = (typeof FORMULA_FUNCTION_NAMES)[number];
+type FormulaFunction = (typeof FORMULA_FUNCTION_NAMES)[number];
 
 export type ArithmeticOperator = '+' | '-' | '*' | '/';
 
@@ -32,7 +32,7 @@ export type FormulaExpression =
       right: FormulaExpression;
     };
 
-export type FormulaComparison = {
+type FormulaComparison = {
   kind: 'comparison';
   operator: ComparisonOperator;
   left: FormulaExpression;

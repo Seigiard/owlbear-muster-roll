@@ -27,7 +27,7 @@ import {
 
 // One undo step: the document with the preset of the opened file and the draft's name, so undoing
 // an open restores the old draft whole.
-export type BuilderStep = {
+type BuilderStep = {
   document: BuilderDocument;
   // The preset of the file the draft was opened from, or of an identical file opened over a draft
   // with none, for the loaded-file warnings. `null` otherwise.
@@ -42,9 +42,9 @@ export type BuilderStep = {
 // undo and redo can select it or its nearest live container.
 type HistoryEntry = { step: BuilderStep; changed: readonly string[] };
 
-export type DraftStatus = 'saved' | 'failed';
+type DraftStatus = 'saved' | 'failed';
 
-export type BuilderState = {
+type BuilderState = {
   step: BuilderStep;
   undo: readonly HistoryEntry[];
   redo: readonly HistoryEntry[];
@@ -55,7 +55,7 @@ export type BuilderState = {
 };
 
 // What one edit does to the step. `null` changes nothing.
-export type StepEdit = (step: BuilderStep) => { step: BuilderStep; changed: string } | null;
+type StepEdit = (step: BuilderStep) => { step: BuilderStep; changed: string } | null;
 
 // The part of `localStorage` the store uses, so a test can give its own.
 export type DraftStorage = Pick<Storage, 'getItem' | 'setItem'>;

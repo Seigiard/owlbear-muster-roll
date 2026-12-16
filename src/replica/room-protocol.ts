@@ -39,7 +39,7 @@ import {
   type FailureReporter,
 } from '@/replica/failures';
 
-export type RoomProtocolEvent = {
+type RoomProtocolEvent = {
   data: JsonValue;
   connectionId: string;
 };
@@ -86,7 +86,7 @@ export type RoomProtocolPorts = {
   rollFlow: Pick<RollFlow, 'receiveRoll'>;
 };
 
-export type RoomProtocol = {
+type RoomProtocol = {
   receive: (event: RoomProtocolEvent) => void;
 };
 

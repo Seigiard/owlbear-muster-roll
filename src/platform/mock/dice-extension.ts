@@ -40,7 +40,7 @@ const PROMPT_TIMEOUT_MS = 25000;
 
 // What the GM does with the extension's prompt: answers it, or leaves it until `dicex` stops
 // waiting.
-export type FakePromptAnswer = 'allowed' | 'denied' | 'timeout';
+type FakePromptAnswer = 'allowed' | 'denied' | 'timeout';
 
 export type FakeDiceExtension = {
   // Every roll request it took, oldest first, also the ones it holds for the GM's answer.
@@ -66,7 +66,7 @@ export type FakeDiceExtension = {
 
 // `access`: the room's answer it starts with, `allowed` by default. `promptTimeoutMs`: how long it
 // holds a request for the GM's answer before it counts as `timeout`, `dicex`'s 25 s by default.
-export type FakeDiceOptions = { access?: FakeDiceAccess; promptTimeoutMs?: number };
+type FakeDiceOptions = { access?: FakeDiceAccess; promptTimeoutMs?: number };
 
 // A Dice+ dice extension on one client's LOCAL broadcast, as `dicex` behaves: it answers a probe,
 // and rolls only a request for its own player. It lets a source roll by the room's answer: with

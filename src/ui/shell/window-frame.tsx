@@ -13,7 +13,7 @@ import { TabBar, useTabKeyEntersAtSelection } from './tab-bar';
 import type { ShellTab } from './tab-bar';
 import type { SidebarEntries, SidebarSheet } from './sidebar-entries';
 
-export const CONTENT_CLASS = 'min-h-0 flex-1 overflow-auto p-3 -outline-offset-2';
+const CONTENT_CLASS = 'min-h-0 flex-1 overflow-auto p-3 -outline-offset-2';
 
 const MULTI_TAB_CONTENT_CLASS = 'p-3 -outline-offset-2';
 

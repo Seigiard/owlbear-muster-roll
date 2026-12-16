@@ -5,7 +5,7 @@ export type Step<Phase, Effect> = {
   readonly effects: readonly Effect[];
 };
 
-export type Cell<P, E, Phase, Effect> = 'ignore' | ((phase: P, event: E) => Step<Phase, Effect>);
+type Cell<P, E, Phase, Effect> = 'ignore' | ((phase: P, event: E) => Step<Phase, Effect>);
 
 export type TransitionTable<Phase extends Tagged<string>, Event extends Tagged<string>, Effect> = {
   readonly [P in Phase['kind']]: {

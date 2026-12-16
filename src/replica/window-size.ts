@@ -2,7 +2,7 @@ import type { WindowSize } from '@/core/preset';
 import type { ActionPort } from '@/platform/ports';
 import { MessageRejectedFailure, type FailureReporter } from '@/replica/failures';
 
-export type WindowSizer = {
+type WindowSizer = {
   apply: (size: WindowSize) => void;
 };
 

@@ -93,13 +93,13 @@ export type ComposeContext = {
   mode: ComposeMode;
 };
 
-export type PendingComposeContext = Pick<ComposeContext, 'records' | 'mint'> & {
+type PendingComposeContext = Pick<ComposeContext, 'records' | 'mint'> & {
   mode: 'pending';
 };
 
 // Replay one admitted key with its reserved order and life. A fixed version is reused for the
 // overlay; otherwise mint only after the commands change the base or `force` requires a resend.
-export type PendingReplay = {
+type PendingReplay = {
   context: PendingComposeContext;
   key: string;
   commands: readonly PendingCommand[];
@@ -118,10 +118,10 @@ const MAX_ID_REDRAWS = 5;
 // A field patch of a combined pending entry, with the command id a refusal names.
 export type IdentifiedPatch = { id: string; command: FieldPatchCommand };
 
-export type PatchRefusal = { id: string; reason: RejectionReason };
+type PatchRefusal = { id: string; reason: RejectionReason };
 
 // `record` is `null` when the patches change nothing together.
-export type ComposedPatches = { record: VersionedRecord | null; refusals: PatchRefusal[] };
+type ComposedPatches = { record: VersionedRecord | null; refusals: PatchRefusal[] };
 
 // AD-14: what one preset upload erases: the stored values and the sheets it deletes, and their
 // digest.
@@ -129,10 +129,10 @@ export type PresetUploadLoss = { count: number; sheets: number; digest: string }
 
 // AD-14: the records of one preset upload, in the groups they are written and sent in, and the
 // number of stored values they erase and of sheets they delete.
-export type PresetUploadBatch = { groups: VersionedRecord[][]; count: number; sheets: number };
+type PresetUploadBatch = { groups: VersionedRecord[][]; count: number; sheets: number };
 
 // `changed` goes with `count-changed` only: the new counts and digest.
-export type PresetUploadRefusal = {
+type PresetUploadRefusal = {
   reason: RejectionReason;
   changed?: PresetUploadLoss;
 };

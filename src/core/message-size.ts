@@ -10,7 +10,7 @@ const RECORD_ENVELOPE_RESERVE_BYTES = 512;
 
 const encoder = new TextEncoder();
 
-export type SplitFailure = 'item-too-large';
+type SplitFailure = 'item-too-large';
 
 export function jsonByteLength(value: JsonValue): number {
   return encoder.encode(JSON.stringify(value)).length;

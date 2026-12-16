@@ -25,7 +25,7 @@ import { linkTargetShownTo, type PlayerRole } from '@/core/visibility';
 const TOKEN_LAYER = 'CHARACTER';
 
 // The link picker is a page of its own in an Owlbear popover. It reads its token from this param.
-export const LINK_PICKER_PATH = '/picker.html';
+const LINK_PICKER_PATH = '/picker.html';
 
 export const LINK_PICKER_TOKEN_PARAM = 'token';
 export const LINK_PICKER_TARGET_PARAM = 'target';

@@ -29,7 +29,7 @@ const RAISED_PAPER_SHARE = { DARK: '94%', LIGHT: '35%' } as const;
 // it reads as the same tint.
 const ACCENT_SOFT_SHARE = { DARK: '18%', LIGHT: '12%' } as const;
 
-export type ThemeTokens = Readonly<Record<MappedToken, string>>;
+type ThemeTokens = Readonly<Record<MappedToken, string>>;
 
 export function themeTokens(theme: Theme): ThemeTokens {
   const paper = theme.background.paper;

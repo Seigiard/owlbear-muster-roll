@@ -35,7 +35,7 @@ export type LiveLinkTarget = {
   cell: TokenCellPlace;
 };
 
-export type TokenCellPlace = {
+type TokenCellPlace = {
   tabIndex: number;
   sectionIndex: number;
   rowIndex: number;

@@ -27,7 +27,7 @@ export type CatchUpEffectsPorts = {
   readonly clearStaged: (hadData: boolean, keepNonce: boolean) => void;
 };
 
-export type CatchUpEffects = {
+type CatchUpEffects = {
   run: (decisions: readonly CatchUpDecision[]) => Promise<void>;
 };
 

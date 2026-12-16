@@ -28,14 +28,14 @@ const sequenceSchema = z.number().int().nonnegative();
 // `room-copy-not-saved` stays until the next verified room copy write (AD-8).
 // `room-copy-older-format` is a GM's: the room copy is of an older format, and it stays until a
 // wipe replaces the copy (AD-12, CAP-31).
-export const noticeSchema = z.enum([
+const noticeSchema = z.enum([
   'local-save-failed',
   'room-copy-not-saved',
   'room-copy-older-format',
   'new-version',
 ]);
 
-export const diagnosticSchema = z.strictObject({
+const diagnosticSchema = z.strictObject({
   tag: z.string(),
   at: z.number().int().nonnegative(),
   detail: z.string().optional(),
@@ -47,15 +47,13 @@ export type Diagnostic = z.infer<typeof diagnosticSchema>;
 // `none` no copy; `unreadable` a copy that does not decode, one of another generation, or a failed
 // read with no outcome known yet; `newer` a copy of a newer build, left unread; `older` a copy of
 // an older format, left unread (AD-12). `null` until a catch-up has read the room metadata.
-export const roomCopyOutcomeSchema = z
-  .enum(['read', 'none', 'unreadable', 'newer', 'older'])
-  .nullable();
+const roomCopyOutcomeSchema = z.enum(['read', 'none', 'unreadable', 'newer', 'older']).nullable();
 
 // AD-8, for Settings: `saved` once a readable room copy of this generation was read or verified,
 // `failed` while the not-saved notice is active, otherwise `none`. `usedBytes` is the room copy's
 // share of the room metadata JSON, `freeBytes` the limit less all room metadata. A player with no
 // GM answer reads its data source from `outcome`.
-export const roomCopySchema = z.strictObject({
+const roomCopySchema = z.strictObject({
   state: z.enum(['saved', 'none', 'failed']),
   usedBytes: z.number().int().nonnegative(),
   freeBytes: z.number().int().nonnegative(),
@@ -64,7 +62,7 @@ export const roomCopySchema = z.strictObject({
 });
 
 // AD-7: `catching-up` or `live`, and whether the first catch-up since the engine started has ended.
-export const syncSchema = z.strictObject({
+const syncSchema = z.strictObject({
   state: z.enum(['catching-up', 'live']),
   firstCatchUpDone: z.boolean(),
   // True once a catch-up has ended with a complete answer from a GM client: the first one, or a
@@ -548,8 +546,6 @@ export type RoomCopyStatus = z.infer<typeof roomCopySchema>;
 
 export type RoomCopyOutcome = z.infer<typeof roomCopyOutcomeSchema>;
 
-export type PartyList = z.infer<typeof partySchema>;
-
 export type WireCommand = z.input<typeof commandIntentSchema>;
 
 export type Command = z.output<typeof commandIntentSchema>;
@@ -570,33 +566,19 @@ export type PresetDiffResultMessage = z.infer<typeof presetDiffResultSchema>;
 
 export type PresetUploadedMessage = z.infer<typeof presetUploadedSchema>;
 
-// What the engine answered to a window's preset diff or upload, by its id.
-export type PresetResultMessage = PresetDiffResultMessage | PresetUploadedMessage;
-
 export type SnapshotCheckMessage = z.infer<typeof snapshotCheckSchema>;
 
 export type SnapshotCheckResultMessage = z.infer<typeof snapshotCheckResultSchema>;
 
-export type SnapshotImportedMessage = z.infer<typeof snapshotImportedSchema>;
-
-// What the engine answered to a window's snapshot check or import, by its id.
-export type SnapshotResultMessage = SnapshotCheckResultMessage | SnapshotImportedMessage;
-
-export type WipedMessage = z.infer<typeof wipedSchema>;
-
-export type CommandDoneMessage = z.infer<typeof commandDoneSchema>;
-
 export type RejectionReason = CommandRejectedMessage['reason'];
-
-export type ProjectionRequestMessage = z.infer<typeof projectionRequestSchema>;
 
 export type RollRequestMessage = z.infer<typeof rollRequestSchema>;
 
-export type RollOutcomeMessage = z.infer<typeof rollOutcomeSchema>;
+type RollOutcomeMessage = z.infer<typeof rollOutcomeSchema>;
 
 export type RollOutcome = RollOutcomeMessage['outcome'];
 
-export type OpenSheetMessage = z.output<typeof openSheetSchema>;
+type OpenSheetMessage = z.output<typeof openSheetSchema>;
 
 export type OpenSheetTarget = {
   id: string;
@@ -621,8 +603,6 @@ export type WireOpenSheetRequest = {
   cellId: string;
 };
 
-export type OpenSheetAckMessage = z.infer<typeof openSheetAckSchema>;
-
 export type ProjectionMessage = z.infer<typeof projectionSchema>;
 
 export type DeltaMessage = z.infer<typeof deltaSchema>;
@@ -635,13 +615,13 @@ export type WireWindowMessage =
   | Exclude<z.input<typeof windowMessageSchema>, { t: 'command' }>
   | WireCommandMessage;
 
-export type WireEngineMessage = z.input<typeof engineMessageSchema>;
+type WireEngineMessage = z.input<typeof engineMessageSchema>;
 
 export type EngineMessage =
   | Exclude<ParsedEngineMessage, { t: 'open-sheet' }>
   | z.input<typeof openSheetWireSchema>;
 
-export type UiMessageFailure = 'invalid-message';
+type UiMessageFailure = 'invalid-message';
 
 type EngineMessageCandidate = JsonValue | EngineMessage | ParsedEngineMessage | WireEngineMessage;
 
@@ -693,7 +673,7 @@ export function wireCommandOf(command: Command): WireCommand {
   }
 }
 
-export type WireOpenSheetMessage = z.input<typeof openSheetWireSchema>;
+type WireOpenSheetMessage = z.input<typeof openSheetWireSchema>;
 
 type WireOpenSheetInput = {
   t: string;

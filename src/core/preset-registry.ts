@@ -5,7 +5,7 @@
  * diagnostics use the same vocabulary. A node may only contain the child kind
  * listed here; cells are leaves.
  */
-export type PresetNodeKind =
+type PresetNodeKind =
   | 'preset'
   | 'template'
   | 'tab'
@@ -21,7 +21,7 @@ export type PresetNodeKind =
   | 'cell-dice'
   | 'cell-token';
 
-export type PresetRegistryEntry = {
+type PresetRegistryEntry = {
   keys: readonly string[];
   child: PresetNodeKind | null;
 };
@@ -42,11 +42,3 @@ export const PRESET_REGISTRY: Readonly<Record<PresetNodeKind, PresetRegistryEntr
   'cell-dice': { keys: ['kind', 'formula', 'name'], child: null },
   'cell-token': { keys: ['kind', 'id'], child: null },
 };
-
-export function presetChildKind(kind: PresetNodeKind): PresetNodeKind | null {
-  return PRESET_REGISTRY[kind].child;
-}
-
-export function presetKeys(kind: PresetNodeKind): readonly string[] {
-  return PRESET_REGISTRY[kind].keys;
-}

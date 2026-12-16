@@ -23,7 +23,7 @@ const storageKeyPartsSchema = z.strictObject({
 
 export type Generation = z.infer<typeof generationSchema>;
 
-export type StorageKeyParts = z.infer<typeof storageKeyPartsSchema>;
+type StorageKeyParts = z.infer<typeof storageKeyPartsSchema>;
 
 export type StorageKeyFailure = 'invalid-storage-key';
 
@@ -58,7 +58,7 @@ const markerPartsSchema = z.strictObject({
   generation: generationSchema,
 });
 
-export type StorageMarker = z.infer<typeof markerPartsSchema>;
+type StorageMarker = z.infer<typeof markerPartsSchema>;
 
 export function incompleteMarkerKey(
   roomId: string,

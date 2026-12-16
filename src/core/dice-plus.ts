@@ -38,7 +38,7 @@ const DICE_PLUS_MAX_TERM_DICE = 20;
 const DICE_PLUS_MAX_DICE = 50;
 
 // `everyone` shows the 3D dice on every client, `gm_only` on GM clients only.
-export const dicePlusTargetSchema = z.enum(['everyone', 'gm_only']);
+const dicePlusTargetSchema = z.enum(['everyone', 'gm_only']);
 
 export const dicePlusRollRequestSchema = z.object({
   rollId: z.string().min(1),
@@ -74,13 +74,7 @@ export const dicePlusAccessRequestSchema = z.object({
 // `pending`: a GM was asked, and a second answer follows with `allowed`, `denied` or `timeout`.
 // `no-gm`: no GM is in the room to answer. `allowed` and `denied` can also be the room's stored
 // answer, sent at once.
-export const dicePlusAccessStatusSchema = z.enum([
-  'allowed',
-  'denied',
-  'pending',
-  'no-gm',
-  'timeout',
-]);
+const dicePlusAccessStatusSchema = z.enum(['allowed', 'denied', 'pending', 'no-gm', 'timeout']);
 
 export const dicePlusAccessReplySchema = z.object({
   requestId: z.string(),
@@ -120,7 +114,7 @@ export type DicePlusAccessStatus = z.infer<typeof dicePlusAccessStatusSchema>;
 // What the extension rolls for a formula: its terms merged by sides and ordered as `dicex` fills
 // its result groups, as one notation of positive terms, such as `3d6+1d8` for `2d6 + 1d8 - 1d6`.
 // The evaluator applies signs and arithmetic itself, and takes the faces back in tree order.
-export type DicePlusDice = { notation: string; groups: DiceTerm[] };
+type DicePlusDice = { notation: string; groups: DiceTerm[] };
 
 // `null` when the formula has no dice or any term is one the extension is not asked for, so the
 // roll stays local.

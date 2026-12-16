@@ -12,10 +12,7 @@ export type MapSelection = {
   stop: () => void;
 };
 
-export type MapScene = Pick<
-  ScenePort,
-  'isReady' | 'onReadyChange' | 'getItemIds' | 'onItemsChange'
->;
+type MapScene = Pick<ScenePort, 'isReady' | 'onReadyChange' | 'getItemIds' | 'onItemsChange'>;
 
 // A read that a callback overtook is dropped, as the callback is newer. A failed read is logged and
 // leaves the ids as they were; the next change brings them.

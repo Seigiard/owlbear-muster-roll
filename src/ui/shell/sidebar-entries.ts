@@ -26,7 +26,7 @@ export type SidebarSheet = {
   templateUid?: string;
 };
 
-export type SidebarGroup = {
+type SidebarGroup = {
   kind: 'group';
   id: string;
   title: string;
@@ -34,28 +34,11 @@ export type SidebarGroup = {
   canAdd: boolean;
 };
 
-export type SidebarSingle = { kind: 'single'; sheet: SidebarSheet };
+type SidebarSingle = { kind: 'single'; sheet: SidebarSheet };
 
-export type SidebarSection = SidebarGroup | SidebarSingle;
+type SidebarSection = SidebarGroup | SidebarSingle;
 
 export type SidebarEntries = { sections: readonly SidebarSection[] };
-
-export function sidebarSheetId(entries: SidebarEntries, id: string): string | null {
-  for (const section of entries.sections) {
-    const sheet =
-      section.kind === 'single'
-        ? section.sheet.id === id
-          ? section.sheet
-          : undefined
-        : section.sheets.find((entry) => entry.id === id);
-
-    if (sheet !== undefined) {
-      return sheet.sheetId;
-    }
-  }
-
-  return null;
-}
 
 // The one ordered navigation model for sheets. Groups and singles stay interleaved in preset order;
 // ownership changes order only inside its own group.
@@ -135,49 +118,6 @@ function sidebarSheet(
       };
 }
 
-// Used by the standalone and builder previews, where each preview sheet is already known and no
-// room visibility or ownership rules apply. It still goes through this module so those pages keep
-// the window's ordering and grouping rule.
-export function previewSidebarEntries(
-  templates: readonly { template: Preset['templates'][number]; sheetId: string; name: string }[],
-): SidebarEntries {
-  const sections: SidebarSection[] = [];
-
-  for (const { template, sheetId, name } of templates) {
-    const policy: SheetPolicy = {
-      sheetId,
-      template,
-      hidden: false,
-      write: 'none',
-      nameField: null,
-      linkable: false,
-    };
-
-    const sheet: SidebarSheet = {
-      id: sheetKey(sheetId),
-      sheetId,
-      policy,
-      name,
-      owned: false,
-      selectedOnMap: false,
-    };
-
-    if (isSheetSet(template)) {
-      sections.push({
-        kind: 'group',
-        id: template.id,
-        title: template.title,
-        sheets: [sheet],
-        canAdd: false,
-      });
-    } else {
-      sections.push({ kind: 'single', sheet });
-    }
-  }
-
-  return { sections };
-}
-
 // The builder uses the same grouping and ordering as the room window, but supplies a pale sample
 // entry while a sheet set has no real sheets.
 export function builderSidebarEntries(
@@ -224,7 +164,7 @@ export function builderSidebarEntries(
   return { sections };
 }
 
-export function builderSidebarEntryId(templateUid: string, sheetId: string): string {
+function builderSidebarEntryId(templateUid: string, sheetId: string): string {
   return `builder-sheet:${templateUid}:${sheetId}`;
 }
 

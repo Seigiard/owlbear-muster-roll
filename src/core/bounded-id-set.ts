@@ -1,4 +1,4 @@
-export type BoundedIdSet = {
+type BoundedIdSet = {
   add: (id: string) => void;
   has: (id: string) => boolean;
   delete: (id: string) => void;

@@ -33,7 +33,7 @@ export type WindowPublisherState = {
   party: readonly PartyEntry[];
 };
 
-export type WindowPublisherOptions = {
+type WindowPublisherOptions = {
   send: (message: EngineMessage) => Promise<void>;
   newId: () => string;
   presetOf: (record: VersionedRecord | undefined) => Preset | null;

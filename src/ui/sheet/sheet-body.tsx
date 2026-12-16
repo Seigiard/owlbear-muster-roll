@@ -33,7 +33,7 @@ import { FieldEditingContext, type FieldEditing } from './use-field-edit';
 
 // FR14: the token cell "Открыть лист" asked for. It scrolls into view once, and takes the focus
 // when `focus` is set. A null block addresses a root cell.
-export type BlockReveal = {
+type BlockReveal = {
   block: BlockAddress | null;
   cellId: string;
   focus: boolean;

@@ -10,7 +10,7 @@ import type { ShellTab } from './tab-bar';
 // WindowFrame directly; this adapter does not own another layout.
 type ShellContentTab = ShellTab & { content: ReactNode };
 
-export type ShellLayout = {
+type ShellLayout = {
   kind: 'tabs';
   items: readonly { kind: 'tab'; tab: ShellContentTab }[];
   pinnedTabs: readonly ShellContentTab[];
@@ -42,7 +42,3 @@ export function WindowShell({
 
   return <WindowFrame layout={frame} banner={banner} />;
 }
-
-export { CONTENT_CLASS, WindowFrame } from './window-frame';
-
-export type { WindowFrameLayout } from './window-frame';

@@ -14,7 +14,7 @@ export type PreviewNavigationAction = {
   tabShown?: (index: number) => boolean;
 };
 
-export type PreviewSheetNavigationState = string | null;
+type PreviewSheetNavigationState = string | null;
 
 export type PreviewSheetNavigationAction =
   | { type: 'sheet-selected'; sheetId: string }

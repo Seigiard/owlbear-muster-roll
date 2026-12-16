@@ -2,7 +2,7 @@ import { linkTargetKey, type LiveLinkTarget } from '@/core/link-target';
 
 // CAP-32: what one client's map selection marks in its window: the sheet of every target a selected
 // token's live link names, and the `linkTargetKey` of each such target, a repeat block included.
-export type SelectionMarks = { sheetIds: ReadonlySet<string>; targets: ReadonlySet<string> };
+type SelectionMarks = { sheetIds: ReadonlySet<string>; targets: ReadonlySet<string> };
 
 // One press of "Выделить на карте": add the target's tokens on the open scene to the map selection,
 // or take them out of it when every one of them is already selected.

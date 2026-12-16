@@ -10,17 +10,7 @@ export type Unsubscribe = () => void;
 
 export type { PlayerRole };
 
-export type {
-  FileAccessCapability,
-  FileAccessFailure,
-  FileAccessPort,
-  FileAccessResult,
-  FileContents,
-  FileOpenRequest,
-  FileReference,
-} from '@/core/file-access';
-
-export type BroadcastDestination = 'LOCAL' | 'REMOTE';
+type BroadcastDestination = 'LOCAL' | 'REMOTE';
 
 export type BroadcastOptions = { destination: BroadcastDestination };
 
@@ -42,7 +32,7 @@ export type SendFailureData = {
 // class, so failures that cross a real platform boundary are exhaustive.
 export type SendResult = Result<void, SendFailure | SendFailureData>;
 
-export type BroadcastSend = {
+type BroadcastSend = {
   (channel: string, data: JsonValue, options: BroadcastOptions): Promise<SendResult>;
   (channel: string, data: ReadonlyJsonValue, options: BroadcastOptions): Promise<SendResult>;
 };
@@ -98,7 +88,7 @@ export type SelectionPort = {
 
 export type StorageOperation = 'read' | 'write' | 'remove' | 'list';
 
-export class StorageFailureError extends TaggedError('StorageFailure')<{
+class StorageFailureError extends TaggedError('StorageFailure')<{
   operation: StorageOperation;
   reason: string;
   key?: string;
@@ -113,8 +103,6 @@ export type StorageFailureData = {
 export const StorageFailure = StorageFailureError;
 
 export type StorageFailure = InstanceType<typeof StorageFailure> | StorageFailureData;
-
-export type StorageResultFailure = StorageFailure;
 
 export class PartyReadFailure extends TaggedError('PartyReadFailure')<{
   reason: string;
@@ -163,7 +151,7 @@ export type ContextMenuIconFilter = {
   some?: ContextMenuKeyFilter[];
 };
 
-export type ContextMenuIcon = {
+type ContextMenuIcon = {
   icon: string;
   label: string;
   filter?: ContextMenuIconFilter;
@@ -177,7 +165,7 @@ export type ContextMenuItem = {
   onClick?: (context: ContextMenuContext, elementId: string) => void;
 };
 
-export type ContextMenuPort = {
+type ContextMenuPort = {
   create: (item: ContextMenuItem) => Promise<void>;
   remove: (id: string) => Promise<void>;
 };
@@ -190,7 +178,7 @@ export type Popover = {
   anchorElementId?: string;
 };
 
-export type PopoverPort = {
+type PopoverPort = {
   open: (popover: Popover) => Promise<void>;
   close: (id: string) => Promise<void>;
 };
@@ -212,7 +200,7 @@ export type NotificationPort = {
   ) => Promise<Result<string, NotificationFailure>>;
 };
 
-export type Point = { x: number; y: number };
+type Point = { x: number; y: number };
 
 export type Bounds = { min: Point; max: Point; width: number; height: number; center: Point };
 

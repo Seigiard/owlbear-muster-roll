@@ -11,7 +11,7 @@ import type { PlayerRole } from '@/core/visibility';
 import type { ContextMenuContext, ContextMenuItem, Platform } from '@/platform/ports';
 import { MessageRejectedFailure, type FailureReporter } from '@/replica/failures';
 
-export const TOKEN_MENU_IDS: Readonly<Record<TokenMenuAction, string>> = {
+const TOKEN_MENU_IDS: Readonly<Record<TokenMenuAction, string>> = {
   link: 'app.muster-roll/link-sheet',
   unlink: 'app.muster-roll/unlink-sheet',
   open: 'app.muster-roll/open-sheet',
@@ -43,12 +43,12 @@ export type TokenMenuCopy = {
 };
 
 // What a click on "Отвязать лист" or "Открыть лист" does with its one token. The engine owns both.
-export type TokenMenuActions = {
+type TokenMenuActions = {
   unlink: (tokenId: string) => void;
   open: (tokenId: string) => void;
 };
 
-export type TokenMenu = {
+type TokenMenu = {
   // Builds the items from these records, the preset they hold, decoded, and this role, and
   // re-creates only those whose filter changed.
   update: (

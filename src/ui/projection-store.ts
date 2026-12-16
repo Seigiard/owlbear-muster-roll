@@ -21,7 +21,7 @@ import type {
 
 // What a player's edit that waits for a GM's check does to its key (AD-4): a new repeat block, a
 // change of field values, or a repeat block's removal.
-export type PendingKind = 'add' | 'edit' | 'remove';
+type PendingKind = 'add' | 'edit' | 'remove';
 
 export type PendingEntry = {
   kind: PendingKind;
@@ -189,7 +189,7 @@ export function createProjectionStore(): ProjectionStore {
 
 // A player's pending view holds only its proposed block fragments (AD-4). Each is read against the
 // record the engine has applied to its key.
-export function pendingEntries(
+function pendingEntries(
   replica: ReadonlyMap<string, VersionedRecord>,
   pendingView: ReadonlyMap<string, VersionedRecord>,
 ): Map<string, PendingEntry> {

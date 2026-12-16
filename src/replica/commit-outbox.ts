@@ -18,7 +18,7 @@ const REMOTE: BroadcastOptions = { destination: 'REMOTE' };
 // One held record with the acks of its key, as a part measures it.
 type CommitItem = [VersionedRecord, EditId[]];
 
-export type CommitOutbox = {
+type CommitOutbox = {
   // Holds the records until the send queue takes the next commit. `acks` are the `(k, c, a)` of
   // player proposals these records answer; each goes with the record of its key.
   add: (records: readonly VersionedRecord[], acks?: readonly EditId[]) => void;

@@ -18,12 +18,12 @@ const HEADER_CLASS = 'mb-6 flex items-center gap-1';
 const NAME_CLASS = 'text-sheet-title';
 
 // A player's status beside the name (UX-DR10).
-export type HeaderStatus = 'can-edit' | 'read-only';
+type HeaderStatus = 'can-edit' | 'read-only';
 
 // What a GM gets in the header, as icons. `access` shows "Доступ", on a visible sheet of a sheet
 // set. `tokenLinked` is the token status of a linkable template, `null` for one that is not.
 // `onDelete` shows "Удалить лист", on a sheet of a sheet set only.
-export type GmHeader = {
+type GmHeader = {
   playerId: string;
   access: boolean;
   onDelete: (() => void) | null;

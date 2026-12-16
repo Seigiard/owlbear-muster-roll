@@ -10,14 +10,14 @@ export type MarkUnit = { value: string; immediate: boolean };
 
 // When each unit took its pending value, on the window's clock, and the units whose mark shows. A
 // shown mark stays while its value does, so a GM that comes back does not hide it again.
-export type MarkState = {
+type MarkState = {
   since: ReadonlyMap<string, { value: string; start: number }>;
   marked: ReadonlySet<string>;
 };
 
 export const NO_MARKS: MarkState = { since: new Map(), marked: new Set() };
 
-export type PendingMarksOptions = {
+type PendingMarksOptions = {
   $pending: ReadableAtom<ReadonlyMap<string, PendingEntry>>;
   $sync: ReadableAtom<SyncState>;
   delayMs: number;

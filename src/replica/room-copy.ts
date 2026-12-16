@@ -24,7 +24,7 @@ import {
   type RoomCopyEnv,
 } from '@/replica/room-copy-table';
 
-export type RoomCopyOptions = {
+type RoomCopyOptions = {
   metadata: Pick<MetadataPort, 'getMetadata' | 'setMetadata'>;
   timing: Pick<Timing, 'snapshotPauseMs' | 'snapshotJitterMs'>;
   random: () => number;
