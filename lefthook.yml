@@ -22,6 +22,8 @@ pre-push:
       run: formal/drift.sh
     dead-code:
       run: bun run lint:dead-code
+    dupes:
+      run: bun run lint:dupes
     workflows:
       run: bun run lint:workflows
     shell:
