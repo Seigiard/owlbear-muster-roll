@@ -51,7 +51,7 @@ export function useRepeatBlocks(
 
   useEffect(() => {
     if (wait === null) {
-      return;
+      return undefined;
     }
 
     let active = true;

@@ -2,8 +2,8 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "categories": {
     "correctness": "error",
-    "suspicious": "warn",
-    "perf": "warn",
+    "suspicious": "error",
+    "perf": "error",
     "style": "off"
   },
   "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y"],
@@ -90,6 +90,8 @@
         ]
       }
     ],
+    // better-result errors use `_tag` as their tagged-union discriminator.
+    "eslint/no-underscore-dangle": ["error", { "allow": ["_tag"] }],
     "no-eval": "error",
     "no-implied-eval": "error",
     "no-new-func": "error",
@@ -116,12 +118,11 @@
     "better-tailwindcss/no-unknown-classes": "error",
     "better-tailwindcss/no-conflicting-classes": "error",
     "better-tailwindcss/no-concatenated-classes": "error",
-    "better-tailwindcss/no-duplicate-classes": "warn",
-    "better-tailwindcss/no-unnecessary-whitespace": "warn",
-    "better-tailwindcss/no-deprecated-classes": "warn",
-    "better-tailwindcss/enforce-canonical-classes": "warn",
-    "better-tailwindcss/enforce-consistent-variant-order": "warn",
-    "react/react-in-jsx-scope": "off",
+    "better-tailwindcss/no-duplicate-classes": "error",
+    "better-tailwindcss/no-unnecessary-whitespace": "error",
+    "better-tailwindcss/no-deprecated-classes": "error",
+    "better-tailwindcss/enforce-canonical-classes": "error",
+    "better-tailwindcss/enforce-consistent-variant-order": "error",
     "react/exhaustive-deps": "error",
     "react/immutability": "error",
     "react/preserve-manual-memoization": "error",
@@ -137,6 +138,7 @@
     "jsx-a11y/role-has-required-aria-props": "error"
   },
   "overrides": [
+    // Keep the domain core independent from UI, replica, platform and builder layers.
     {
       "files": ["src/core/**"],
       "rules": {
@@ -197,6 +199,7 @@
         ]
       }
     },
+    // Keep the replica independent from UI and builder layers and platform adapters.
     {
       "files": ["src/replica/**"],
       "rules": {
@@ -240,6 +243,7 @@
         ]
       }
     },
+    // Keep platform ports independent from app layers and force adapter imports through the selected adapter.
     {
       "files": ["src/platform/**"],
       "rules": {
@@ -290,6 +294,7 @@
         ]
       }
     },
+    // Keep the OBR adapter from importing itself or app layers.
     {
       "files": ["src/platform/obr/**"],
       "rules": {
@@ -330,6 +335,7 @@
         ]
       }
     },
+    // Keep the builder independent from replica, platform and OBR capabilities.
     {
       "files": ["src/builder/**"],
       "rules": {
@@ -373,6 +379,7 @@
         ]
       }
     },
+    // Keep the UI independent from replica, builder and direct platform adapters.
     {
       "files": ["src/ui/**"],
       "rules": {
@@ -416,39 +423,68 @@
         ]
       }
     },
+    // The automatic JSX runtime does not need React in scope.
+    {
+      "files": ["**/*.tsx"],
+      "rules": {
+        "react/react-in-jsx-scope": "off"
+      }
+    },
+    // `BroadcastChannel.postMessage` does not accept a target origin.
+    {
+      "files": [
+        "src/platform/mock/room.ts",
+        "src/platform/mock/local-bus.ts",
+        "tests/support/room.ts"
+      ],
+      "rules": {
+        // BroadcastChannel.postMessage has no targetOrigin parameter.
+        "unicorn/require-post-message-target-origin": "off"
+      }
+    },
+    // Mutant probes and room/browser fixtures have ordered steps that must remain sequential.
+    {
+      "files": ["tools/mutants/**", "tests/**/*.e2e.ts", "tests/support/**"],
+      "rules": {
+        // Mutant probes and room/browser fixtures require ordered awaits.
+        "eslint/no-await-in-loop": "off"
+      }
+    },
+    // Playwright-specific rules apply only to browser tests and their support code.
     {
       "files": ["tests/**/*.e2e.ts", "tests/support/**"],
       "rules": {
-        "playwright/expect-expect": "warn",
-        "playwright/max-nested-describe": "warn",
+        "playwright/expect-expect": "error",
+        "playwright/max-nested-describe": "error",
         "playwright/missing-playwright-await": "error",
-        "playwright/no-conditional-expect": "warn",
-        "playwright/no-conditional-in-test": "warn",
-        "playwright/no-duplicate-hooks": "warn",
-        "playwright/no-duplicate-slow": "warn",
-        "playwright/no-element-handle": "warn",
-        "playwright/no-eval": "warn",
+        "playwright/no-conditional-expect": "error",
+        "playwright/no-conditional-in-test": "error",
+        "playwright/no-duplicate-hooks": "error",
+        "playwright/no-duplicate-slow": "error",
+        "playwright/no-element-handle": "error",
+        "playwright/no-eval": "error",
         "playwright/no-focused-test": "error",
-        "playwright/no-force-option": "warn",
-        "playwright/no-identical-title": "warn",
-        "playwright/no-nested-step": "warn",
+        "playwright/no-force-option": "error",
+        "playwright/no-identical-title": "error",
+        "playwright/no-nested-step": "error",
         "playwright/no-networkidle": "error",
-        "playwright/no-page-pause": "warn",
-        "playwright/no-skipped-test": "warn",
+        "playwright/no-page-pause": "error",
+        "playwright/no-skipped-test": "error",
         "playwright/no-standalone-expect": "error",
         "playwright/no-unnecessary-assertions": "error",
         "playwright/no-unsafe-references": "error",
         "playwright/no-unused-locators": "error",
-        "playwright/no-useless-await": "warn",
-        "playwright/no-useless-not": "warn",
+        "playwright/no-useless-await": "error",
+        "playwright/no-useless-not": "error",
         "playwright/no-wait-for-navigation": "error",
-        "playwright/no-wait-for-selector": "warn",
+        "playwright/no-wait-for-selector": "error",
+        // Timeout waits are forbidden by the tests-specific no-restricted-properties rule.
         "playwright/no-wait-for-timeout": "off",
-        "playwright/prefer-hooks-in-order": "warn",
-        "playwright/prefer-hooks-on-top": "warn",
-        "playwright/prefer-locator": "warn",
-        "playwright/prefer-to-have-count": "warn",
-        "playwright/prefer-to-have-length": "warn",
+        "playwright/prefer-hooks-in-order": "error",
+        "playwright/prefer-hooks-on-top": "error",
+        "playwright/prefer-locator": "error",
+        "playwright/prefer-to-have-count": "error",
+        "playwright/prefer-to-have-length": "error",
         "playwright/prefer-web-first-assertions": "error",
         "playwright/valid-describe-callback": "error",
         "playwright/valid-expect": "error",
@@ -457,6 +493,7 @@
         "playwright/valid-title": "error"
       }
     },
+    // Ban fixed timeout waits in all test files.
     {
       "files": ["tests/**"],
       "rules": {

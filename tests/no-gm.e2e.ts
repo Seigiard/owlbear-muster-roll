@@ -14,7 +14,7 @@ import {
   openClientWindow,
   pcSheet,
   postRemote,
-  record,
+  record as makeRecord,
   seedStorage,
   watchCommands,
   type ClientParams,
@@ -111,14 +111,14 @@ const PRESET = {
 const PRESET_TEXT = JSON.stringify(PRESET);
 
 // The `preset` record as the room copy holds it: the preset JSON, deflated, in base64.
-const PRESET_RECORD = record(
+const PRESET_RECORD = makeRecord(
   'preset',
   Buffer.from(deflateSync(strToU8(PRESET_TEXT))).toString('base64'),
 );
 
 const BROK = pcSheet('brok', 'Брок', 0);
 const MIRA = pcSheet('mira', 'Мира', 1);
-const BROK_STR = record('blk:brok', { str: 14 });
+const BROK_STR = makeRecord('blk:brok', { str: 14 });
 
 // An NPC: a repeat block of the hidden single sheet NPC.
 const GOBLIN = npcBlock('gob', 'Гоблин', 0, { hp: 7 });
@@ -253,7 +253,7 @@ test('a player alone sends no commit and no edit to the room', async ({ context 
     types.filter((one) => one.from === connectionIdOf(PLAYER)).map((one) => one.t),
   );
 
-  expect([...fromPlayer].sort()).toEqual(['ping', 'state-request']);
+  expect([...fromPlayer].toSorted()).toEqual(['ping', 'state-request']);
   await expect(panel(player.window).getByRole('group', { name: 'Сила' })).toHaveText('14');
 });
 
@@ -284,7 +284,7 @@ test('when a GM joins and answers, the no-GM banner goes and the sheets show cur
   const gmWindow = await openClientWindow(context, GM);
   await seedStorage(
     gmWindow,
-    [...BROK, ...MIRA, record('blk:brok', { str: 18 }, 2)],
+    [...BROK, ...MIRA, makeRecord('blk:brok', { str: 18 }, 2)],
     PRESET_TEXT,
     GM.device,
   );
@@ -347,7 +347,7 @@ function copyValue(records: readonly StoredRecord[], v = 4): JsonValue {
 }
 
 function sortedByKey(records: readonly StoredRecord[]): StoredRecord[] {
-  return [...records].sort((first, second) => (first.k < second.k ? -1 : 1));
+  return [...records].toSorted((first, second) => (first.k < second.k ? -1 : 1));
 }
 
 function panel(page: Page): Locator {

@@ -8,7 +8,7 @@
     "dev:owlbear": "bun scripts/dev-owlbear.ts",
     "port-contract:live": "bun scripts/port-contract-live.ts",
     "build": "vite build",
-    "lint": "oxlint --type-aware",
+    "lint": "oxlint --type-aware --deny-warnings",
     "lint:dead-code": "fallow dead-code --baseline fallow-baseline.json --fail-on-issues",
     "lint:workflows": "jactionlint",
     "lint:shell": "shellcheck formal/*.sh formal/*/check.sh tests/support/dev-owlbear/bunx tests/support/dev-owlbear/cloudflared",

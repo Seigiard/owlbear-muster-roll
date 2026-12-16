@@ -198,8 +198,14 @@ type OpenableGate = {
   opened: Promise<void>;
 };
 
+function noOperation(): void {}
+
+function carriesRecord(data: JsonValue, key: string): boolean {
+  return JSON.stringify(data).includes(key);
+}
+
 function createWriteGate(): OpenableGate {
-  let open = (): void => undefined;
+  let open: () => void = noOperation;
 
   const opened = new Promise<void>((resolve) => {
     open = resolve;
@@ -301,14 +307,14 @@ function answerValue(settled: RigOutcome | undefined): JsonValue {
 }
 
 function shownKeys(client: Client): string[] {
-  return [...client.store.$records.get().keys()].sort();
+  return [...client.store.$records.get().keys()].toSorted();
 }
 
 function storedKeys(client: Client, prefix = CURRENT_ROOM_PREFIX): string[] {
   return client.backing
     .keys()
     .filter((key) => key.startsWith(prefix))
-    .sort();
+    .toSorted();
 }
 
 function stateMessage(
@@ -879,12 +885,13 @@ describe('import', () => {
     await roomRig.waitUntil(() => heardOf(room, 'gm-a', 'reset').length === 1);
     // #then
     const messages = room.heard.filter((message) => message.from === 'gm-a');
-    const carriesStr = (data: JsonValue): boolean => JSON.stringify(data).includes(BROK_STR.k);
     const commits = messages.filter((message) => Object(message.data).t === 'commit');
     expect({
-      generations: commits.filter((one) => carriesStr(one.data)).map((one) => Object(one.data).g),
+      generations: commits
+        .filter((one) => carriesRecord(one.data, BROK_STR.k))
+        .map((one) => Object(one.data).g),
       beforeReset:
-        messages.findIndex((one) => carriesStr(one.data)) <
+        messages.findIndex((one) => carriesRecord(one.data, BROK_STR.k)) <
         messages.findIndex((one) => Object(one.data).t === 'reset'),
     }).toEqual({ generations: [INITIAL], beforeReset: true });
   });

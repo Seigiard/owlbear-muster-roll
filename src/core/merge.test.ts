@@ -322,7 +322,7 @@ describe('ownersBySheet', () => {
     const owners = ownersBySheet(records);
     // #then
     expect({
-      owners: [...owners].sort(([first], [second]) => (first < second ? -1 : 1)),
+      owners: [...owners].toSorted(([first], [second]) => (first < second ? -1 : 1)),
       perSheet: ['brok', 'kira', 'yarl', 'anya'].map((sheetId) => ownerOf(records, sheetId)),
     }).toEqual({
       owners: [

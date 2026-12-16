@@ -17,7 +17,7 @@ import {
   npcBlock,
   openRoom,
   pcSheet,
-  record,
+  record as makeRecord,
   roomKeys,
   seedStorage,
   storageKey,
@@ -61,17 +61,17 @@ const RECORDS: StoredRecord[] = [
   ...pcSheet('brok', 'Брок', 1),
   ...pcSheet('anya', 'Аня', 0),
   npcBlock('skel', 'Скелет', 0, { hp: 7 }),
-  record('blk:brok', { class: 'Воин', level: 3 }),
-  record('blk:brok:attack:i2', { order: 1, cells: { attack: 'Топор', bonus: 2 } }),
-  record('blk:brok:attack:i1', { order: 0, cells: { attack: 'Меч' } }),
-  record('acl:brok:lisa', { name: 'Лиза' }),
-  record('plink:brok:lisa', { name: 'Лиза' }),
-  record('link:t1', { s: 'brok', c: 'token' }),
-  record('link:t3', { s: 'npc', path: ['npc_name', 'skel'], c: 'token' }),
+  makeRecord('blk:brok', { class: 'Воин', level: 3 }),
+  makeRecord('blk:brok:attack:i2', { order: 1, cells: { attack: 'Топор', bonus: 2 } }),
+  makeRecord('blk:brok:attack:i1', { order: 0, cells: { attack: 'Меч' } }),
+  makeRecord('acl:brok:lisa', { name: 'Лиза' }),
+  makeRecord('plink:brok:lisa', { name: 'Лиза' }),
+  makeRecord('link:t1', { s: 'brok', c: 'token' }),
+  makeRecord('link:t3', { s: 'npc', path: ['npc_name', 'skel'], c: 'token' }),
   // A deleted sheet with a live row left behind, and a link to it.
-  record('blk:gone', null, 2),
-  record('blk:gone', { class: 'Лучник' }),
-  record('link:t2', { s: 'gone', c: 'token' }),
+  makeRecord('blk:gone', null, 2),
+  makeRecord('blk:gone', { class: 'Лучник' }),
+  makeRecord('link:t2', { s: 'gone', c: 'token' }),
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -381,7 +381,7 @@ test('a file that is no snapshot, or not JSON, or newer, is refused under the bu
     await expect(confirmation(page)).toHaveCount(0);
   }
 
-  expect((await storedRecords(page, 'blk:brok')).map((record) => record.k).sort()).toEqual([
+  expect((await storedRecords(page, 'blk:brok')).map((record) => record.k).toSorted()).toEqual([
     'blk:brok',
     'blk:brok:attack:i1',
     'blk:brok:attack:i2',
@@ -423,7 +423,7 @@ test('a file sheet of a template the preset lacks is dropped, counted, and stays
       (await roomKeys(page))
         .map((key) => storageKeyParts(key).recordKey)
         .filter((key) => key.startsWith('link:') || key.startsWith('blk:'))
-        .sort(),
+        .toSorted(),
     )
     .toEqual(['blk:inventory', 'blk:mira', 'blk:npc', 'link:t9']);
 });

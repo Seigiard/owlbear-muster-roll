@@ -151,12 +151,17 @@ export function encodeSnapshotFile(
         blocks,
       };
 
-      return isSheetSet(template) ? { ...body, set: template.id, order: sheet.order } : body;
+      return isSheetSet(template)
+        ? Object.assign(body, {
+            set: template.id,
+            order: sheet.order,
+          })
+        : body;
     });
   });
 
   const links = [...liveLinks(records, preset)]
-    .sort(([a], [b]) => compare(a, b))
+    .toSorted(([a], [b]) => compare(a, b))
     .map(([tokenId, { target }]) => {
       const block = target.block;
 
@@ -180,7 +185,7 @@ export function snapshotFileName(now: Date): string {
 }
 
 function sorted<Value>(values: Record<string, Value>): Record<string, Value> {
-  return Object.fromEntries(Object.entries(values).sort(([a], [b]) => compare(a, b)));
+  return Object.fromEntries(Object.entries(values).toSorted(([a], [b]) => compare(a, b)));
 }
 
 function compare(first: string, second: string): number {

@@ -99,14 +99,16 @@ export function ItemForm({
       </h2>
       {messages.length === 0 ? null : (
         <ul className="flex flex-col gap-1 text-danger-text" data-builder-problems>
+          {/* oxlint-disable react/no-array-index-key -- diagnostics stay in order and have no stable identity. */}
           {messages.map((message, index) => (
             <li
-              key={`${message.failure.code}-${index}`}
+              key={index}
               className={clsx(WARNING_PROBLEMS.has(message.failure.code) && 'text-warning-text')}
             >
               {problemReason(message.failure)}
             </li>
           ))}
+          {/* oxlint-enable react/no-array-index-key */}
         </ul>
       )}
       {path === null ? null : (

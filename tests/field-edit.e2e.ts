@@ -738,8 +738,7 @@ async function commandFromElsewhere(
 async function postToWindow(page: Page, message: JsonValue): Promise<void> {
   await page.evaluate(
     ([channel, text]) => {
-      // SAFETY: the text is the JSON.stringify of a JsonValue, one line below.
-      const data = JSON.parse(text) as JsonValue;
+      const data = JSON.parse(text);
       void window.mockPlatform.broadcast.sendMessage(channel, data, { destination: 'LOCAL' });
     },
     [CHANNEL, JSON.stringify(message)] as const,

@@ -259,7 +259,11 @@ describe('probe CLI', () => {
     // #then
     expect({
       exitCode: result.exitCode,
-      rows: rows.map(({ op, before, result: status }) => ({ op, before, status })),
+      rows: rows.map(({ op, before: previousValue, result: status }) => ({
+        op,
+        before: previousValue,
+        status,
+      })),
       source: await Bun.file(join(root, 'src/replica/sample.ts')).text(),
       status: await git(root, ['status', '--porcelain']),
       worktrees: await worktrees(root),

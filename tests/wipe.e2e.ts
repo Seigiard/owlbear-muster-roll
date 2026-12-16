@@ -329,7 +329,7 @@ async function roomCopyContent(page: Page): Promise<{
 }
 
 async function allKeys(page: Page): Promise<string[]> {
-  return (await page.evaluate(() => Object.keys(localStorage))).sort();
+  return (await page.evaluate(() => Object.keys(localStorage))).toSorted();
 }
 
 // The keys of one device, with its prefix taken off. The default device holds no `mock-` key.
@@ -347,7 +347,7 @@ function recordKeysOfRoom(keys: readonly string[]): string[] {
 }
 
 function otherRoomKeys(keys: readonly string[]): string[] {
-  return keys.filter((key) => key.includes(':other-room:')).sort();
+  return keys.filter((key) => key.includes(':other-room:')).toSorted();
 }
 
 function wipeSection(page: Page): Locator {

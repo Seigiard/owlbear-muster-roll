@@ -12,17 +12,21 @@ export function fixtureCells(
 export function fixtureRecord(k: string, data: JsonValue, c = 1, a = 'seed'): VersionedRecord {
   if (!k.startsWith('blk:')) {
     // SAFETY: negative parser tests intentionally construct invalid records.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- negative parser fixtures must violate VersionedRecord.
     return { k, d: data, c, a } as VersionedRecord;
   }
 
   if (data === null || !(data instanceof Object)) {
     // SAFETY: negative parser tests intentionally construct invalid records.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- negative parser fixtures must violate VersionedRecord.
     return { k, d: data, c, a, l: [1, 'seed'] } as VersionedRecord;
   }
 
   // SAFETY: test factory inputs are JSON objects; deliberately invalid inputs remain invalid.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- malformed object fixtures cannot satisfy JsonObject.
   const body = data as JsonObject;
   // SAFETY: callers provide plain scalar cells when constructing fixture records.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- fixture inputs can intentionally contain malformed cell values.
   const values = ('order' in body ? (body.cells ?? {}) : body) as Record<string, FieldValue | null>;
 
   const cells = Object.fromEntries(
@@ -32,6 +36,7 @@ export function fixtureRecord(k: string, data: JsonValue, c = 1, a = 'seed'): Ve
   const d = 'order' in body ? { ...body, cells } : { order: 0, cells };
 
   // SAFETY: the factory creates the v4 tuple shape, including intentionally invalid cell values in negative tests.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- parser tests need records with invalid cell tuples.
   return { k, d, c, a, l: [1, 'seed'] } as VersionedRecord;
 }
 
@@ -50,16 +55,21 @@ export function fixturePatch(
 
   if (record.d === null) {
     // SAFETY: block tombstone fixtures preserve the supplied lifecycle variant.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- negative fixtures preserve a tombstone with an intentionally malformed block key.
     return { ...record, l: base.l } as VersionedRecord;
   }
 
   // SAFETY: fixturePatch is used only for block inputs; malformed data remains available to negative tests.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- negative tests may supply malformed block data.
   const previous = base.d as { order: number; set?: string; cells: Cells } | null;
   // SAFETY: fixtureRecord constructed this block data.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- negative tests may supply malformed block data.
   const next = record.d as { order: number; set?: string; cells: Cells };
   // SAFETY: fixturePatch accepts the same JSON object shape as fixtureRecord.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- negative tests may supply malformed JSON objects.
   const body = data as JsonObject;
   // SAFETY: fixturePatch accepts block data with either direct cells or a block body.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- negative tests may supply malformed cell values.
   const suppliedValues = ('order' in body ? (body.cells ?? {}) : body) as Record<string, JsonValue>;
 
   for (const [id, cell] of Object.entries(next.cells)) {

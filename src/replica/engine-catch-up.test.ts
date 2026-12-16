@@ -34,6 +34,22 @@ const ROW_NAME = { kind: 'row', rowId: 'name' } as const;
 const GHOST = 'ghost-gm';
 const ASKER = 'asker';
 
+function failingParty(platform: MockPlatform): MockPlatform {
+  return {
+    ...platform,
+    party: {
+      ...platform.party,
+      getPlayers: () => Promise.resolve(Result.err(new PartyReadFailure({ reason: 'no party' }))),
+    },
+  };
+}
+
+function failingReads(platform: MockPlatform): MockPlatform {
+  platform.setFailingStorageOperations(['read', 'list']);
+
+  return platform;
+}
+
 // "pc" is the visible sheet set, "npc" a hidden single sheet and "mon" a hidden sheet set.
 const PRESET: Preset = {
   v: 4,
@@ -255,14 +271,6 @@ describe('start', () => {
     // #given
     const room = roomRig.openRoom();
 
-    const failingParty = (platform: MockPlatform): MockPlatform => ({
-      ...platform,
-      party: {
-        ...platform.party,
-        getPlayers: () => Promise.resolve(Result.err(new PartyReadFailure({ reason: 'no party' }))),
-      },
-    });
-
     // #when
     const client = await startClient(room, 'gm-a', { platform: failingParty });
     const before = sync(client);
@@ -312,7 +320,7 @@ describe('engine catch-up decisions', () => {
     expect(
       heardOf(room, 'gm-a', 'state')
         .map((message) => Object(message).r)
-        .sort((left, right) => String(left).localeCompare(String(right))),
+        .toSorted((left, right) => String(left).localeCompare(String(right))),
     ).toEqual(['r-a', 'r-b']);
   });
   test('advertises a fresh digest after a remote commit changes the replica', async () => {
@@ -531,12 +539,6 @@ describe('answer', () => {
   test('a GM client whose storage reads failed at start does not answer', async () => {
     // #given
     const room = roomRig.openRoom();
-
-    const failingReads = (platform: MockPlatform): MockPlatform => {
-      platform.setFailingStorageOperations(['read', 'list']);
-
-      return platform;
-    };
 
     await startClient(room, 'gm-a', { platform: failingReads, until: 'live' });
     room.join(ASKER, 'PLAYER');
@@ -1199,7 +1201,7 @@ describe('role and generation', () => {
     expect({
       liza: shown(client, liza.k),
       brok: shown(client, BROK.k) ?? null,
-      stored: client.backing.keys().sort(),
+      stored: client.backing.keys().toSorted(),
     }).toEqual({
       liza,
       brok: null,
@@ -1303,7 +1305,7 @@ describe('player visibility', () => {
     const client = await answeredPlayer(room);
     // #then
     expect({
-      keys: [...client.store.$records.get().keys()].sort(),
+      keys: [...client.store.$records.get().keys()].toSorted(),
       sync: sync(client),
     }).toEqual({
       keys: ['blk:brok', 'preset'],
@@ -1321,7 +1323,7 @@ describe('player visibility', () => {
     room.post(GHOST, commit([edited]));
     await waitUntil(() => shown(client, brokStr.k)?.c === 2);
     // #then
-    expect([...client.store.$records.get().keys()].sort()).toEqual(['blk:brok', 'preset']);
+    expect([...client.store.$records.get().keys()].toSorted()).toEqual(['blk:brok', 'preset']);
   });
   test('a GM made a player gets a fresh projection with no hidden sheet in it', async () => {
     // #given
@@ -1341,7 +1343,7 @@ describe('player visibility', () => {
     // #then
     expect({
       before,
-      keys: [...client.store.$records.get().keys()].sort(),
+      keys: [...client.store.$records.get().keys()].toSorted(),
     }).toEqual({ before: [skeletonHp, goblinWithName], keys: ['blk:brok', 'preset'] });
   });
   test('a player made GM gets a fresh projection with the hidden sheets in it', async () => {
@@ -1543,7 +1545,7 @@ describe('player visibility', () => {
     await waitUntil(() => sync(client).state === 'live');
     await waitUntil(() => shown(client, brokStr.k) !== undefined);
     // #then
-    expect([...client.store.$records.get().keys()].sort()).toEqual(['blk:brok', 'preset']);
+    expect([...client.store.$records.get().keys()].toSorted()).toEqual(['blk:brok', 'preset']);
   });
   test('a link that a GM points from a visible sheet to a hidden one leaves the player window', async () => {
     // #given

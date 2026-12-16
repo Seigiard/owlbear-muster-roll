@@ -341,8 +341,7 @@ async function seedPreset(page: Page): Promise<void> {
 async function postMessage(page: Page, message: JsonValue): Promise<void> {
   await page.evaluate(
     ([channel, text]) => {
-      // SAFETY: the text is the JSON.stringify of a JsonValue, one line below.
-      const data = JSON.parse(text) as JsonValue;
+      const data = JSON.parse(text);
       void window.mockPlatform.broadcast.sendMessage(channel, data, { destination: 'LOCAL' });
     },
     [CHANNEL, JSON.stringify(message)] as const,
@@ -377,8 +376,7 @@ async function requestProjection(page: Page, nonce: string): Promise<Projection>
         const timer = setInterval(send, 50);
 
         const unsubscribe = platform.broadcast.onMessage(channel, (event) => {
-          // SAFETY: the test reads only projection fields it filters for below.
-          const message = event.data as WireMessage;
+          const message = Object(event.data);
 
           if (message.t !== 'projection' || message.nonce !== requestNonce) {
             return;
@@ -418,8 +416,7 @@ async function startRecordingWire(page: Page): Promise<void> {
   await page.evaluate((channel) => {
     window.recordedWire = [];
     window.mockPlatform.broadcast.onMessage(channel, (event) => {
-      // SAFETY: the test reads only the type tag of each message.
-      window.recordedWire.push((event.data as WireMessage).t);
+      window.recordedWire.push(String(Object(event.data).t));
     });
   }, CHANNEL);
 }
@@ -439,12 +436,11 @@ async function firstRequestNonce(page: Page): Promise<string> {
     (channel) =>
       new Promise<string>((resolve) => {
         const unsubscribe = window.mockPlatform.broadcast.onMessage(channel, (event) => {
-          // SAFETY: the test reads only the fields of the request it filters for.
-          const message = event.data as WireMessage;
+          const message = Object(event.data);
 
           if (message.t === 'projection-request') {
             unsubscribe();
-            resolve(message.nonce ?? '');
+            resolve(String(message.nonce ?? ''));
           }
         });
       }),

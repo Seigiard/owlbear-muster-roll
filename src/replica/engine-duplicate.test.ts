@@ -313,7 +313,7 @@ describe('repeat-block-duplicate', () => {
     await waitUntil(() => addedRecords(client).length === 2);
 
     const [edited = '', other = ''] = addedRecords(client)
-      .sort((first, second) => Object(first.d).order - Object(second.d).order)
+      .toSorted((first, second) => Object(first.d).order - Object(second.d).order)
       .map((one) => one.k);
 
     // #when
@@ -494,7 +494,7 @@ describe('repeat-block-duplicate', () => {
     expect({
       keys: newKeys(client).filter((key) => key !== arrived.k),
       stored: shownKeys.map((key) => storedRecord(client, key)?.c),
-      copies: shownKeys.map((key) => shown(client, key)?.d).sort(byOrder),
+      copies: shownKeys.map((key) => shown(client, key)?.d).toSorted(byOrder),
     }).toEqual({
       keys: shownKeys,
       stored: [1, 1],
@@ -704,7 +704,7 @@ function shownRecords(client: Client): ReadonlyMap<string, VersionedRecord> {
 function addedRecords(client: Client): VersionedRecord[] {
   return [...shownRecords(client).values()]
     .filter((one) => one.k.startsWith('blk:') && !client.seeded.has(one.k))
-    .sort((first, second) => (first.k < second.k ? -1 : 1));
+    .toSorted((first, second) => (first.k < second.k ? -1 : 1));
 }
 
 function newKeys(client: Client): string[] {
@@ -722,7 +722,7 @@ function copiesOf(client: Client): Copy[] {
         d: { order: data.order, cells: cellValues(data.cells) },
       };
     })
-    .sort((first, second) => byOrder(first.d, second.d));
+    .toSorted((first, second) => byOrder(first.d, second.d));
 }
 
 // The first field values of the NPC copies, in their order.

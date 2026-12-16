@@ -899,6 +899,7 @@ function enterFromGeneration(
 
   return {
     // SAFETY: catchUpEnter receives an adopting phase and therefore preserves that phase shape.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the generic transition helper erases the adopting phase refinement.
     phase: {
       ...entered.phase,
       kind: 'adopting',

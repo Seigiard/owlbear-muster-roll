@@ -374,9 +374,7 @@ for (const scenario of [
     await seedStorage(page, scenario.records, JSON.stringify(scenario.preset));
     const background = await openBackground(context);
 
-    if (scenario.tab !== null) {
-      await page.getByRole('tab', { name: scenario.tab, exact: true }).click();
-    }
+    await selectScenarioTab(page, scenario.tab);
 
     const child = page.getByRole('textbox', { name: scenario.fieldId, exact: true });
     await expect(child).toHaveValue(scenario.initial);
@@ -392,6 +390,12 @@ for (const scenario of [
       .poll(() => background.evaluate(() => window.mockPlatform.shownNotifications()))
       .toEqual([scenario.notification]);
   });
+}
+
+async function selectScenarioTab(page: Page, tab: string | null): Promise<void> {
+  if (tab !== null) {
+    await page.getByRole('tab', { name: tab, exact: true }).click();
+  }
 }
 
 test('a nested token selects its parent and focuses the child token cell', async ({

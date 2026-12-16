@@ -16,10 +16,10 @@ const DETAIL_MAX_CHARACTERS = 40;
 const visibility = z.enum(['all', 'gm']).optional();
 const repeat = z.strictObject({ id: z.string(), nameField: z.string() });
 
-function nodeObject<
-  K extends keyof typeof PRESET_REGISTRY,
-  Fields extends Record<string, z.ZodTypeAny>,
->(kind: K, fields: Fields): z.ZodObject<Fields> {
+function nodeObject<Fields extends Record<string, z.ZodTypeAny>>(
+  kind: keyof typeof PRESET_REGISTRY,
+  fields: Fields,
+): z.ZodObject<Fields> {
   return z
     .object(fields)
     .passthrough()
@@ -78,32 +78,37 @@ const diceCell = nodeObject('cell-dice', {
 });
 
 const tokenCell = nodeObject('cell-token', { kind: z.literal('token'), id: z.string() });
-const cell = z.discriminatedUnion('kind', [textCell, fieldCell, diceCell, tokenCell]);
-const row = nodeObject('row', { visibility, repeat: repeat.optional(), cells: z.array(cell) });
+const cellSchema = z.discriminatedUnion('kind', [textCell, fieldCell, diceCell, tokenCell]);
 
-const section = nodeObject('section', {
+const rowSchema = nodeObject('row', {
+  visibility,
+  repeat: repeat.optional(),
+  cells: z.array(cellSchema),
+});
+
+const sectionSchema = nodeObject('section', {
   title: z.string().optional(),
   width: z.enum(['1/3', '1/2', 'full']).optional(),
   columns: z.number().int().positive().optional(),
   visibility,
   repeat: repeat.optional(),
-  rows: z.array(row),
+  rows: z.array(rowSchema),
 });
 
-const tab = nodeObject('tab', {
+const tabSchema = nodeObject('tab', {
   title: z.string().optional(),
   visibility,
   repeat: repeat.optional(),
-  sections: z.array(section),
+  sections: z.array(sectionSchema),
 });
 
-const template = nodeObject('template', {
+const templateSchema = nodeObject('template', {
   id: z.string(),
   title: z.string(),
   visibility,
   repeat: z.strictObject({ nameField: z.string() }).optional(),
   players: z.literal('edit').optional(),
-  tabs: z.array(tab).min(1),
+  tabs: z.array(tabSchema).min(1),
 });
 
 const structureTemplate = nodeObject('template', {
@@ -112,10 +117,10 @@ const structureTemplate = nodeObject('template', {
   visibility,
   repeat: z.strictObject({ nameField: z.string() }).optional(),
   players: z.literal('edit').optional(),
-  tabs: z.array(tab),
+  tabs: z.array(tabSchema),
 });
 
-const fileTemplate = template;
+const fileTemplate = templateSchema;
 
 const fileSchema = nodeObject('preset', {
   v: z.literal(FORMAT_VERSION),
@@ -138,7 +143,7 @@ const fileObject = z.looseObject({ v: z.unknown().optional() });
 
 export type Preset = z.infer<typeof fileSchema>;
 
-export type Template = z.infer<typeof template>;
+export type Template = z.infer<typeof templateSchema>;
 
 export type SheetSetTemplate = Omit<Template, 'repeat'> & { repeat: { nameField: string } };
 
@@ -153,13 +158,13 @@ export function isSheetSet(template: { repeat?: { nameField: string } }): boolea
 
 export type TemplateLayout = { tabs: readonly PresetTab[] };
 
-export type PresetTab = z.infer<typeof tab>;
+export type PresetTab = z.infer<typeof tabSchema>;
 
-export type PresetSection = z.infer<typeof section>;
+export type PresetSection = z.infer<typeof sectionSchema>;
 
-export type PresetRow = z.infer<typeof row>;
+export type PresetRow = z.infer<typeof rowSchema>;
 
-export type PresetCell = z.infer<typeof cell>;
+export type PresetCell = z.infer<typeof cellSchema>;
 
 export type PresetFieldCell = z.infer<typeof fieldCell>;
 
@@ -607,7 +612,7 @@ function* fieldReferencesAt(
   const scopeIds = repeatScopeIdsAt(layout, from);
 
   for (const [index, scopeId] of scopeIds.entries()) {
-    const scopePath = scopeIds.slice(index).reverse();
+    const scopePath = scopeIds.slice(index).toReversed();
 
     const reference: FieldReference =
       scopePath.length === 1 && scopeIds.length === 1
@@ -664,7 +669,7 @@ export function repeatScopeIdsAt(layout: TemplateLayout, from: TemplateRowPlace)
 }
 
 export function repeatScopePathAt(layout: TemplateLayout, from: TemplateRowPlace): string[] {
-  return repeatScopeIdsAt(layout, from).reverse();
+  return repeatScopeIdsAt(layout, from).toReversed();
 }
 
 function scopeFieldsByIdFallback(layout: TemplateLayout, scopeId: string): PresetFieldCell[] {

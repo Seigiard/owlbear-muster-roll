@@ -259,12 +259,12 @@ describe('GM edit goes out', () => {
     expect({
       parts: sent.length,
       underLimit: sent.every((message) => jsonByteLength(message) < MESSAGE_BYTE_LIMIT),
-      keys: records.map((record) => record.k).sort(),
+      keys: records.map((record) => record.k).toSorted(),
       sheetOnB: shown(gmB, 'blk:brok'),
     }).toEqual({
       parts: 2,
       underLimit: true,
-      keys: [...blockKeys, 'blk:brok'].sort(),
+      keys: [...blockKeys, 'blk:brok'].toSorted(),
       sheetOnB: { k: 'blk:brok', d: null, c: 2, a: 'gm-a', l: [1, 'seed'] },
     });
   });
@@ -615,7 +615,7 @@ describe('gate', () => {
     await waitUntil(() => gm.store.$notices.get().includes('new-version'));
     await afterMarker(wire.post, 'gm-b', gm);
     // #then
-    expect({ notices: gm.store.$notices.get(), stored: storedKeys(gm).sort() }).toEqual({
+    expect({ notices: gm.store.$notices.get(), stored: storedKeys(gm).toSorted() }).toEqual({
       notices: ['new-version'],
       stored: [storageKey('blk:brok'), storageKey('blk:marker'), storageKey('preset')],
     });

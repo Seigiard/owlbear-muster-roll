@@ -140,7 +140,7 @@ async function wipe(client: Client): Promise<JsonValue> {
 }
 
 function shownKeys(client: Client): string[] {
-  return [...client.store.$records.get().keys()].sort();
+  return [...client.store.$records.get().keys()].toSorted();
 }
 
 function roomKeys(client: Client): string[] {
@@ -151,7 +151,7 @@ function roomKeys(client: Client): string[] {
         key.startsWith(storageKey('', INITIAL, { format: 1 }).slice(0, -3)) ||
         key.startsWith(storageKey('', INITIAL).slice(0, -3)),
     )
-    .sort();
+    .toSorted();
 }
 
 describe('a wipe', () => {

@@ -252,7 +252,7 @@ export function partyEntries(members: readonly PartyEntry[]): PartyEntry[] {
   }
 
   return [...byId.values()]
-    .sort((first, second) => (first.id < second.id ? -1 : first.id > second.id ? 1 : 0))
+    .toSorted((first, second) => (first.id < second.id ? -1 : first.id > second.id ? 1 : 0))
     .slice(0, PARTY_LIMIT);
 }
 
@@ -316,7 +316,7 @@ export function accessRows(
     rows.push({ playerId, name: name ?? null, canEdit: editors.has(playerId) });
   }
 
-  return rows.sort(byName);
+  return rows.toSorted(byName);
 }
 
 // What a row shows for its player: the name, or the id when no name is known.

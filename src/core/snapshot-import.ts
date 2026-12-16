@@ -170,7 +170,7 @@ export function importSnapshot(
     const claimed = new Set<string>();
     const acceptedPaths = new Set<string>();
 
-    const blocks = [...sheet.blocks].sort(
+    const blocks = [...sheet.blocks].toSorted(
       (first, second) =>
         first.path.length - second.path.length ||
         first.path.join(':').localeCompare(second.path.join(':')),

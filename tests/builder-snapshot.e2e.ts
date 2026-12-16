@@ -458,17 +458,21 @@ test('pagehide flushes a pending preview value into the Builder draft', async ({
     return window.localStorage.getItem(key);
   }, DRAFT_STORAGE_KEY);
 
-  if (rawDraft === null) {
-    throw new Error('The Builder draft was not stored');
-  }
-
-  const draft = JSON.parse(rawDraft);
+  const draft = JSON.parse(requireStoredDraft(rawDraft));
   const records = recordSchema.array().parse(draft.records);
   const snapshot = encodeSnapshotFile(assembleRecords(records), EDITING_PRESET);
   const anya = snapshot.sheets.find((sheet) => sheet.id === 'anya');
   // #then
   expect(anya?.cells.str).toBe(13);
 });
+
+function requireStoredDraft(rawDraft: string | null): string {
+  if (rawDraft === null) {
+    throw new Error('The Builder draft was not stored');
+  }
+
+  return rawDraft;
+}
 
 test('Enter on a selected snapshot field starts typing its current value', async ({ page }) => {
   // #given

@@ -303,9 +303,11 @@ describe('presetUploadReducer', () => {
     const state = diffing({ outcome: request, ask: 3 });
 
     // SAFETY: the reducer receives this untrusted runtime payload after the replica boundary.
-    const malformed = z
-      .unknown()
-      .parse({ kind: 'answered', answer: { count: 1, sheets: 0 } }) as CommandOutcome<ErasedCounts>;
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- this test must construct an invalid result to verify the reducer rejects it.
+    const malformed = z.unknown().parse({
+      kind: 'answered',
+      answer: { count: 1, sheets: 0 },
+    }) as CommandOutcome<ErasedCounts>;
 
     // #when
     const rejectedOutcome = presetUploadReducer(state, {

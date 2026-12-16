@@ -16,6 +16,8 @@ const LIGHT: Theme = {
   text: { primary: '#E0E1E2', secondary: '#F0F1F2' },
 };
 
+function noOperation(): void {}
+
 type StubPort = {
   themePort: ThemePort;
   fireChange: (theme: Theme) => void;
@@ -106,7 +108,7 @@ describe('followTheme', () => {
   test('keeps a change that lands while the read is in flight', async () => {
     // #given
     const root = document.createElement('div');
-    let finishRead: (theme: Theme) => void = () => undefined;
+    let finishRead: (theme: Theme) => void = noOperation;
 
     const port = stubPort(
       () =>

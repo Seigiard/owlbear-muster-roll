@@ -1,9 +1,9 @@
 import { schedule } from '@/platform/schedule';
 import OBR from '@owlbear-rodeo/sdk';
 
-import type { JsonObject, JsonValue } from '@/core/json';
 import { TIMING, type Timing } from '@/core/timing';
 import { sameItemIds } from '@/core/token-selection';
+import type { JsonObject, JsonValue } from '@/core/json';
 import { Result } from 'better-result';
 import {
   MetadataFailure,
@@ -33,11 +33,9 @@ export const platform: Platform = {
       toSendResult(() => OBR.broadcast.sendMessage(channel, data, options), channel),
     onMessage: (channel, callback) =>
       OBR.broadcast.onMessage(channel, (event) => {
-        callback({
-          // SAFETY: Owlbear delivers only JSON, and core schemas parse the value before use.
-          data: event.data as JsonValue,
-          connectionId: event.connectionId,
-        });
+        // SAFETY: Owlbear delivers only JSON, and core schemas parse it before use.
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Owlbear delivers only JSON; core schemas validate it before use.
+        callback({ data: event.data as JsonValue, connectionId: event.connectionId });
       }),
   },
   metadata: {
@@ -48,15 +46,19 @@ export const platform: Platform = {
         catch: (cause) => new MetadataFailure({ operation: 'read', reason: String(cause) }),
       });
 
-      return metadata.isOk()
-        ? // SAFETY: Owlbear metadata is a JSON object by the SDK contract.
-          Result.ok(metadata.value as JsonObject)
-        : metadata;
+      if (!metadata.isOk()) {
+        return metadata;
+      }
+
+      // SAFETY: Owlbear metadata is a JSON object by the SDK contract.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Owlbear metadata is a JSON object by the SDK contract.
+      return Result.ok(metadata.value as JsonObject);
     },
     setMetadata: (update) => OBR.room.setMetadata(update),
     onMetadataChange: (callback) =>
       OBR.room.onMetadataChange((metadata) => {
         // SAFETY: Owlbear stores only JSON, and core schemas parse the values before use.
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Owlbear stores only JSON; core schemas validate values before use.
         callback(metadata as JsonObject);
       }),
   },

@@ -320,8 +320,7 @@ export async function postRemote(
 ): Promise<void> {
   await page.evaluate(
     ([channel, sender, text]) => {
-      // SAFETY: the text is the JSON.stringify of a JsonValue, one line below.
-      const data = JSON.parse(text) as JsonValue;
+      const data = JSON.parse(text);
       window.mockPlatform.sendRemoteAs(sender, channel, data);
     },
     [SYNC_CHANNEL, connectionId, JSON.stringify(message)] as const,
@@ -603,7 +602,7 @@ export async function selectOnMap(page: Page, itemIds: readonly string[]): Promi
 export async function mapSelection(page: Page): Promise<string[]> {
   const itemIds = await page.evaluate(() => window.mockPlatform.selection.getSelection());
 
-  return [...itemIds].sort();
+  return [...itemIds].toSorted();
 }
 
 // Puts items on the room's open scene, which every client shares.

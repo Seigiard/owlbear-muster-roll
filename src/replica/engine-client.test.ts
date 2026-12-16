@@ -113,6 +113,21 @@ type Rig = {
   wire: WireMessage[];
 };
 
+function patchWireCommand(
+  target: Extract<WireCommand, { type: 'field-patch' }>['target'],
+  fieldId: string,
+  value: JsonValue,
+  sheetId = 'brok',
+): WireCommand {
+  return { type: 'field-patch', sheetId, target, fieldId, value };
+}
+
+function storedRecordValue(rig: Rig, key: string): JsonValue {
+  const text = rig.platform.storage.getItem(storageKey(key));
+
+  return text.isOk() && text.value !== null ? z.json().parse(JSON.parse(text.value)) : null;
+}
+
 type WindowView = {
   client: RigPage['window'];
   store: RigPage['store'];
@@ -139,8 +154,8 @@ function createRig(
     platform: client.platform,
     room,
     get wire() {
-      // SAFETY: the test reads only messages the code under test put on the UI channel.
-      return client.local as WireMessage[];
+      // SAFETY: local holds the messages the tested producer emitted on the UI channel.
+      return client.local as WireMessage[]; // oxlint-disable-line typescript/no-unsafe-type-assertion -- preserve the producer's objects without stripping fields.
     },
   };
 }
@@ -202,7 +217,7 @@ function seedRecords(rig: Rig, ...records: VersionedRecord[]): void {
 }
 
 function byKey(records: readonly VersionedRecord[]): VersionedRecord[] {
-  return [...records].sort((first, second) => (first.k < second.k ? -1 : 1));
+  return [...records].toSorted((first, second) => (first.k < second.k ? -1 : 1));
 }
 
 // Every record the GM's storage holds now, read back through the mock's own key list.
@@ -243,7 +258,7 @@ function namesOf(store: RigPage['store']): string[] {
 function keysOf(store: RigPage['store']): string[] {
   return recordsOf(store)
     .map((record) => record.k)
-    .sort();
+    .toSorted();
 }
 
 function requests(rig: Rig): WireMessage[] {
@@ -2045,26 +2060,6 @@ describe('field-patch', () => {
     return { rig, view: await openAndLoad(rig) };
   }
 
-  function patch(
-    target: Extract<
-      WireCommand,
-      {
-        type: 'field-patch';
-      }
-    >['target'],
-    fieldId: string,
-    value: JsonValue,
-    sheetId = 'brok',
-  ): WireCommand {
-    return { type: 'field-patch', sheetId, target, fieldId, value };
-  }
-
-  function stored(rig: Rig, key: string): JsonValue {
-    const text = rig.platform.storage.getItem(storageKey(key));
-
-    return text.isOk() && text.value !== null ? z.json().parse(JSON.parse(text.value)) : null;
-  }
-
   test('merges a number into the row record as a JSON number, keeps its other fields and persists it', async () => {
     // #given
     const { rig, view } = await patchRig({
@@ -2076,7 +2071,7 @@ describe('field-patch', () => {
     });
 
     // #when
-    sendWire(view.client, patch(ROW_STR, 'str', 12));
+    sendWire(view.client, patchWireCommand(ROW_STR, 'str', 12));
     await waitUntil(() => deltas(rig).length === 1);
 
     // #then
@@ -2094,17 +2089,17 @@ describe('field-patch', () => {
 
     expect({
       window: view.store.$records.get().get('blk:brok'),
-      stored: stored(rig, 'blk:brok'),
+      stored: storedRecordValue(rig, 'blk:brok'),
     }).toEqual({ window: expected, stored: expected });
   });
   test('starts an absent row record empty and stores false for an unchecked box', async () => {
     // #given
     const { rig, view } = await patchRig();
     // #when
-    sendWire(view.client, patch(ROW_STR, 'str_tired', false));
+    sendWire(view.client, patchWireCommand(ROW_STR, 'str_tired', false));
     await waitUntil(() => deltas(rig).length === 1);
     // #then
-    expect(stored(rig, 'blk:brok')).toEqual({
+    expect(storedRecordValue(rig, 'blk:brok')).toEqual({
       k: 'blk:brok',
       d: { set: 'pc', order: 0, cells: { str_tired: [false, 2, 'mock-connection'] } },
       c: 2,
@@ -2116,7 +2111,7 @@ describe('field-patch', () => {
     // #given
     const { rig, view } = await patchRig();
     // #when
-    sendWire(view.client, patch({ kind: 'row', rowId: 'notes' }, 'notes', ' abc\nдва '));
+    sendWire(view.client, patchWireCommand({ kind: 'row', rowId: 'notes' }, 'notes', ' abc\nдва '));
     await waitUntil(() => deltas(rig).length === 1);
     // #then
     expect(view.store.$records.get().get('blk:brok')?.d).toEqual({
@@ -2136,10 +2131,10 @@ describe('field-patch', () => {
     });
 
     // #when
-    sendWire(view.client, patch(ROW_STR, 'str', null));
+    sendWire(view.client, patchWireCommand(ROW_STR, 'str', null));
     await waitUntil(() => deltas(rig).length === 1);
     // #then
-    expect(stored(rig, 'blk:brok')).toEqual({
+    expect(storedRecordValue(rig, 'blk:brok')).toEqual({
       k: 'blk:brok',
       d: {
         set: 'pc',
@@ -2165,10 +2160,10 @@ describe('field-patch', () => {
     });
 
     // #when
-    sendWire(view.client, patch(ATTACK_I1, 'bonus', 2));
+    sendWire(view.client, patchWireCommand(ATTACK_I1, 'bonus', 2));
     await waitUntil(() => deltas(rig).length === 1);
     // #then
-    expect(stored(rig, 'blk:brok:attack:i1')).toEqual({
+    expect(storedRecordValue(rig, 'blk:brok:attack:i1')).toEqual({
       k: 'blk:brok:attack:i1',
       d: {
         order: 3,
@@ -2191,7 +2186,7 @@ describe('field-patch', () => {
     });
 
     // #when
-    sendWire(view.client, patch({ kind: 'row', rowId: 'name' }, 'name', 'Лиза'));
+    sendWire(view.client, patchWireCommand({ kind: 'row', rowId: 'name' }, 'name', 'Лиза'));
     await waitUntil(() => deltas(rig).length === 1);
 
     // #then
@@ -2205,7 +2200,7 @@ describe('field-patch', () => {
 
     expect({
       window: view.store.$records.get().get('blk:brok'),
-      stored: stored(rig, 'blk:brok'),
+      stored: storedRecordValue(rig, 'blk:brok'),
       sheet: view.store.$records.get().get('blk:brok'),
     }).toEqual({ window: expected, stored: expected, sheet: expected });
   });
@@ -2214,7 +2209,7 @@ describe('field-patch', () => {
     // #given
     const { rig, view } = await patchRig();
     // #when
-    sendWire(view.client, patch({ kind: 'row', rowId: 'hp' }, 'hp', 7, 'npc'));
+    sendWire(view.client, patchWireCommand({ kind: 'row', rowId: 'hp' }, 'hp', 7, 'npc'));
     await waitUntil(() => deltas(rig).length === 1);
     // #then
     expect(view.store.$records.get().get('blk:npc')?.d).toEqual({
@@ -2223,53 +2218,58 @@ describe('field-patch', () => {
     });
   });
   test.each<[string, string, WireCommand, VersionedRecord[]]>([
-    ['an unknown sheet', 'unknown-sheet', patch(ROW_STR, 'str', 1, 'nobody'), []],
+    ['an unknown sheet', 'unknown-sheet', patchWireCommand(ROW_STR, 'str', 1, 'nobody'), []],
     [
       'a deleted sheet',
       'deleted-sheet',
-      patch(ROW_STR, 'str', 1, 'gone'),
+      patchWireCommand(ROW_STR, 'str', 1, 'gone'),
       [{ k: 'blk:gone', d: null, c: 2, a: 'z', l: [1, 'seed'] }],
     ],
     [
       'a sheet id outside the nanoid alphabet',
       'invalid-sheet-id',
-      patch(ROW_STR, 'str', 1, 'a:b'),
+      patchWireCommand(ROW_STR, 'str', 1, 'a:b'),
       [],
     ],
-    ['a field of another row', 'unknown-field', patch(ROW_STR, 'notes', 'x'), []],
-    ['a field not in the preset', 'unknown-field', patch(ROW_STR, 'dex', 1), []],
-    ['a sheet set field on a single sheet', 'unknown-field', patch(ROW_STR, 'str', 1, 'npc'), []],
+    ['a field of another row', 'unknown-field', patchWireCommand(ROW_STR, 'notes', 'x'), []],
+    ['a field not in the preset', 'unknown-field', patchWireCommand(ROW_STR, 'dex', 1), []],
+    [
+      'a sheet set field on a single sheet',
+      'unknown-field',
+      patchWireCommand(ROW_STR, 'str', 1, 'npc'),
+      [],
+    ],
     [
       'a sheet whose sheet set the preset does not hold',
       'unknown-sheet',
-      patch(ROW_STR, 'str', 1, 'ghost'),
+      patchWireCommand(ROW_STR, 'str', 1, 'ghost'),
       [{ k: 'blk:ghost', d: { set: 'gone', order: 0, cells: {} }, c: 1, a: 'z', l: [1, 'seed'] }],
     ],
-    ['a string for a number field', 'invalid-value', patch(ROW_STR, 'str', '12'), []],
-    ['a number for a check field', 'invalid-value', patch(ROW_STR, 'str_tired', 1), []],
+    ['a string for a number field', 'invalid-value', patchWireCommand(ROW_STR, 'str', '12'), []],
+    ['a number for a check field', 'invalid-value', patchWireCommand(ROW_STR, 'str_tired', 1), []],
     [
       'an empty string for a text field',
       'invalid-value',
-      patch({ kind: 'row', rowId: 'notes' }, 'notes', ''),
+      patchWireCommand({ kind: 'row', rowId: 'notes' }, 'notes', ''),
       [],
     ],
     [
       'an object for a text field',
       'invalid-value',
-      patch({ kind: 'row', rowId: 'notes' }, 'notes', { a: 1 }),
+      patchWireCommand({ kind: 'row', rowId: 'notes' }, 'notes', { a: 1 }),
       [],
     ],
-    ['an unknown instance', 'unknown-instance', patch(ATTACK_I1, 'bonus', 2), []],
+    ['an unknown instance', 'unknown-instance', patchWireCommand(ATTACK_I1, 'bonus', 2), []],
     [
       'a deleted instance',
       'unknown-instance',
-      patch(ATTACK_I1, 'bonus', 2),
+      patchWireCommand(ATTACK_I1, 'bonus', 2),
       [{ k: 'blk:brok:attack:i1', d: null, c: 2, a: 'z', l: [1, 'seed'] }],
     ],
     [
       'a clear of an absent key',
       'unchanged',
-      patch(ROW_STR, 'str', null),
+      patchWireCommand(ROW_STR, 'str', null),
       [
         {
           k: 'blk:brok',
@@ -2283,7 +2283,7 @@ describe('field-patch', () => {
     [
       'a record that would not fit one message',
       'too-large',
-      patch({ kind: 'row', rowId: 'notes' }, 'notes', 'ы'.repeat(7400)),
+      patchWireCommand({ kind: 'row', rowId: 'notes' }, 'notes', 'ы'.repeat(7400)),
       [],
     ],
   ])('rejects %s and changes nothing', async (_name, reason, command, records) => {
@@ -2302,7 +2302,7 @@ describe('field-patch', () => {
   test('reads the preset uploaded after an earlier patch', async () => {
     // #given: a patch under the first preset, then the only sheet deleted so a new preset can load.
     const { view } = await patchRig();
-    sendWire(view.client, patch(ROW_STR, 'str', 1));
+    sendWire(view.client, patchWireCommand(ROW_STR, 'str', 1));
     sendWire(view.client, { type: 'sheet-delete', sheetId: 'brok' });
     sendWire(
       view.client,
@@ -2338,12 +2338,12 @@ describe('field-patch', () => {
     sendWire(view.client, { type: 'sheet-create', sheetId: 'liza', set: 'pc' });
     await waitUntil(() => view.store.$records.get().has('blk:liza'));
     // #when
-    sendWire(view.client, patch(ROW_STR, 'dex', 5, 'liza'));
+    sendWire(view.client, patchWireCommand(ROW_STR, 'dex', 5, 'liza'));
     await waitUntil(() => view.store.$records.get().has('blk:liza'));
 
     const removed = await rejectionOf(
       view,
-      patch({ kind: 'row', rowId: 'notes' }, 'notes', 'x', 'liza'),
+      patchWireCommand({ kind: 'row', rowId: 'notes' }, 'notes', 'x', 'liza'),
     );
 
     // #then
@@ -2363,7 +2363,7 @@ describe('field-patch', () => {
     await startEngine(rig);
     const view = await openAndLoad(rig);
     // #when
-    const rejection = await rejectionOf(view, patch(ROW_STR, 'str', 1));
+    const rejection = await rejectionOf(view, patchWireCommand(ROW_STR, 'str', 1));
     // #then
     expect({ rejection, unchanged: unchanged(rig, view) }).toEqual({
       rejection: 'unknown-field',

@@ -88,42 +88,7 @@ export function renameFieldId(
       template.repeat.nameField === oldId
         ? { ...template.repeat, nameField: newId }
         : template.repeat,
-    tabs: tabs.map((tab) => ({
-      ...tab,
-      repeat:
-        tab.repeat !== undefined &&
-        samePath(ownerScope, [tab.repeat.id]) &&
-        tab.repeat.nameField === oldId
-          ? { ...tab.repeat, nameField: newId }
-          : tab.repeat,
-      sections: tab.sections.map((section) => ({
-        ...section,
-        repeat:
-          section.repeat !== undefined &&
-          samePath(
-            ownerScope,
-            section.repeat === undefined
-              ? []
-              : [...(tab.repeat === undefined ? [] : [tab.repeat.id]), section.repeat.id],
-          ) &&
-          section.repeat.nameField === oldId
-            ? { ...section.repeat, nameField: newId }
-            : section.repeat,
-        rows: section.rows.map((row) => ({
-          ...row,
-          repeat:
-            row.repeat !== undefined &&
-            samePath(ownerScope, [
-              ...(tab.repeat === undefined ? [] : [tab.repeat.id]),
-              ...(section.repeat === undefined ? [] : [section.repeat.id]),
-              row.repeat.id,
-            ]) &&
-            row.repeat.nameField === oldId
-              ? { ...row.repeat, nameField: newId }
-              : row.repeat,
-        })),
-      })),
-    })),
+    tabs: tabs.map((tab) => renameRepeatsInTab(tab, ownerScope, oldId, newId)),
   };
 
   return { template: renamed, formulas };
@@ -154,6 +119,50 @@ export function fieldFormulaCount(template: TemplateLayout, place: TemplateCellP
   });
 
   return count;
+}
+
+function renameRepeatsInTab(
+  tab: Template['tabs'][number],
+  ownerScope: readonly string[],
+  oldId: string,
+  newId: string,
+): Template['tabs'][number] {
+  return {
+    ...tab,
+    repeat:
+      tab.repeat !== undefined &&
+      samePath(ownerScope, [tab.repeat.id]) &&
+      tab.repeat.nameField === oldId
+        ? { ...tab.repeat, nameField: newId }
+        : tab.repeat,
+    sections: tab.sections.map((section) => ({
+      ...section,
+      repeat:
+        section.repeat !== undefined &&
+        samePath(
+          ownerScope,
+          section.repeat === undefined
+            ? []
+            : [...(tab.repeat === undefined ? [] : [tab.repeat.id]), section.repeat.id],
+        ) &&
+        section.repeat.nameField === oldId
+          ? { ...section.repeat, nameField: newId }
+          : section.repeat,
+      rows: section.rows.map((row) => ({
+        ...row,
+        repeat:
+          row.repeat !== undefined &&
+          samePath(ownerScope, [
+            ...(tab.repeat === undefined ? [] : [tab.repeat.id]),
+            ...(section.repeat === undefined ? [] : [section.repeat.id]),
+            row.repeat.id,
+          ]) &&
+          row.repeat.nameField === oldId
+            ? { ...row.repeat, nameField: newId }
+            : row.repeat,
+      })),
+    })),
+  };
 }
 
 // Whether `formula` names `id` as a whole word.

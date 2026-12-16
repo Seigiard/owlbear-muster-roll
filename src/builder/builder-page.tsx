@@ -890,6 +890,7 @@ export function BuilderPage({
       queue.active = next;
 
       try {
+        // oxlint-disable-next-line no-await-in-loop -- Writes must be sequential to preserve the newest file contents.
         knownContents = await writeFile(
           kind,
           next.file,

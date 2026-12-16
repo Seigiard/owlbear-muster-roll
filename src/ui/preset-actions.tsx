@@ -72,7 +72,7 @@ export function usePresetUpload({
   // Resolve the request before starting an upload, so the send never runs inside a state updater.
   useEffect(() => {
     if (state.phase !== 'diffing' && state.phase !== 'uploading') {
-      return;
+      return undefined;
     }
 
     const current = state;

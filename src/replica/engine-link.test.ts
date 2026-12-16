@@ -699,7 +699,7 @@ describe('a nested repeat block duplicate', () => {
 
     const duplicateChildren = [...records.values()]
       .filter((record) => record.k.startsWith(`blk:encounter:npc:${duplicateId}:attack:`))
-      .sort((first, second) => {
+      .toSorted((first, second) => {
         const firstOrder = blockDataSchema.safeParse(first.d).data?.order ?? 0;
         const secondOrder = blockDataSchema.safeParse(second.d).data?.order ?? 0;
 
@@ -752,7 +752,7 @@ describe('a nested repeat block duplicate', () => {
       },
       links: [...afterMutation.values()]
         .flatMap((record) => (record.k.startsWith('link:') && record.d !== null ? [record.d] : []))
-        .sort((first, second) => JSON.stringify(first).localeCompare(JSON.stringify(second))),
+        .toSorted((first, second) => JSON.stringify(first).localeCompare(JSON.stringify(second))),
     }).toEqual({
       beforeMutation: [{ scope: 'attack', order: 0, values: { attack_name: 'Rake', damage: 3 } }],
       source: {
@@ -1215,7 +1215,7 @@ describe('token menu', () => {
 
     const failed = menuOf(client)
       .map((item) => item.id)
-      .sort();
+      .toSorted();
 
     // #when
     send(client, FIELD_EDIT);

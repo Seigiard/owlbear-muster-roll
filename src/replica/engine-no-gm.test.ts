@@ -134,7 +134,7 @@ async function playerAlone(room: Room, timing: Partial<Timing> = {}): Promise<Cl
 }
 
 function keysOf(client: Client): string[] {
-  return [...client.store.$records.get().keys()].sort();
+  return [...client.store.$records.get().keys()].toSorted();
 }
 
 function roomCopy(client: Client): RoomCopyStatus {
@@ -292,7 +292,7 @@ describe('a player alone reads the room copy', () => {
     // #then
     expect({
       reason: settled.kind === 'refused' ? settled.rejection.reason : settled.kind,
-      sentTypes: [...new Set(typesFrom(room, PLAYER))].sort(),
+      sentTypes: [...new Set(typesFrom(room, PLAYER))].toSorted(),
       keys: keysOf(player),
     }).toEqual({
       reason: 'not-allowed',

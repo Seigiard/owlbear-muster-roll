@@ -14,7 +14,7 @@ import {
   openClientWindow,
   openRoom,
   pcSheet,
-  record,
+  record as makeRecord,
   repRecord,
   seedStorage,
   watchCommands,
@@ -50,7 +50,7 @@ const SKELETON_CELLS = {
 
 const SKELETON: readonly StoredRecord[] = [
   repRecord('npc', 'npc_name', 'skel', 0, SKELETON_CELLS),
-  record('link:token1', { s: 'npc', path: ['npc_name', 'skel'], c: 'token' }),
+  makeRecord('link:token1', { s: 'npc', path: ['npc_name', 'skel'], c: 'token' }),
   npcBlock('gob', 'Гоблин', 1),
 ];
 
@@ -250,7 +250,7 @@ test('the nine copies are new rep records of the same sheet and section at c: 1,
     links: Object.keys(stored).filter((key) => key.startsWith('link:')),
     copies: added
       .map((one) => plainBlockData(one.d))
-      .sort((first, second) => Number(Object(first).order) - Number(Object(second).order)),
+      .toSorted((first, second) => Number(Object(first).order) - Number(Object(second).order)),
     cellVersions: [
       ...new Set(
         added.flatMap((one) =>
@@ -495,7 +495,7 @@ test('the GM duplicates a repeat block of a sheet of a sheet set into the same s
         d: plainBlockData(one.d),
         c: one.c,
       }))
-      .sort((first, second) => Number(Object(first.d).order) - Number(Object(second.d).order)),
+      .toSorted((first, second) => Number(Object(first.d).order) - Number(Object(second.d).order)),
   ).toEqual([
     { form: 'blk:anya:attack', d: { order: 1, cells: { attack: 'Меч 1', bonus: 2 } }, c: 1 },
     { form: 'blk:anya:attack', d: { order: 2, cells: { attack: 'Меч 2', bonus: 2 } }, c: 1 },
@@ -503,9 +503,9 @@ test('the GM duplicates a repeat block of a sheet of a sheet set into the same s
 });
 
 function plainBlockData(data: JsonValue) {
-  const block = blockDataSchema.parse(data);
+  const parsedBlock = blockDataSchema.parse(data);
 
-  return { ...block, cells: cellValues(block.cells) };
+  return { ...parsedBlock, cells: cellValues(parsedBlock.cells) };
 }
 
 test('a player who may edit a sheet gets "Удалить" on its repeat blocks and no "Дублировать…"', async ({
@@ -515,14 +515,14 @@ test('a player who may edit a sheet gets "Удалить" on its repeat blocks a
   await openGm(context, [
     ...pcSheet('anya', 'Аня', 0),
     repRecord('anya', 'attack', 'sword', 0, { attack: 'Меч' }),
-    record('acl:anya:lisa', { name: 'Лиза' }),
+    makeRecord('acl:anya:lisa', { name: 'Лиза' }),
   ]);
   // #when
   const player = await openClient(context, PLAYER, null);
   const attacks = player.window.getByRole('tabpanel').getByRole('region', { name: 'Атаки' });
   await expect(attacks.getByRole('button', { name: 'Удалить блок 1' })).toBeVisible();
   // #then
-  expect(await attacks.getByRole('button', { name: /^Дублировать/ }).count()).toBe(0);
+  await expect(attacks.getByRole('button', { name: /^Дублировать/ })).toHaveCount(0);
 });
 
 // The `repeat-block-duplicate` commands seen since `watchCommands`.

@@ -31,7 +31,11 @@ test('concurrent cells survive repeated and reordered delivery', () => {
   const merged = mergeRecords(strength, name);
   // #then
   expect([merged.d, mergeRecords(name, strength).d, mergeRecords(merged, strength).d]).toEqual(
-    Array(3).fill({ order: 0, set: 'party', cells: { str: [12, 2, 'a'], name: ['Brok', 2, 'b'] } }),
+    Array.from({ length: 3 }, () => ({
+      order: 0,
+      set: 'party',
+      cells: { str: [12, 2, 'a'], name: ['Brok', 2, 'b'] },
+    })),
   );
 });
 
@@ -55,7 +59,11 @@ test('the latest version of one cell wins repeated and reordered delivery', () =
   const merged = mergeRecords(older, latest);
   // #then
   expect([merged.d, mergeRecords(latest, older).d, mergeRecords(merged, older).d]).toEqual(
-    Array(3).fill({ order: 0, set: 'party', cells: { hp: [12, 3, 'a'] } }),
+    Array.from({ length: 3 }, () => ({
+      order: 0,
+      set: 'party',
+      cells: { hp: [12, 3, 'a'] },
+    })),
   );
 });
 

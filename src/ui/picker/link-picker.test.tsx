@@ -21,6 +21,220 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const TOKEN = 't1';
 
+type PickerFixture = { preset: Preset; records: VersionedRecord[] };
+
+function pickerTarget(sheetId: string, cellId: string): LinkTarget {
+  return { block: sheetRootAddress(sheetId), cellId };
+}
+
+function pickerBounds(minimum: number, maximum = minimum + 1): Bounds {
+  return {
+    min: { x: minimum, y: minimum },
+    max: { x: maximum, y: maximum },
+    width: maximum - minimum,
+    height: maximum - minimum,
+    center: { x: (minimum + maximum) / 2, y: (minimum + maximum) / 2 },
+  };
+}
+
+async function choosePickerToken(container: HTMLElement, name: string): Promise<void> {
+  const label = [...container.querySelectorAll('label')].find((node) =>
+    node.textContent.includes(name),
+  );
+
+  const input = label?.querySelector('input');
+
+  if (input === null || input === undefined) {
+    throw new Error(`No token choice ${name}`);
+  }
+
+  await act(async () => input.click());
+}
+
+function listedPickerChoices(container: HTMLElement): { name: string; linked: boolean }[] {
+  return [...container.querySelectorAll('li label')].map((label) => ({
+    name: label.querySelector('span:first-of-type')?.textContent ?? '',
+    linked: label.textContent.includes('Привязан к '),
+  }));
+}
+
+function listedViewportChoices(container: HTMLElement): { name: string; linked: boolean }[] {
+  return [...container.querySelectorAll('li label')].map((label) => ({
+    name: label.querySelector('span:first-of-type')?.textContent ?? '',
+    linked: label.textContent.includes('Привязан к этой ячейке'),
+  }));
+}
+
+function pickerLinkDisabled(container: HTMLElement): boolean {
+  const button = [...container.querySelectorAll('button')].find(
+    (node) => node.textContent === copy.command.linkSheet,
+  );
+
+  if (!(button instanceof HTMLButtonElement)) {
+    throw new Error(`No button ${copy.command.linkSheet}`);
+  }
+
+  return button.disabled;
+}
+
+function pickerRecord(k: string, d: VersionedRecord['d']): VersionedRecord {
+  return recordSchema.parse({ k, d, c: 1, a: 'seed' });
+}
+
+function pickerBlockRecord(k: string, d: BlockData): VersionedRecord {
+  return { k, d, c: 1, a: 'seed', l: [1, 'seed'] };
+}
+
+async function pressPickerButton(container: HTMLElement, name: string): Promise<void> {
+  const button = [...container.querySelectorAll('button')].find(
+    (node) => node.textContent === name,
+  );
+
+  if (!(button instanceof HTMLButtonElement)) {
+    throw new Error(`No button ${name}`);
+  }
+
+  await act(async () => button.click());
+  await settlePicker();
+}
+
+function sceneItemBounds({
+  nearFree = 1,
+  farFree = 100,
+}: {
+  nearFree?: number;
+  farFree?: number;
+} = {}): Map<string, Bounds> {
+  return new Map([
+    ['near-free', pickerBounds(nearFree)],
+    ['near-linked', pickerBounds(2)],
+    ['near-other-linked', pickerBounds(3)],
+    ['far-free', pickerBounds(farFree)],
+    ['far-linked', pickerBounds(101)],
+  ]);
+}
+
+function defaultItemBounds(): Promise<Map<string, Bounds>> {
+  return Promise.resolve(sceneItemBounds());
+}
+
+function blockCase(blockName: string, sectionTitle: string): PickerFixture {
+  return {
+    preset: {
+      v: 4,
+      templates: [
+        {
+          id: 'bestiary',
+          title: 'Бестиарий',
+          tabs: [
+            {
+              sections: [
+                {
+                  title: sectionTitle,
+                  repeat: { id: 'attacks', nameField: 'name' },
+                  rows: [
+                    {
+                      cells: [
+                        { kind: 'field', type: 'text', id: 'name' },
+                        { kind: 'token', id: 'portrait' },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    records: [
+      pickerBlockRecord('blk:bestiary', { order: 0, cells: {} }),
+      pickerBlockRecord('blk:bestiary:attacks:a1', {
+        order: 0,
+        cells: blockName === '' ? {} : { name: [blockName, 1, 'seed'] },
+      }),
+    ],
+  };
+}
+
+function rootSetCase(sheetName: string): PickerFixture {
+  return {
+    preset: {
+      v: 4,
+      templates: [
+        {
+          id: 'heroes',
+          title: 'Герои',
+          repeat: { nameField: 'sheet_name' },
+          tabs: [
+            {
+              sections: [
+                {
+                  rows: [
+                    {
+                      cells: [
+                        { kind: 'field', type: 'text', id: 'sheet_name' },
+                        { kind: 'token', id: 'portrait' },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    records: [
+      pickerBlockRecord('blk:h1', {
+        set: 'heroes',
+        order: 0,
+        cells: { sheet_name: [sheetName, 1, 'seed'] },
+      }),
+    ],
+  };
+}
+
+function rootSingleCase(): PickerFixture {
+  return {
+    preset: {
+      v: 4,
+      templates: [
+        {
+          id: 'inventory',
+          title: 'Инвентарь',
+          tabs: [
+            {
+              sections: [{ rows: [{ cells: [{ kind: 'token', id: 'portrait' }] }] }],
+            },
+          ],
+        },
+      ],
+    },
+    records: [pickerBlockRecord('blk:inventory', { order: 0, cells: {} })],
+  };
+}
+
+function targetOf(fixture: PickerFixture) {
+  const repeated = fixture.records.find((item) => item.k.includes(':attacks:'));
+
+  return repeated === undefined
+    ? {
+        s: fixture.preset.templates[0]?.repeat === undefined ? 'inventory' : 'h1',
+        c: 'portrait',
+      }
+    : { s: 'bestiary', path: ['attacks', 'a1'], c: 'portrait' };
+}
+
+async function settlePicker(milliseconds = 0): Promise<void> {
+  await act(
+    () =>
+      new Promise<void>((resolve) => {
+        setTimeout(resolve, milliseconds);
+      }),
+  );
+}
+
 const GM_LIVE: SyncState = {
   state: 'live',
   firstCatchUpDone: true,
@@ -30,7 +244,7 @@ const GM_LIVE: SyncState = {
 };
 
 // A linkable sheet set, and a single sheet whose linkable repeat section holds the NPCs.
-const PRESET: Preset = {
+const LINKABLE_PRESET: Preset = {
   v: FORMAT_VERSION,
   templates: [
     {
@@ -85,7 +299,7 @@ const PRESET: Preset = {
 };
 
 const SHEETS: readonly VersionedRecord[] = [
-  { k: 'preset', d: encodePreset(PRESET), c: 1, a: 'seed' },
+  { k: 'preset', d: encodePreset(LINKABLE_PRESET), c: 1, a: 'seed' },
   { k: 'blk:arag', d: { set: 'pc', order: 0, cells: {} }, c: 1, a: 'seed', l: [1, 'seed'] },
   {
     k: 'blk:arag',
@@ -188,10 +402,10 @@ type LinkOutcome =
       kind: 'timed-out';
     };
 
-const mounted: Root[] = [];
+const mountedRoots: Root[] = [];
 
 afterEach(() => {
-  for (const root of mounted.splice(0)) {
+  for (const root of mountedRoots.splice(0)) {
     act(() => {
       root.unmount();
     });
@@ -203,7 +417,7 @@ afterEach(() => {
 describe('link picker targets', () => {
   test('lists one group per linkable template and repeat section, in preset order, each target named with no space before a comma', async () => {
     // #given
-    const picker = await openPicker({ read: { label: '' } });
+    const picker = await openPickerHarness({ read: { label: '' } });
     // #then
     expect(groupsOf(picker)).toEqual([
       { heading: 'Персонажи', targets: ['Арагорн'] },
@@ -212,7 +426,7 @@ describe('link picker targets', () => {
   });
   test('lists the targets with no token first in each group', async () => {
     // #given
-    const picker = await openPicker({
+    const picker = await openPickerHarness({
       read: { label: '' },
       records: [
         {
@@ -239,7 +453,7 @@ describe('link picker targets', () => {
   });
   test('says to create a sheet when no target is linkable', async () => {
     // #given
-    const picker = await openPicker({
+    const picker = await openPickerHarness({
       read: { label: '' },
       records: [
         { k: 'blk:arag', d: null, c: 2, a: 'seed', l: [1, 'seed'] },
@@ -255,13 +469,13 @@ describe('link picker targets', () => {
 describe('link picker label offer', () => {
   test('a token with no label: the box is checked and the hint says there is no label', async () => {
     // #given
-    const picker = await openPicker({ read: { label: '  ' } });
+    const picker = await openPickerHarness({ read: { label: '  ' } });
     // #then
     expect(offer(picker)).toEqual({ checked: true, disabled: false, hint: 'Сейчас подписи нет' });
   });
   test('a token with a label: the box is unchecked and the hint shows the label', async () => {
     // #given
-    const picker = await openPicker({ read: { label: 'Гоблин 2' } });
+    const picker = await openPickerHarness({ read: { label: 'Гоблин 2' } });
     // #then
     expect(offer(picker)).toEqual({
       checked: false,
@@ -278,7 +492,7 @@ describe('link picker label offer', () => {
     'when %s: the box is unchecked, no hint, and a pick still links',
     async (_name, read, disabled) => {
       // #given
-      const picker = await openPicker({ read });
+      const picker = await openPickerHarness({ read });
       // #when
       const before = offer(picker);
       await pick(picker, 'Арагорн');
@@ -297,7 +511,7 @@ describe('link picker label offer', () => {
   );
   test('a pick with the box checked links first, then labels the token, then closes', async () => {
     // #given
-    const picker = await openPicker({ read: { label: '' } });
+    const picker = await openPickerHarness({ read: { label: '' } });
     // #when
     await pick(picker, 'Арагорн');
     const beforeArrival = [...picker.steps];
@@ -318,7 +532,7 @@ describe('link picker label offer', () => {
   });
   test('a pick with the box unchecked links and leaves the label as it is', async () => {
     // #given
-    const picker = await openPicker({ read: { label: 'Гоблин 2' } });
+    const picker = await openPickerHarness({ read: { label: 'Гоблин 2' } });
     // #when
     await pick(picker, 'Гоблин');
     await arrive(picker, 'gob');
@@ -332,8 +546,8 @@ describe('link picker label offer', () => {
   });
   test('the GM can decline the offer on a token with no label, and accept it on a labelled one', async () => {
     // #given
-    const declined = await openPicker({ read: { label: '' } });
-    const accepted = await openPicker({ read: { label: 'Гоблин 2' } });
+    const declined = await openPickerHarness({ read: { label: '' } });
+    const accepted = await openPickerHarness({ read: { label: 'Гоблин 2' } });
     // #when
     await toggle(declined);
     await pick(declined, 'Арагорн');
@@ -349,7 +563,7 @@ describe('link picker label offer', () => {
   });
   test('a failed label write keeps the link, shows an error notification, and closes', async () => {
     // #given
-    const picker = await openPicker({ read: { label: '' }, write: 'rejects' });
+    const picker = await openPickerHarness({ read: { label: '' }, write: 'rejects' });
     // #when
     await pick(picker, 'Арагорн');
     await arrive(picker, 'arag');
@@ -365,7 +579,7 @@ describe('link picker label offer', () => {
   });
   test('while the label read is pending the box and the sheets are disabled, and after its timeout a pick links with no label', async () => {
     // #given
-    const picker = await openPicker({ read: { hangs: true }, timing: SHORT });
+    const picker = await openPickerHarness({ read: { hangs: true }, timing: SHORT });
     const pending = { offer: offer(picker), sheetsDisabled: sheetsDisabled(picker) };
     // #when
     await wait(SHORT.labelReadTimeoutMs + 20);
@@ -386,7 +600,7 @@ describe('link picker label offer', () => {
   });
   test('a label write with no answer counts as failed: the notification shows, then the picker closes', async () => {
     // #given
-    const picker = await openPicker({ read: { label: '' }, write: 'hangs', timing: SHORT });
+    const picker = await openPickerHarness({ read: { label: '' }, write: 'hangs', timing: SHORT });
     // #when
     await pick(picker, 'Арагорн');
     await arrive(picker, 'arag');
@@ -406,7 +620,7 @@ describe('link picker label offer', () => {
     ['never answers', 'hangs'],
   ])('a failure notification that %s still lets the picker close', async (_name, notify) => {
     // #given
-    const picker = await openPicker({
+    const picker = await openPickerHarness({
       read: { label: '' },
       write: 'rejects',
       notify,
@@ -425,7 +639,7 @@ describe('link picker label offer', () => {
   });
   test('a popover that does not close lets the GM pick again', async () => {
     // #given
-    const picker = await openPicker({ read: { label: 'Гоблин 2' }, close: 'rejects' });
+    const picker = await openPickerHarness({ read: { label: 'Гоблин 2' }, close: 'rejects' });
     // #when
     await pick(picker, 'Арагорн');
     await arrive(picker, 'arag');
@@ -442,7 +656,7 @@ describe('link picker label offer', () => {
   });
   test('once the link is in, the pick never times out, even when another GM relinks during a slow label write', async () => {
     // #given
-    const picker = await openPicker({
+    const picker = await openPickerHarness({
       read: { label: '' },
       write: 'hangs',
       timing: { labelReadTimeoutMs: 1000, labelWriteTimeoutMs: 1000 },
@@ -450,6 +664,7 @@ describe('link picker label offer', () => {
 
     await pick(picker, 'Арагорн');
     await arrive(picker, 'arag');
+
     // #when
     await act(async () => {
       picker.store.applyDelta(
@@ -469,7 +684,7 @@ describe('link picker label offer', () => {
   });
   test('a timed-out outcome after the link arrives does not interrupt finishing', async () => {
     // #given
-    const picker = await openPicker({
+    const picker = await openPickerHarness({
       read: { label: '' },
       write: 'hangs',
       timing: { labelReadTimeoutMs: 1000, labelWriteTimeoutMs: 1000 },
@@ -481,7 +696,7 @@ describe('link picker label offer', () => {
     await act(async () => {
       answerNext(picker, { kind: 'timed-out' });
     });
-    await settle();
+    await settleEffects();
     // #then
     expect({
       finishing: picker.steps.slice(-2),
@@ -495,7 +710,7 @@ describe('link picker label offer', () => {
   });
   test('a client that stopped being GM before the link arrived writes no label', async () => {
     // #given
-    const picker = await openPicker({ read: { label: '' } });
+    const picker = await openPickerHarness({ read: { label: '' } });
     await pick(picker, 'Арагорн');
     // #when
     await act(async () => {
@@ -512,7 +727,7 @@ describe('link picker label offer', () => {
       );
       answerNext(picker, { kind: 'answered', answer: undefined });
     });
-    await settle();
+    await settleEffects();
     // #then
     expect(picker.steps).toEqual([
       { kind: 'read' },
@@ -523,7 +738,7 @@ describe('link picker label offer', () => {
   });
   test('a refused link writes no label and shows the refusal in the picker', async () => {
     // #given
-    const picker = await openPicker({ read: { label: '' } });
+    const picker = await openPickerHarness({ read: { label: '' } });
     // #when
     await pick(picker, 'Арагорн');
     await act(async () => {
@@ -532,7 +747,7 @@ describe('link picker label offer', () => {
         rejection: { t: 'command-rejected', id: 'cmd-1', reason: 'deleted-sheet' },
       });
     });
-    await settle();
+    await settleEffects();
     // #then
     expect({
       steps: picker.steps,
@@ -544,7 +759,7 @@ describe('link picker label offer', () => {
   });
   test('a sheet renamed after the link changes no label', async () => {
     // #given
-    const picker = await openPicker({ read: { label: '' } });
+    const picker = await openPickerHarness({ read: { label: '' } });
     await pick(picker, 'Арагорн');
     await arrive(picker, 'arag');
     // #when
@@ -565,7 +780,7 @@ describe('link picker label offer', () => {
         GM_LIVE,
       );
     });
-    await settle();
+    await settleEffects();
     // #then
     expect(picker.steps.filter((step) => step.kind === 'write')).toEqual([
       { kind: 'write', label: 'Арагорн' },
@@ -573,8 +788,12 @@ describe('link picker label offer', () => {
   });
   test('a player client neither reads nor writes a label and shows no offer', async () => {
     // #given
-    const picker = await openPicker({ read: { label: '' }, sync: { ...GM_LIVE, role: 'PLAYER' } });
+    const picker = await openPickerHarness({
+      read: { label: '' },
+      sync: { ...GM_LIVE, role: 'PLAYER' },
+    });
     // #then
+
     expect({ steps: picker.steps, boxes: checkboxes(picker).length }).toEqual({
       steps: [],
       boxes: 0,
@@ -582,7 +801,7 @@ describe('link picker label offer', () => {
   });
   test('the label is read only once the first catch-up has ended', async () => {
     // #given
-    const picker = await openPicker({
+    const picker = await openPickerHarness({
       read: { label: '' },
       sync: { ...GM_LIVE, state: 'catching-up', firstCatchUpDone: false },
     });
@@ -592,7 +811,7 @@ describe('link picker label offer', () => {
     await act(async () => {
       picker.store.applyDelta([], [], [], [], GM_LIVE);
     });
-    await settle();
+    await settleEffects();
     // #then
     expect({ before, after: picker.steps }).toEqual({ before: [], after: [{ kind: 'read' }] });
   });
@@ -615,7 +834,7 @@ type PickerOptions = {
   timing?: LinkPickerTiming;
 };
 
-async function openPicker(options: PickerOptions): Promise<Harness> {
+async function openPickerHarness(options: PickerOptions): Promise<Harness> {
   const store = createProjectionStore();
   const steps: Step[] = [];
   const answers: ((outcome: LinkOutcome) => void)[] = [];
@@ -623,7 +842,7 @@ async function openPicker(options: PickerOptions): Promise<Harness> {
   const root = createRoot(container);
   let commands = 0;
   document.body.append(container);
-  mounted.push(root);
+  mountedRoots.push(root);
   store.replaceAll([...SHEETS, ...(options.records ?? [])], [], [], options.sync ?? GM_LIVE);
 
   const scene = {
@@ -681,7 +900,7 @@ async function openPicker(options: PickerOptions): Promise<Harness> {
       />,
     );
   });
-  await settle();
+  await settleEffects();
 
   return { store, steps, container, answers };
 }
@@ -735,7 +954,7 @@ async function arrive(
       answerNext(picker, outcome);
     }
   });
-  await settle();
+  await settleEffects();
 }
 
 function answerNext(picker: Harness, outcome: LinkOutcome): void {
@@ -760,7 +979,7 @@ async function pick(picker: Harness, name: string): Promise<void> {
   await act(async () => {
     button.click();
   });
-  await settle();
+  await settleEffects();
 }
 
 async function toggle(picker: Harness): Promise<void> {
@@ -773,7 +992,7 @@ async function toggle(picker: Harness): Promise<void> {
   await act(async () => {
     box.click();
   });
-  await settle();
+  await settleEffects();
 }
 
 // True when every sheet button is disabled, false when every one is enabled.
@@ -836,7 +1055,7 @@ function groupsOf(picker: Harness): {
 }
 
 // Lets the port promises and the effects they start run to the end.
-async function settle(): Promise<void> {
+async function settleEffects(): Promise<void> {
   await act(
     () =>
       new Promise<void>((resolve) => {
@@ -900,10 +1119,6 @@ describe('ported reverse-picker and command outcome contracts', () => {
 
   type ReverseSend = ComponentProps<typeof TokenCellPicker>['sendCommand'];
 
-  function rootTarget(sheetId: string, cellId: string): LinkTarget {
-    return { block: sheetRootAddress(sheetId), cellId };
-  }
-
   afterEach(() => {
     for (const root of mounted.splice(0)) {
       act(() => root.unmount());
@@ -934,7 +1149,7 @@ describe('ported reverse-picker and command outcome contracts', () => {
         />,
       );
     });
-    await settle();
+    await settlePicker();
 
     const groups = [...container.querySelectorAll('section')].map((section) => ({
       name: section.getAttribute('aria-label'),
@@ -956,7 +1171,7 @@ describe('ported reverse-picker and command outcome contracts', () => {
     const closed: string[] = [];
 
     const picker = await renderReversePicker({
-      target: rootTarget('brok', 'removed-cell'),
+      target: pickerTarget('brok', 'removed-cell'),
       store: gm.store,
       sendCommand: gm.window.sendCommand,
       ids: ['free', 'second-free'],
@@ -965,19 +1180,19 @@ describe('ported reverse-picker and command outcome contracts', () => {
       },
     });
 
-    await choose(picker, 'free');
-    await choose(picker, 'second-free');
+    await choosePickerToken(picker, 'free');
+    await choosePickerToken(picker, 'second-free');
 
     // #when
-    await press(picker, copy.command.linkSheet);
-    await settle(20);
+    await pressPickerButton(picker, copy.command.linkSheet);
+    await settlePicker(20);
 
     // #then
     expect({
       closed,
       live: picker.querySelector('[aria-live]')?.textContent,
       selected: [...picker.querySelectorAll<HTMLInputElement>('input:checked')].length,
-      linkDisabled: linkDisabled(picker),
+      linkDisabled: pickerLinkDisabled(picker),
     }).toEqual({ closed: [], live: copy.linkFailed, selected: 2, linkDisabled: false });
   });
 
@@ -991,7 +1206,7 @@ describe('ported reverse-picker and command outcome contracts', () => {
     const closed: string[] = [];
 
     const picker = await renderReversePicker({
-      target: rootTarget('brok', 'portrait'),
+      target: pickerTarget('brok', 'portrait'),
       store,
       sendCommand: orphan.window.sendCommand,
       ids: ['free'],
@@ -1000,18 +1215,18 @@ describe('ported reverse-picker and command outcome contracts', () => {
       },
     });
 
-    await choose(picker, 'free');
+    await choosePickerToken(picker, 'free');
 
     // #when
-    await press(picker, copy.command.linkSheet);
-    await settle(20);
+    await pressPickerButton(picker, copy.command.linkSheet);
+    await settlePicker(20);
 
     // #then
     expect({
       closed,
       live: picker.querySelector('[aria-live]')?.textContent,
       selected: [...picker.querySelectorAll<HTMLInputElement>('input:checked')].length,
-      linkDisabled: linkDisabled(picker),
+      linkDisabled: pickerLinkDisabled(picker),
     }).toEqual({ closed: [], live: copy.linkFailed, selected: 1, linkDisabled: false });
   });
 
@@ -1026,9 +1241,9 @@ describe('ported reverse-picker and command outcome contracts', () => {
     });
 
     // #when
-    await choose(picker, 'current');
-    await choose(picker, 'elsewhere');
-    await press(picker, copy.command.unlinkSheet);
+    await choosePickerToken(picker, 'current');
+    await choosePickerToken(picker, 'elsewhere');
+    await pressPickerButton(picker, copy.command.unlinkSheet);
 
     const statuses = Object.fromEntries(
       [...picker.querySelectorAll('li label')].map((label) => [
@@ -1072,7 +1287,7 @@ describe('ported reverse-picker and command outcome contracts', () => {
     }) as ReverseSend;
 
     const picker = await renderReversePicker({
-      target: rootTarget('brok', 'portrait'),
+      target: pickerTarget('brok', 'portrait'),
       store: gm.store,
       sendCommand: staleUnlink,
       ids: ['current'],
@@ -1081,10 +1296,10 @@ describe('ported reverse-picker and command outcome contracts', () => {
       },
     });
 
-    await choose(picker, 'current');
+    await choosePickerToken(picker, 'current');
 
     // #when
-    await press(picker, copy.command.unlinkSheet);
+    await pressPickerButton(picker, copy.command.unlinkSheet);
 
     // #then
     expect({
@@ -1103,16 +1318,16 @@ describe('ported reverse-picker and command outcome contracts', () => {
       },
     );
 
-    await choose(picker, 'free');
+    await choosePickerToken(picker, 'free');
 
     // #when
-    await press(picker, copy.command.linkSheet);
-    await settle(20);
+    await pressPickerButton(picker, copy.command.linkSheet);
+    await settlePicker(20);
 
     // #then
     expect({
       live: picker.querySelector('[aria-live]')?.textContent,
-      linkDisabled: linkDisabled(picker),
+      linkDisabled: pickerLinkDisabled(picker),
     }).toEqual({ live: copy.linkFailed, linkDisabled: false });
   });
 
@@ -1131,7 +1346,7 @@ describe('ported reverse-picker and command outcome contracts', () => {
     store.replaceAll(records, [], [], LIVE);
 
     return renderReversePicker({
-      target: rootTarget('brok', 'portrait'),
+      target: pickerTarget('brok', 'portrait'),
       store,
       sendCommand,
       ids: ['current', 'elsewhere', 'free'],
@@ -1165,74 +1380,17 @@ describe('ported reverse-picker and command outcome contracts', () => {
           sendCommand={sendCommand}
           scene={{
             getItemIds: async () => ids,
-            getItemBounds: async () => new Map(ids.map((id, index) => [id, bounds(index + 1)])),
+            getItemBounds: async () =>
+              new Map(ids.map((id, index) => [id, pickerBounds(index + 1)])),
           }}
-          viewport={{ getBounds: async () => bounds(0, 10) }}
+          viewport={{ getBounds: async () => pickerBounds(0, 10) }}
           onLinked={onLinked}
         />,
       );
     });
-    await settle();
+    await settlePicker();
 
     return container;
-  }
-
-  function bounds(minimum: number, maximum = minimum + 1): Bounds {
-    return {
-      min: { x: minimum, y: minimum },
-      max: { x: maximum, y: maximum },
-      width: maximum - minimum,
-      height: maximum - minimum,
-      center: { x: (minimum + maximum) / 2, y: (minimum + maximum) / 2 },
-    };
-  }
-
-  async function choose(container: HTMLElement, name: string): Promise<void> {
-    const label = [...container.querySelectorAll('label')].find((node) =>
-      node.textContent.includes(name),
-    );
-
-    const input = label?.querySelector('input');
-
-    if (!(input instanceof HTMLInputElement)) {
-      throw new Error(`No token choice ${name}`);
-    }
-
-    await act(async () => input.click());
-  }
-
-  async function press(container: HTMLElement, name: string): Promise<void> {
-    const button = [...container.querySelectorAll('button')].find(
-      (node) => node.textContent === name,
-    );
-
-    if (!(button instanceof HTMLButtonElement)) {
-      throw new Error(`No button ${name}`);
-    }
-
-    await act(async () => button.click());
-    await settle();
-  }
-
-  function linkDisabled(container: HTMLElement): boolean {
-    const button = [...container.querySelectorAll('button')].find(
-      (node) => node.textContent === copy.command.linkSheet,
-    );
-
-    if (!(button instanceof HTMLButtonElement)) {
-      throw new Error(`No button ${copy.command.linkSheet}`);
-    }
-
-    return button.disabled;
-  }
-
-  async function settle(milliseconds = 0): Promise<void> {
-    await act(
-      () =>
-        new Promise<void>((resolve) => {
-          setTimeout(resolve, milliseconds);
-        }),
-    );
   }
 });
 
@@ -1288,7 +1446,7 @@ describe('ported reverse-picker ordering and link command contracts', () => {
     const picker = await openPicker();
 
     // #when
-    const choices = listedChoices(picker.container);
+    const choices = listedPickerChoices(picker.container);
 
     // #then
     expect(choices).toEqual([
@@ -1307,7 +1465,7 @@ describe('ported reverse-picker ordering and link command contracts', () => {
 
     // #when
     await picker.render();
-    const beforeStaleAnswer = listedChoices(picker.container).map(({ name }) => name);
+    const beforeStaleAnswer = listedPickerChoices(picker.container).map(({ name }) => name);
     await act(async () => {
       staleBounds.resolve(sceneItemBounds({ nearFree: 100, farFree: 1 }));
     });
@@ -1316,7 +1474,7 @@ describe('ported reverse-picker ordering and link command contracts', () => {
     const latestOrder = ['near-free', 'far-free', 'near-linked', 'near-other-linked', 'far-linked'];
     expect({
       beforeStaleAnswer,
-      afterStaleAnswer: listedChoices(picker.container).map(({ name }) => name),
+      afterStaleAnswer: listedPickerChoices(picker.container).map(({ name }) => name),
     }).toEqual({
       beforeStaleAnswer: latestOrder,
       afterStaleAnswer: latestOrder,
@@ -1328,14 +1486,14 @@ describe('ported reverse-picker ordering and link command contracts', () => {
     const picker = await openPicker();
 
     // #when
-    await choose(picker.container, 'near-other-linked');
-    await choose(picker.container, 'near-linked');
-    await press(picker.container, 'Привязать лист…');
+    await choosePickerToken(picker.container, 'near-other-linked');
+    await choosePickerToken(picker.container, 'near-linked');
+    await pressPickerButton(picker.container, 'Привязать лист…');
 
     const linkedCommands = [...picker.commands];
     picker.commands.length = 0;
 
-    await press(picker.container, 'Отвязать лист');
+    await pressPickerButton(picker.container, 'Отвязать лист');
 
     // #then
     expect({ linkedCommands, unlinkedCommands: picker.commands }).toEqual({
@@ -1359,18 +1517,6 @@ describe('ported reverse-picker ordering and link command contracts', () => {
     });
   });
 
-  function sceneItemBounds({ nearFree = 1, farFree = 100 } = {}): Map<string, Bounds> {
-    return new Map([
-      ['near-free', bounds(nearFree)],
-      ['near-linked', bounds(2)],
-      ['near-other-linked', bounds(3)],
-      ['far-free', bounds(farFree)],
-      ['far-linked', bounds(101)],
-    ]);
-  }
-
-  const defaultItemBounds = async () => sceneItemBounds();
-
   async function openPicker(initialItemBounds = defaultItemBounds) {
     const store = createProjectionStore();
     const commands: Command[] = [];
@@ -1388,7 +1534,7 @@ describe('ported reverse-picker ordering and link command contracts', () => {
     mounted.push(root);
     store.replaceAll(records, [], [], SYNC);
 
-    const viewport = { getBounds: async () => bounds(0, 10) };
+    const viewport = { getBounds: async () => pickerBounds(0, 10) };
 
     const sendCommand: ComponentProps<typeof TokenCellPicker>['sendCommand'] = async (command) => {
       commands.push(command);
@@ -1418,65 +1564,12 @@ describe('ported reverse-picker ordering and link command contracts', () => {
           />,
         );
       });
-      await settle();
+      await settlePicker();
     }
 
     await render(initialItemBounds);
 
     return { container, commands, render };
-  }
-
-  function bounds(minimum: number, maximum = minimum + 1): Bounds {
-    return {
-      min: { x: minimum, y: minimum },
-      max: { x: maximum, y: maximum },
-      width: maximum - minimum,
-      height: maximum - minimum,
-      center: { x: (minimum + maximum) / 2, y: (minimum + maximum) / 2 },
-    };
-  }
-
-  function listedChoices(container: HTMLElement): { name: string; linked: boolean }[] {
-    return [...container.querySelectorAll('li label')].map((label) => ({
-      name: label.querySelector('span:first-of-type')?.textContent ?? '',
-      linked: label.textContent.includes('Привязан к '),
-    }));
-  }
-
-  async function choose(container: HTMLElement, name: string): Promise<void> {
-    const label = [...container.querySelectorAll('label')].find((node) =>
-      node.textContent.includes(name),
-    );
-
-    const input = label?.querySelector('input');
-
-    if (input === null || input === undefined) {
-      throw new Error(`No token choice ${name}`);
-    }
-
-    await act(async () => input.click());
-  }
-
-  async function press(container: HTMLElement, name: string): Promise<void> {
-    const button = [...container.querySelectorAll('button')].find(
-      (node) => node.textContent === name,
-    );
-
-    if (button === undefined) {
-      throw new Error(`No button ${name}`);
-    }
-
-    await act(async () => button.click());
-    await settle();
-  }
-
-  async function settle(): Promise<void> {
-    await act(
-      () =>
-        new Promise<void>((resolve) => {
-          setTimeout(resolve, 0);
-        }),
-    );
   }
 });
 
@@ -1520,108 +1613,6 @@ describe('ported linked-target naming contracts', () => {
     expect(labels).toEqual(['Удар', 'Атаки', 'Ада', 'Инвентарь']);
   });
 
-  type PickerFixture = {
-    preset: Preset;
-    records: VersionedRecord[];
-  };
-
-  function blockCase(blockName: string, sectionTitle: string): PickerFixture {
-    return {
-      preset: {
-        v: 4,
-        templates: [
-          {
-            id: 'bestiary',
-            title: 'Бестиарий',
-            tabs: [
-              {
-                sections: [
-                  {
-                    title: sectionTitle,
-                    repeat: { id: 'attacks', nameField: 'name' },
-                    rows: [
-                      {
-                        cells: [
-                          { kind: 'field', type: 'text', id: 'name' },
-                          { kind: 'token', id: 'portrait' },
-                        ],
-                      },
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-      records: [
-        blockRecord('blk:bestiary', { order: 0, cells: {} }),
-        blockRecord('blk:bestiary:attacks:a1', {
-          order: 0,
-          cells: blockName === '' ? {} : { name: [blockName, 1, 'seed'] },
-        }),
-      ],
-    };
-  }
-
-  function rootSetCase(sheetName: string): PickerFixture {
-    return {
-      preset: {
-        v: 4,
-        templates: [
-          {
-            id: 'heroes',
-            title: 'Герои',
-            repeat: { nameField: 'sheet_name' },
-            tabs: [
-              {
-                sections: [
-                  {
-                    rows: [
-                      {
-                        cells: [
-                          { kind: 'field', type: 'text', id: 'sheet_name' },
-                          { kind: 'token', id: 'portrait' },
-                        ],
-                      },
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-      records: [
-        blockRecord('blk:h1', {
-          set: 'heroes',
-          order: 0,
-          cells: { sheet_name: [sheetName, 1, 'seed'] },
-        }),
-      ],
-    };
-  }
-
-  function rootSingleCase(): PickerFixture {
-    return {
-      preset: {
-        v: 4,
-        templates: [
-          {
-            id: 'inventory',
-            title: 'Инвентарь',
-            tabs: [
-              {
-                sections: [{ rows: [{ cells: [{ kind: 'token', id: 'portrait' }] }] }],
-              },
-            ],
-          },
-        ],
-      },
-      records: [blockRecord('blk:inventory', { order: 0, cells: {} })],
-    };
-  }
-
   async function linkedLabel(fixture: PickerFixture): Promise<string> {
     const store = createProjectionStore();
     const container = document.createElement('div');
@@ -1631,7 +1622,7 @@ describe('ported linked-target naming contracts', () => {
     document.body.append(container);
     mounted.push(root);
     store.replaceAll(
-      [record('preset', encodePreset(fixture.preset)), ...fixture.records],
+      [pickerRecord('preset', encodePreset(fixture.preset)), ...fixture.records],
       [],
       [],
       SYNC,
@@ -1654,7 +1645,7 @@ describe('ported linked-target naming contracts', () => {
         />,
       );
     });
-    await settle();
+    await settlePicker();
 
     const button = container.querySelector('section button');
 
@@ -1666,40 +1657,11 @@ describe('ported linked-target naming contracts', () => {
     const commandTarget = targetOf(fixture);
 
     await act(async () => {
-      store.applyDelta([record('link:token', commandTarget)], [], [], [], SYNC);
+      store.applyDelta([pickerRecord('link:token', commandTarget)], [], [], [], SYNC);
     });
-    await settle();
+    await settlePicker();
 
     return writes[0] ?? '(no label)';
-  }
-
-  function targetOf(fixture: PickerFixture) {
-    const repeated = fixture.records.find((item) => item.k.includes(':attacks:'));
-
-    return repeated === undefined
-      ? {
-          s: fixture.preset.templates[0]?.repeat === undefined ? 'inventory' : 'h1',
-          c: 'portrait',
-        }
-      : { s: 'bestiary', path: ['attacks', 'a1'], c: 'portrait' };
-  }
-
-  function record(k: string, d: VersionedRecord['d']): VersionedRecord {
-    return recordSchema.parse({ k, d, c: 1, a: 'seed' });
-  }
-
-  function blockRecord(k: string, d: BlockData): VersionedRecord {
-    // SAFETY: every caller supplies a blk key and block data with its required lifecycle.
-    return { k, d, c: 1, a: 'seed', l: [1, 'seed'] };
-  }
-
-  async function settle(): Promise<void> {
-    await act(
-      () =>
-        new Promise<void>((resolve) => {
-          setTimeout(resolve, 0);
-        }),
-    );
   }
 });
 
@@ -1742,9 +1704,9 @@ describe('ported viewport fallback contract', () => {
     const root = createRoot(container);
 
     const records: VersionedRecord[] = [
-      record('preset', encodePreset(PRESET)),
-      record('link:linked-b', { s: 'shared', c: 'portrait' }),
-      record('link:linked-a', { s: 'shared', c: 'portrait' }),
+      pickerRecord('preset', encodePreset(PRESET)),
+      pickerRecord('link:linked-b', { s: 'shared', c: 'portrait' }),
+      pickerRecord('link:linked-a', { s: 'shared', c: 'portrait' }),
     ];
 
     mounted.push(root);
@@ -1766,34 +1728,14 @@ describe('ported viewport fallback contract', () => {
         />,
       );
     });
-    await settle();
+    await settlePicker();
 
     // #then
-    expect(listed(container)).toEqual([
+    expect(listedViewportChoices(container)).toEqual([
       { name: 'free-a', linked: false },
       { name: 'free-b', linked: false },
       { name: 'linked-b', linked: true },
       { name: 'linked-a', linked: true },
     ]);
   });
-
-  function listed(container: HTMLElement): { name: string; linked: boolean }[] {
-    return [...container.querySelectorAll('li label')].map((label) => ({
-      name: label.querySelector('span:first-of-type')?.textContent ?? '',
-      linked: label.textContent.includes('Привязан к этой ячейке'),
-    }));
-  }
-
-  function record(k: string, d: VersionedRecord['d']): VersionedRecord {
-    return recordSchema.parse({ k, d, c: 1, a: 'seed' });
-  }
-
-  async function settle(): Promise<void> {
-    await act(
-      () =>
-        new Promise<void>((resolve) => {
-          setTimeout(resolve, 0);
-        }),
-    );
-  }
 });

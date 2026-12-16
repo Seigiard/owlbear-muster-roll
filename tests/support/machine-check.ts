@@ -35,8 +35,7 @@ export function checkMachine<
   const phaseKinds = Object.keys(spec.table) as Phase['kind'][];
 
   for (const phaseKind of phaseKinds) {
-    // SAFETY: phaseKind came from the mapped TransitionTable keys above.
-    const row = spec.table[phaseKind as keyof typeof spec.table];
+    const row = spec.table[phaseKind];
     const phaseArbitrary = spec.phases[phaseKind];
 
     // SAFETY: every event kind is a mapped key in each table row.
@@ -169,5 +168,5 @@ function phaseTargets<
     }
   }
 
-  return [...targets].sort();
+  return [...targets].toSorted();
 }

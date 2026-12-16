@@ -1037,7 +1037,7 @@ export function blockLinkTombstones(
   }
 
   return doomed
-    .sort((first, second) => (first.k < second.k ? -1 : first.k > second.k ? 1 : 0))
+    .toSorted((first, second) => (first.k < second.k ? -1 : first.k > second.k ? 1 : 0))
     .map((record) => tombstone(context, record));
 }
 

@@ -39,6 +39,21 @@ const GENERATION = { n: 0, a: '' };
 const DENIED = 'Нет прав на правку';
 const PLAYER_ID = 'player-a';
 
+function withoutTokenCellsInRow(row: Template['tabs'][number]['sections'][number]['rows'][number]) {
+  return {
+    ...row,
+    cells: row.cells.filter((cell) => cell.kind !== 'token'),
+  };
+}
+
+function withoutTokenCellsInSection(section: Template['tabs'][number]['sections'][number]) {
+  return { ...section, rows: section.rows.map(withoutTokenCellsInRow) };
+}
+
+function withoutTokenCellsInTab(tab: Template['tabs'][number]) {
+  return { ...tab, sections: tab.sections.map(withoutTokenCellsInSection) };
+}
+
 const NAME_ROW: PresetRow = {
   cells: [{ kind: 'field', type: 'text', id: 'name' }],
 };
@@ -184,16 +199,7 @@ const NO_TOKENS: Preset = {
     PRESET.templates[0] ?? NPC,
     {
       ...NPC,
-      tabs: NPC.tabs.map((tab) => ({
-        ...tab,
-        sections: tab.sections.map((section) => ({
-          ...section,
-          rows: section.rows.map((row) => ({
-            ...row,
-            cells: row.cells.filter((cell) => cell.kind !== 'token'),
-          })),
-        })),
-      })),
+      tabs: NPC.tabs.map(withoutTokenCellsInTab),
     },
   ],
 };

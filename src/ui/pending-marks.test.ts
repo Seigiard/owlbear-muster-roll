@@ -36,9 +36,9 @@ describe('the units of pending entries', () => {
     ]);
 
     // #when
-    const units = pendingUnits(entries);
+    const markedUnits = pendingUnits(entries);
     // #then
-    expect([...units]).toEqual([
+    expect([...markedUnits]).toEqual([
       [
         recordUnit(KEY),
         {
@@ -141,12 +141,12 @@ describe('the pending marks of a window', () => {
     const before = [...marks.$marked.get()];
     // #when
     clock.advance(DELAY);
-    const after = [...marks.$marked.get()].sort();
+    const after = [...marks.$marked.get()].toSorted();
     $pending.set(new Map());
     // #then
     expect({ before, after, answered: [...marks.$marked.get()] }).toEqual({
       before: [],
-      after: [fieldUnit(KEY, 'str'), recordUnit(KEY)].sort(),
+      after: [fieldUnit(KEY, 'str'), recordUnit(KEY)].toSorted(),
       answered: [],
     });
     marks.stop();

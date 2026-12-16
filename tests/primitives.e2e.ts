@@ -108,6 +108,7 @@ for (const { name, label, reason } of [
     await openFixture(page);
     const control = page.getByRole('button', { name: label });
     // #when
+    // oxlint-disable-next-line playwright/no-force-option -- This test must press the disabled control to prove it ignores the press.
     await control.click({ force: true });
     // #then
     await expect(control).toHaveCSS('opacity', '0.5');
@@ -263,11 +264,7 @@ test.describe('touch and mouse', () => {
 for (const { name, mode, text, surface, foreground } of BANNER_CASES) {
   test(`the ${name} banner uses its pair`, async ({ page }) => {
     // #given
-    await openFixture(page);
-
-    if (mode === 'light') {
-      await setTheme(page, LIGHT_THEME);
-    }
+    await openFixtureInTheme(page, mode);
 
     const banner = page.getByRole('status').filter({ hasText: text });
 
@@ -282,11 +279,7 @@ for (const { name, mode, text, surface, foreground } of BANNER_CASES) {
   });
   test(`the ${name} banner has at least 4.5:1 contrast`, async ({ page }) => {
     // #given
-    await openFixture(page);
-
-    if (mode === 'light') {
-      await setTheme(page, LIGHT_THEME);
-    }
+    await openFixtureInTheme(page, mode);
 
     const banner = page.getByRole('status').filter({ hasText: text });
 
@@ -304,6 +297,14 @@ for (const { name, mode, text, surface, foreground } of BANNER_CASES) {
 async function openFixture(page: Page): Promise<void> {
   await page.goto('/tests/fixtures/primitives.html');
   await expect(page.getByRole('button', { name: 'Primary' })).toBeVisible();
+}
+
+async function openFixtureInTheme(page: Page, mode: 'dark' | 'light'): Promise<void> {
+  await openFixture(page);
+
+  if (mode === 'light') {
+    await setTheme(page, LIGHT_THEME);
+  }
 }
 
 async function tabTo(page: Page, control: Locator): Promise<void> {

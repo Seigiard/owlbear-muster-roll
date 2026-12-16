@@ -39,6 +39,7 @@ export function DuplicateCount({
 }: DuplicateCountProps): ReactNode {
   const labelId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const focusedRequestRef = useRef<number | null>(null);
   const [text, setText] = useState(String(DUPLICATE_COUNT_MIN));
   const [problem, setProblem] = useState<Problem>(null);
   const [sent, setSent] = useState<Sent | null>(null);
@@ -46,7 +47,7 @@ export function DuplicateCount({
 
   useEffect(() => {
     if (sent === null) {
-      return;
+      return undefined;
     }
 
     let active = true;
@@ -75,7 +76,10 @@ export function DuplicateCount({
   }, [sent]);
 
   useEffect(() => {
-    inputRef.current?.focus();
+    if (focusedRequestRef.current !== focusRequest) {
+      focusedRequestRef.current = focusRequest;
+      inputRef.current?.focus();
+    }
   }, [focusRequest]);
 
   function confirm(): void {

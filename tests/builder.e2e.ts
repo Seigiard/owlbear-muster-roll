@@ -2,7 +2,7 @@ import { fixtureSnapshotCells, fixtureSnapshotBlocks } from './support/block-fix
 import { readFileSync } from 'node:fs';
 import { Result } from 'better-result';
 import { expect, test } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
+import type { BrowserContext, Download, Locator, Page } from '@playwright/test';
 import { parsePresetFile } from '@/core/preset';
 import type { Template } from '@/core/preset';
 import { copy } from '@/copy';
@@ -232,6 +232,16 @@ async function presetDownloadButton(page: Page): Promise<Locator> {
   });
 }
 
+async function downloadPath(download: Download): Promise<string> {
+  const path = await download.path();
+
+  if (path === null) {
+    throw new Error('The download has no local path');
+  }
+
+  return path;
+}
+
 // React Aria restores the tree's scroll on focus from its last scroll event, which comes a frame
 // after Playwright scrolls an item into view. The item is clicked once that event has come.
 async function pick(target: Locator): Promise<void> {
@@ -388,7 +398,7 @@ function playerPreviewPreset(includePrivateTab = false): string {
         ...characters,
         tabs: [
           ...characters.tabs.map((tab, index) =>
-            index === 0 ? { ...tab, title: 'Основное' } : tab,
+            index === 0 ? Object.assign(tab, { title: 'Основное' }) : tab,
           ),
           hiddenTab,
         ],
@@ -723,11 +733,7 @@ test('download copy downloads the linked preset document', async ({ page }) => {
   const menu = await openFileMenu(page, 'Пресет');
   await menu.getByRole('menuitem', { name: 'Скачать копию' }).click();
   const download = await downloading;
-  const path = await download.path();
-
-  if (path === null) {
-    throw new Error('The preset download has no local path');
-  }
+  const path = await downloadPath(download);
 
   // #then
   expect(parsePresetFile(readFileSync(path, 'utf8'))).toEqual(parsePresetFile(D6_POOL_TEXT));
@@ -780,11 +786,7 @@ test('download copy downloads the linked snapshot document', async ({ page }) =>
   const menu = await openFileMenu(page, 'Снимок');
   await menu.getByRole('menuitem', { name: 'Скачать копию' }).click();
   const download = await downloading;
-  const path = await download.path();
-
-  if (path === null) {
-    throw new Error('The snapshot download has no local path');
-  }
+  const path = await downloadPath(download);
 
   // #then
   expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual({
@@ -1935,9 +1937,9 @@ test('adds a tab, drags a section into it, and the preview shows the tab of the 
   // #when
   const downloading = page.waitForEvent('download');
   await (await presetDownloadButton(page)).click();
-  const parsed = parsePresetFile(readFileSync(await (await downloading).path(), 'utf8'));
+  const parsed = parsePresetFile(readFileSync(await downloadPath(await downloading), 'utf8'));
   // #then
-  const tabs = parsed.isOk() ? parsed.value.templates[0]?.tabs : null;
+  const tabs = parsed.unwrap().templates[0]?.tabs;
   expect(tabs?.map((tab) => tab.title)).toEqual(['Основное', 'Бой']);
   expect(tabs?.[1]?.sections.map((section) => section.title)).toEqual(['Атаки']);
   // #when: "Персонаж", section 0 of "Основное", gets fewer columns than its rows have cells.

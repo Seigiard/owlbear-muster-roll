@@ -832,13 +832,14 @@ async function expectFirstBuilderBlockOpen(
 
   const normalized = {
     ...downloaded,
-    sheets: downloaded.sheets.map((sheet) => ({
-      ...sheet,
-      blocks: sheet.blocks.map((block) => ({
-        ...block,
-        path: [...block.path.slice(0, -1), '<generated>'],
-      })),
-    })),
+    sheets: downloaded.sheets.map((sheet) =>
+      Object.assign(sheet, {
+        blocks: sheet.blocks.map((block) => ({
+          ...block,
+          path: [...block.path.slice(0, -1), '<generated>'],
+        })),
+      }),
+    ),
   };
 
   expect({

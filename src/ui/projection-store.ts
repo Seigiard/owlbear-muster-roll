@@ -250,7 +250,8 @@ function pendingDisplayRecord(
     return merged;
   }
 
-  // SAFETY: both block-data parses above prove the merged record carries block data; mergeRecords preserves the shared key and metadata.
+  // SAFETY: both parses prove block data; mergeRecords preserves the shared key and metadata.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- both parses prove block data and mergeRecords preserves key and metadata.
   return {
     ...merged,
     d: {

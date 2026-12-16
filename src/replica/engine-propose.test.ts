@@ -36,6 +36,8 @@ const PLAYER_SOCKET = 'p-socket';
 const S = PLAYER_SOCKET;
 const PLAYER_ID = 'player-a';
 
+function noOperation(): void {}
+
 // "pc" is a sheet set whose repeat blocks a token can link to. "npc" is a single sheet only GMs
 // see, "rules" one players see but do not edit, and "camp" one every player edits.
 const PRESET: Preset = {
@@ -1340,7 +1342,7 @@ describe("a player's edit", () => {
     const room = roomRig.openRoom();
     const gm = await startClient(room, 'gm-a');
     let held = false;
-    let release = (): void => undefined;
+    let release: () => void = noOperation;
 
     const sendWait: Wait = (milliseconds) =>
       held
@@ -2170,29 +2172,6 @@ function nestedAccessFixture({
 }: {
   hiddenNpc?: boolean;
 } = {}) {
-  const repeatTab = (id: 'npc' | 'boss', visibility?: 'gm') => ({
-    title: id === 'npc' ? 'NPC' : 'Boss',
-    visibility,
-    repeat: { id, nameField: `${id}_name` },
-    sections: [
-      {
-        rows: [
-          {
-            cells: [{ kind: 'field' as const, type: 'text' as const, id: `${id}_name` }],
-          },
-        ],
-      },
-      {
-        repeat: { id: 'attack', nameField: 'attack_name' },
-        rows: [
-          {
-            cells: [{ kind: 'field' as const, type: 'text' as const, id: 'attack_name' }],
-          },
-        ],
-      },
-    ],
-  });
-
   const preset: Preset = {
     v: 4,
     templates: [
@@ -2200,7 +2179,7 @@ function nestedAccessFixture({
         id: 'encounter',
         title: 'Encounter',
         players: 'edit',
-        tabs: [repeatTab('npc', hiddenNpc ? 'gm' : undefined), repeatTab('boss')],
+        tabs: [makeRepeatTab('npc', hiddenNpc ? 'gm' : undefined), makeRepeatTab('boss')],
       },
     ],
   };
@@ -2248,6 +2227,31 @@ function nestedAccessFixture({
     npcParent,
     bossParent,
     bossChild,
+  };
+}
+
+function makeRepeatTab(id: 'npc' | 'boss', visibility?: 'gm') {
+  return {
+    title: id === 'npc' ? 'NPC' : 'Boss',
+    visibility,
+    repeat: { id, nameField: `${id}_name` },
+    sections: [
+      {
+        rows: [
+          {
+            cells: [{ kind: 'field' as const, type: 'text' as const, id: `${id}_name` }],
+          },
+        ],
+      },
+      {
+        repeat: { id: 'attack', nameField: 'attack_name' },
+        rows: [
+          {
+            cells: [{ kind: 'field' as const, type: 'text' as const, id: 'attack_name' }],
+          },
+        ],
+      },
+    ],
   };
 }
 

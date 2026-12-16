@@ -102,9 +102,11 @@ type WriteImportObservation =
 
 type WriteImportScenario = 'stopped-write' | 'later-macrotask' | 'routine-rerun';
 
+function noOperation(): void {}
+
 function createGate(): Gate {
-  let releaseRead = (): void => undefined;
-  let releaseWrite = (): void => undefined;
+  let releaseRead: () => void = noOperation;
+  let releaseWrite: () => void = noOperation;
 
   return {
     reads: 0,
@@ -220,7 +222,8 @@ function createSubject(
     },
   });
 
-  const subject = Object.assign(copy, {
+  const subject = {
+    ...copy,
     gate,
     room,
     received,
@@ -248,15 +251,15 @@ function createSubject(
     abort: () => {
       controller.abort();
     },
-  });
+    get newer() {
+      return newer;
+    },
+    get changed() {
+      return changed;
+    },
+  };
 
-  Object.defineProperties(subject, {
-    newer: { get: () => newer },
-    changed: { get: () => changed },
-  });
-
-  // SAFETY: the getters installed above supply Subject's dynamic newer and changed fields.
-  return subject as Subject;
+  return subject;
 }
 
 function gatedMetadata(platform: MockPlatform, gate: Gate) {
@@ -339,6 +342,7 @@ async function waitFor(predicate: () => boolean): Promise<void> {
       return;
     }
 
+    // oxlint-disable-next-line no-await-in-loop -- Recheck after each microtask until the asynchronous copy settles.
     await flush();
   }
 
@@ -347,6 +351,7 @@ async function waitFor(predicate: () => boolean): Promise<void> {
 
 async function flush(): Promise<void> {
   for (let index = 0; index < 50; index += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- Flush microtasks one at a time for deterministic room-copy observation.
     await Promise.resolve();
   }
 }
@@ -381,8 +386,8 @@ async function observeWriteImport(scenario: WriteImportScenario): Promise<WriteI
       throw new Error(`observer exited with status ${status}`);
     }
 
-    // SAFETY: this fixture emits only the selected documented observation before it exits.
-    return JSON.parse(output) as WriteImportObservation;
+    // SAFETY: a successful observer process emits the complete scenario result as JSON.
+    return JSON.parse(output) as WriteImportObservation; // oxlint-disable-line typescript/no-unsafe-type-assertion -- preserve the observer's complete parsed JSON.
   } finally {
     if (deadline !== undefined) {
       clearTimeout(deadline);

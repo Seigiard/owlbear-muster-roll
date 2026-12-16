@@ -66,6 +66,7 @@ export function createSendQueue(
     let backoff = timing.rateLimitBackoffStartMs;
 
     while (!item.flushed) {
+      // oxlint-disable-next-line no-await-in-loop -- Retrying in parallel would duplicate a message send.
       const result = await broadcast.sendMessage(message.channel, message.data, message.options);
 
       if (result.isOk()) {
@@ -78,6 +79,7 @@ export function createSendQueue(
         return false;
       }
 
+      // oxlint-disable-next-line no-await-in-loop -- Wait before retrying the same rate-limited message.
       await wait(backoff);
       backoff = Math.min(backoff * 2, timing.rateLimitBackoffMaxMs);
     }
@@ -104,6 +106,7 @@ export function createSendQueue(
       let sent = false;
 
       try {
+        // oxlint-disable-next-line no-await-in-loop -- The queue serializes sends to preserve order and spacing.
         sent = await sendUntilAnswered(inFlight);
       } catch (error) {
         report(sendFailure(message.channel, error));
@@ -116,6 +119,7 @@ export function createSendQueue(
         item.settle(sent);
       }
 
+      // oxlint-disable-next-line no-await-in-loop -- Preserve spacing between consecutive queue sends.
       await wait(timing.sendSpacingMs);
     }
 
