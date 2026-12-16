@@ -10,7 +10,7 @@
     "build": "vite build",
     "lint": "oxlint --type-aware --deny-warnings",
     "lint:dead-code": "fallow dead-code --fail-on-issues",
-    "lint:dupes": "fallow dupes --baseline fallow-dupes-baseline.json --fail-on-issues",
+    "lint:dupes": "fallow dupes --fail-on-issues",
     "lint:workflows": "jactionlint",
     "lint:shell": "shellcheck formal/*.sh formal/*/check.sh tests/support/dev-owlbear/bunx tests/support/dev-owlbear/cloudflared",
     "lint:spelling": "typos",

@@ -25,7 +25,6 @@
     ".pi/**",
     ".roo/**",
     ".windsurf/**",
-    "tools/oxlint/anti-slop/**",
-    "fallow-dupes-baseline.json"
+    "tools/oxlint/anti-slop/**"
   ]
 }

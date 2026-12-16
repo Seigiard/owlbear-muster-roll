@@ -11,8 +11,10 @@ import {
 } from '@/core/link-target';
 import {
   repeatSectionByPath,
+  nonRepeatRows,
   rowCells,
   type Preset,
+  type PresetRow,
   type PresetSection,
   type Template,
 } from '@/core/preset';
@@ -303,17 +305,7 @@ function tokenCells(
   if (scopePath === null) {
     return template.tabs.flatMap((tab) =>
       tab.repeat === undefined
-        ? tab.sections.flatMap((section) =>
-            section.repeat === undefined
-              ? section.rows
-                  .filter((row) => row.repeat === undefined)
-                  .flatMap((row) =>
-                    rowCells(row).flatMap((cell) =>
-                      cell.kind === 'token' ? [{ cellId: cell.id, section }] : [],
-                    ),
-                  )
-              : [],
-          )
+        ? tab.sections.flatMap((section) => tokenCellsInRows(section, nonRepeatRows(section)))
         : [],
     );
   }
@@ -323,13 +315,19 @@ function tokenCells(
 
   if (section === null || scopeId === undefined) return [];
 
-  return section.rows
-    .filter((row) => row.repeat === undefined || row.repeat.id === scopeId)
-    .flatMap((row) =>
-      rowCells(row).flatMap((cell) =>
-        cell.kind === 'token' ? [{ cellId: cell.id, section }] : [],
-      ),
-    );
+  return tokenCellsInRows(
+    section,
+    section.rows.filter((row) => row.repeat === undefined || row.repeat.id === scopeId),
+  );
+}
+
+function tokenCellsInRows(
+  section: PresetSection,
+  rows: readonly PresetRow[],
+): { cellId: string; section: PresetSection }[] {
+  return rows.flatMap((row) =>
+    rowCells(row).flatMap((cell) => (cell.kind === 'token' ? [{ cellId: cell.id, section }] : [])),
+  );
 }
 
 function repeatScopePaths(template: Template): string[][] {

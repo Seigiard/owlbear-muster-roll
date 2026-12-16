@@ -47,7 +47,7 @@ The paths in the commit choose the checks. For a normal commit, inspect `git dif
 
 `bun run check` also calls tools outside npm, pinned in `mise.toml`; `mise install` installs them.
 
-A finding is fixed in the code. When a rule cannot hold, the owner decides on an exception: one path and one rule with its reason, in that tool's config (`.betterleaks.toml`, `osv-scanner.toml`, `typos.toml`, `.fallowrc.json`). An exception that hides a security finding carries a review date. `fallow-dupes-baseline.json` holds the clone groups in production code that predate the duplication check; fallow writes it (`bunx fallow dupes --save-baseline fallow-dupes-baseline.json`), a rewrite only drops groups that are gone, and tests and the mutation runner are outside that gate.
+A finding is fixed in the code. When a rule cannot hold, the owner decides on an exception: one path and one rule with its reason, in that tool's config (`.betterleaks.toml`, `osv-scanner.toml`, `typos.toml`, `.fallowrc.json`). An exception that hides a security finding carries a review date.
 
 When browser suites run concurrently in multiple checkouts, run `bun run test:browser --workers=1` in each checkout. If Playwright finishes and lists failed tests, save its log and copy `test-results/` aside. The rerun replaces `test-results/`. Wait for the other browser suites to finish. In the same checkout, run `bun run test:browser --last-failed --workers=1 --trace=on` before any other browser tests there. Compare the trace with the original failure. A passing rerun does not make the full suite green or show that load caused the failure. For startup errors, inspect the original runner and server output instead.
 

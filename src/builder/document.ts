@@ -394,14 +394,17 @@ export function scopeFieldIds(
   spot: SectionSpot,
   except: string | null = null,
 ): Set<string> {
+  return new Set(
+    sectionsInScope(template, spot).flatMap((section) => sectionFieldIds(section, except)),
+  );
+}
+
+function sectionsInScope(template: DocTemplate, spot: SectionSpot): DocSection[] {
   const own = sectionOf(template, spot);
 
-  const sections =
-    own?.repeat !== undefined
-      ? [own]
-      : templateSections(template).filter((section) => section.repeat === undefined);
-
-  return new Set(sections.flatMap((section) => sectionFieldIds(section, except)));
+  return own?.repeat !== undefined
+    ? [own]
+    : templateSections(template).filter((section) => section.repeat === undefined);
 }
 
 type RelatedScopeField = { id: string; scope: string };
@@ -465,12 +468,7 @@ function physicalRepeatPath(
 // The ids that share a scope with a token cell. Token and repeat ids are not formula fields, but
 // they still need distinct suggestions in the builder.
 function scopeIds(template: DocTemplate, spot: SectionSpot): Set<string> {
-  const own = sectionOf(template, spot);
-
-  const sections =
-    own?.repeat !== undefined
-      ? [own]
-      : templateSections(template).filter((section) => section.repeat === undefined);
+  const sections = sectionsInScope(template, spot);
 
   const ids = new Set(scopeFieldIds(template, spot));
 

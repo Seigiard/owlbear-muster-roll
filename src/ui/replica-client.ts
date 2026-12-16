@@ -437,6 +437,20 @@ export function startReplicaClient(
 
   sendRequest();
 
+  function requestErasedCounts(
+    id: string,
+    message: Extract<WindowMessage, { t: 'preset-diff' | 'snapshot-check' }>,
+  ): ReturnType<ReplicaClient['requestPresetDiff']> {
+    if (!fitsOneMessage(message)) {
+      return Promise.resolve({
+        kind: 'refused',
+        rejection: { t: 'command-rejected', id, reason: 'too-large' },
+      });
+    }
+
+    return waitFor<ErasedCounts>(id, timing.presetRequestTimeoutMs, () => send(message));
+  }
+
   return {
     // SAFETY: the implementation handles every `Command` with its corresponding `AnswerFor`
     // result; this assertion exposes that relationship through the generic public method.
@@ -477,27 +491,13 @@ export function startReplicaClient(
       const id = newId();
       const message: WindowMessage = { t: 'preset-diff', id, data };
 
-      if (!fitsOneMessage(message)) {
-        return Promise.resolve({
-          kind: 'refused',
-          rejection: { t: 'command-rejected', id, reason: 'too-large' },
-        });
-      }
-
-      return waitFor<ErasedCounts>(id, timing.presetRequestTimeoutMs, () => send(message));
+      return requestErasedCounts(id, message);
     },
     requestSnapshotCheck: (data) => {
       const id = newId();
       const message: WindowMessage = { t: 'snapshot-check', id, data };
 
-      if (!fitsOneMessage(message)) {
-        return Promise.resolve({
-          kind: 'refused',
-          rejection: { t: 'command-rejected', id, reason: 'too-large' },
-        });
-      }
-
-      return waitFor<ErasedCounts>(id, timing.presetRequestTimeoutMs, () => send(message));
+      return requestErasedCounts(id, message);
     },
     requestRoll: (roll, onWaitingAccess) => {
       const id = newId();

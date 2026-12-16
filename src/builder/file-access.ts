@@ -88,26 +88,7 @@ export function createBrowserFileAccess(): FileAccessPort {
         );
       }
     },
-    read: async (file) => {
-      const handle = handles.get(file.id);
-
-      if (handle === undefined) {
-        return Result.err({ reason: `No browser file ${file.id}` });
-      }
-
-      try {
-        const contents = await handle.getFile();
-
-        return Result.ok({
-          text: await contents.text(),
-          modifiedAt: new Date(contents.lastModified),
-        });
-      } catch (error) {
-        return Result.err(
-          fileError(error instanceof Error ? error : new Error('File access failed')),
-        );
-      }
-    },
+    read: (file) => readFile(handles, file),
     write: async (file, text) => {
       const handle = handles.get(file.id);
 

@@ -431,17 +431,10 @@ function TemplateForm({ store, template }: TemplateFormProps): ReactNode {
           update((current) => withTemplateKind(current, checked ? 'set' : 'single'));
         }}
       />
-      <SelectInput
-        label={form.visibility}
+      <VisibilityInput
         value={template.visibility === 'gm' ? 'gm' : 'all'}
-        options={[
-          { value: 'all', label: form.visibilityAll },
-          { value: 'gm', label: form.visibilityGm },
-        ]}
         onChange={(visibility) => {
-          update((current) =>
-            withOption(current, 'visibility', visibility === 'gm' ? 'gm' : undefined),
-          );
+          update(visibilityChange(visibility));
         }}
       />
       <CheckInput
@@ -485,8 +478,7 @@ function TabForm({
 
   return (
     <>
-      <TextInput
-        label={form.title}
+      <TitleInput
         value={tab.title ?? ''}
         onChange={(title) => {
           update(
@@ -496,17 +488,10 @@ function TabForm({
         }}
         onBlur={store.endRun}
       />
-      <SelectInput
-        label={form.visibility}
+      <VisibilityInput
         value={tab.visibility === 'gm' ? 'gm' : 'all'}
-        options={[
-          { value: 'all', label: form.visibilityAll },
-          { value: 'gm', label: form.visibilityGm },
-        ]}
         onChange={(visibility) => {
-          update((current) =>
-            withOption(current, 'visibility', visibility === 'gm' ? 'gm' : undefined),
-          );
+          update(visibilityChange(visibility));
         }}
       />
       <CheckInput
@@ -525,37 +510,14 @@ function TabForm({
         }}
       />
       {tab.repeat === undefined ? null : (
-        <>
-          <IdInput
-            label={form.id}
-            id={tab.repeat.id}
-            hint={null}
-            validate={(next) =>
-              repeatIdsAt(template, path).has(next) ? copy.builder.repeatIdTaken(next) : null
-            }
-            onCommit={(id) => {
-              update((current) =>
-                current.repeat === undefined
-                  ? current
-                  : { ...current, repeat: { ...current.repeat, id } },
-              );
-
-              return [];
-            }}
-          />
-          <SelectInput
-            label={form.nameField}
-            value={tab.repeat.nameField}
-            options={options(tab)}
-            onChange={(nameField) => {
-              update((current) =>
-                current.repeat === undefined
-                  ? current
-                  : { ...current, repeat: { ...current.repeat, nameField } },
-              );
-            }}
-          />
-        </>
+        <RepeatFields
+          id={tab.repeat.id}
+          nameField={tab.repeat.nameField}
+          options={options(tab)}
+          takenIds={repeatIdsAt(template, path)}
+          onIdChange={repeatIdUpdater(update)}
+          onNameFieldChange={repeatNameFieldUpdater(update)}
+        />
       )}
     </>
   );
@@ -593,8 +555,7 @@ function SectionForm({
 
   return (
     <>
-      <TextInput
-        label={form.title}
+      <TitleInput
         value={section.title ?? ''}
         onChange={(title) => {
           update(
@@ -628,17 +589,10 @@ function SectionForm({
       <p id={columnsHintId} className={HINT_CLASS}>
         {form.columnsHint}
       </p>
-      <SelectInput
-        label={form.visibility}
+      <VisibilityInput
         value={section.visibility === 'gm' ? 'gm' : 'all'}
-        options={[
-          { value: 'all', label: form.visibilityAll },
-          { value: 'gm', label: form.visibilityGm },
-        ]}
         onChange={(visibility) => {
-          update((current) =>
-            withOption(current, 'visibility', visibility === 'gm' ? 'gm' : undefined),
-          );
+          update(visibilityChange(visibility));
         }}
       />
       <CheckInput
@@ -657,37 +611,14 @@ function SectionForm({
         }}
       />
       {section.repeat === undefined ? null : (
-        <>
-          <IdInput
-            label={form.id}
-            id={section.repeat.id}
-            hint={null}
-            validate={(next) =>
-              repeatIdsAt(template, path).has(next) ? copy.builder.repeatIdTaken(next) : null
-            }
-            onCommit={(id) => {
-              update((current) =>
-                current.repeat === undefined
-                  ? current
-                  : { ...current, repeat: { ...current.repeat, id } },
-              );
-
-              return [];
-            }}
-          />
-          <SelectInput
-            label={form.nameField}
-            value={section.repeat.nameField}
-            options={options}
-            onChange={(nameField) => {
-              update((current) =>
-                current.repeat === undefined
-                  ? current
-                  : { ...current, repeat: { ...current.repeat, nameField } },
-              );
-            }}
-          />
-        </>
+        <RepeatFields
+          id={section.repeat.id}
+          nameField={section.repeat.nameField}
+          options={options}
+          takenIds={repeatIdsAt(template, path)}
+          onIdChange={repeatIdUpdater(update)}
+          onNameFieldChange={repeatNameFieldUpdater(update)}
+        />
       )}
     </>
   );
@@ -718,17 +649,10 @@ function RowForm({
 
   return (
     <>
-      <SelectInput
-        label={form.visibility}
+      <VisibilityInput
         value={row.visibility === 'gm' ? 'gm' : 'all'}
-        options={[
-          { value: 'all', label: form.visibilityAll },
-          { value: 'gm', label: form.visibilityGm },
-        ]}
         onChange={(visibility) => {
-          update((current) =>
-            withOption(current, 'visibility', visibility === 'gm' ? 'gm' : undefined),
-          );
+          update(visibilityChange(visibility));
         }}
       />
       <CheckInput
@@ -747,37 +671,14 @@ function RowForm({
         }}
       />
       {row.repeat === undefined ? null : (
-        <>
-          <IdInput
-            label={form.id}
-            id={row.repeat.id}
-            hint={null}
-            validate={(next) =>
-              repeatIdsAt(template, path).has(next) ? copy.builder.repeatIdTaken(next) : null
-            }
-            onCommit={(id) => {
-              update((current) =>
-                current.repeat === undefined
-                  ? current
-                  : { ...current, repeat: { ...current.repeat, id } },
-              );
-
-              return [];
-            }}
-          />
-          <SelectInput
-            label={form.nameField}
-            value={row.repeat.nameField}
-            options={options}
-            onChange={(nameField) => {
-              update((current) =>
-                current.repeat === undefined
-                  ? current
-                  : { ...current, repeat: { ...current.repeat, nameField } },
-              );
-            }}
-          />
-        </>
+        <RepeatFields
+          id={row.repeat.id}
+          nameField={row.repeat.nameField}
+          options={options}
+          takenIds={repeatIdsAt(template, path)}
+          onIdChange={repeatIdUpdater(update)}
+          onNameFieldChange={repeatNameFieldUpdater(update)}
+        />
       )}
     </>
   );
@@ -1015,6 +916,111 @@ function normalizedOptions(text: string): string[] {
 }
 
 // Inputs.
+
+function VisibilityInput({
+  value,
+  onChange,
+}: {
+  value: 'all' | 'gm';
+  onChange: (value: 'all' | 'gm') => void;
+}): ReactNode {
+  const form = copy.builder.form;
+
+  return (
+    <SelectInput
+      label={form.visibility}
+      value={value}
+      options={[
+        { value: 'all', label: form.visibilityAll },
+        { value: 'gm', label: form.visibilityGm },
+      ]}
+      onChange={(next) => onChange(next === 'gm' ? 'gm' : 'all')}
+    />
+  );
+}
+
+function TitleInput({
+  value,
+  onChange,
+  onBlur,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onBlur: () => void;
+}): ReactNode {
+  return (
+    <TextInput label={copy.builder.form.title} value={value} onChange={onChange} onBlur={onBlur} />
+  );
+}
+
+function visibilityChange<Node extends { visibility?: 'all' | 'gm' }>(
+  visibility: 'all' | 'gm',
+): (current: Node) => Node {
+  return (current) => withOption(current, 'visibility', visibility === 'gm' ? 'gm' : undefined);
+}
+
+type RepeatNode = DocTab | DocSection | DocRow;
+
+function updateRepeat<Node extends RepeatNode>(
+  update: (change: (current: Node) => Node) => void,
+  change: (repeat: NonNullable<Node['repeat']>) => NonNullable<Node['repeat']>,
+): void {
+  update((current) =>
+    current.repeat === undefined ? current : { ...current, repeat: change(current.repeat) },
+  );
+}
+
+function repeatIdUpdater<Node extends RepeatNode>(
+  update: (change: (current: Node) => Node) => void,
+): (id: string) => void {
+  return (id) => updateRepeat(update, (repeat) => ({ ...repeat, id }));
+}
+
+function repeatNameFieldUpdater<Node extends RepeatNode>(
+  update: (change: (current: Node) => Node) => void,
+): (nameField: string) => void {
+  return (nameField) => updateRepeat(update, (repeat) => ({ ...repeat, nameField }));
+}
+
+function RepeatFields({
+  id,
+  nameField,
+  options,
+  takenIds,
+  onIdChange,
+  onNameFieldChange,
+}: {
+  id: string;
+  nameField: string;
+  options: readonly SelectOption[];
+  takenIds: ReadonlySet<string>;
+  onIdChange: (id: string) => void;
+  onNameFieldChange: (nameField: string) => void;
+}): ReactNode {
+  const form = copy.builder.form;
+
+  return (
+    <>
+      <IdInput
+        label={form.id}
+        id={id}
+        hint={null}
+        validate={(next) => (takenIds.has(next) ? copy.builder.repeatIdTaken(next) : null)}
+        onCommit={(next) => {
+          onIdChange(next);
+
+          return [];
+        }}
+      />
+      <SelectInput
+        label={form.nameField}
+        value={nameField}
+        options={options}
+        onChange={onNameFieldChange}
+      />
+    </>
+  );
+}
 
 type TextInputProps = {
   label: string;

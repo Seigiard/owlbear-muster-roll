@@ -102,23 +102,20 @@ const tabSchema = nodeObject('tab', {
   sections: z.array(sectionSchema),
 });
 
-const templateSchema = nodeObject('template', {
+const templateFields = {
   id: z.string(),
   title: z.string(),
   visibility,
   repeat: z.strictObject({ nameField: z.string() }).optional(),
   players: z.literal('edit').optional(),
+};
+
+const templateSchema = nodeObject('template', {
+  ...templateFields,
   tabs: z.array(tabSchema).min(1),
 });
 
-const structureTemplate = nodeObject('template', {
-  id: z.string(),
-  title: z.string(),
-  visibility,
-  repeat: z.strictObject({ nameField: z.string() }).optional(),
-  players: z.literal('edit').optional(),
-  tabs: z.array(tabSchema),
-});
+const structureTemplate = nodeObject('template', { ...templateFields, tabs: z.array(tabSchema) });
 
 const fileTemplate = templateSchema;
 
@@ -328,6 +325,42 @@ export function sectionFields(section: PresetSection): PresetFieldCell[] {
         )
       : [],
   );
+}
+
+// The fields of a tab-level walk: a repeat section yields nothing, since it is a scope of its own.
+export function nonRepeatSectionFields(section: PresetSection): PresetFieldCell[] {
+  return fieldCellsOf(nonRepeatRows(section));
+}
+
+// The fields of the section's own non-repeat rows, whether the section repeats or not.
+export function nonRepeatRowsFields(section: PresetSection): PresetFieldCell[] {
+  return fieldCellsOf(unrepeatedRows(section));
+}
+
+function fieldCellsOf(rows: readonly PresetRow[]): PresetFieldCell[] {
+  return rows.flatMap((row) =>
+    rowCells(row).filter((cell): cell is PresetFieldCell => cell.kind === 'field'),
+  );
+}
+
+export function nonRepeatRows(section: PresetSection): PresetRow[] {
+  return section.repeat === undefined ? unrepeatedRows(section) : [];
+}
+
+function unrepeatedRows(section: PresetSection): PresetRow[] {
+  return section.rows.filter((row) => row.repeat === undefined);
+}
+
+export function shownRepeatTabs<T extends { repeat?: { id: string } }>(
+  tabs: readonly T[],
+  shown: (index: number) => boolean,
+): T[] {
+  return tabs
+    .filter((tab, index) => tab.repeat !== undefined && shown(index))
+    .filter(
+      (tab, index, all) =>
+        all.findIndex((candidate) => candidate.repeat?.id === tab.repeat?.id) === index,
+    );
 }
 
 export function repeatSectionId(section: PresetSection): string | null {
@@ -713,15 +746,7 @@ export function scopeFieldsAt(
     }
 
     if (tab !== undefined && tab.repeat?.id === last && path.length === 1) {
-      return tab.sections.flatMap((candidate) =>
-        candidate.repeat === undefined
-          ? candidate.rows
-              .filter((candidateRow) => candidateRow.repeat === undefined)
-              .flatMap((candidateRow) =>
-                candidateRow.cells.filter((cell): cell is PresetFieldCell => cell.kind === 'field'),
-              )
-          : [],
-      );
+      return tab.sections.flatMap(nonRepeatSectionFields);
     }
   }
 
@@ -742,15 +767,7 @@ export function scopeFieldsAt(
   }
 
   if (tab?.repeat?.id === scopeId) {
-    return tab.sections.flatMap((candidate) =>
-      candidate.repeat === undefined
-        ? candidate.rows
-            .filter((candidateRow) => candidateRow.repeat === undefined)
-            .flatMap((candidateRow) =>
-              candidateRow.cells.filter((cell): cell is PresetFieldCell => cell.kind === 'field'),
-            )
-        : [],
-    );
+    return tab.sections.flatMap(nonRepeatSectionFields);
   }
 
   return scopeFieldsByIdFallback(layout, scopeId);
