@@ -13,6 +13,7 @@
     "lint:shell": "shellcheck formal/*.sh formal/*/check.sh tests/support/dev-owlbear/bunx tests/support/dev-owlbear/cloudflared",
     "lint:spelling": "typos",
     "lint:secrets": "betterleaks git . -c .betterleaks.toml --no-banner --redact -l warn",
+    "audit:deps": "osv-scanner scan source --lockfile bun.lock --config osv-scanner.toml",
     "format": "oxfmt --ignore-path .gitignore .",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
@@ -37,7 +38,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@babel/core": "7.29.0",
+    "@babel/core": "7.29.20",
     "@happy-dom/global-registrator": "21.0.4",
     "@oxlint/plugins": "1.93.0",
     "@playwright/test": "1.65.0",
@@ -60,6 +61,11 @@
     "typescript": "7.0.2",
     "vite": "8.3.7",
     "wrangler": "4.159.0"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2",
+    "minimatch": "11.0.13",
+    "ws": "8.23.2"
   },
   "engines": {
     "node": ">=26.0.0"

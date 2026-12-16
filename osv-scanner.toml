@@ -1,0 +1,6 @@
+# Known vulnerabilities that do not reach this app. Each entry expires on its date, so the scan fails again for review.
+
+[[IgnoredVulns]]
+id = "GHSA-w5hq-g745-h8pq"
+ignoreUntil = 2027-06-16T00:00:00Z
+reason = "uuid 9 comes only from @owlbear-rodeo/sdk 3.1.0, which calls v4; the missing bounds check is in v3, v5 and v6. Remove when the SDK accepts uuid 11.1.1 or later."
