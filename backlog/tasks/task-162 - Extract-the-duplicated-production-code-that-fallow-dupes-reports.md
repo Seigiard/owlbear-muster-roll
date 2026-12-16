@@ -1,11 +1,11 @@
 ---
 id: TASK-162
 title: Extract the duplicated production code that fallow dupes reports
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T08:48:24Z'
-updated_date: '2026-12-16T11:14:43Z'
+updated_date: '2026-12-16T12:04:10Z'
 labels:
   - tooling
   - refactor
@@ -22,8 +22,8 @@ TASK-160 found 17 clone groups in production code (0.95%), held in the fallow du
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each listed clone group is extracted into one shared function, component or hook, with behaviour unchanged under the existing suites
-- [ ] #2 The fallow dupes baseline loses the extracted groups, and the groups left are each named with the reason they stay
+- [x] #1 Each listed clone group is extracted into one shared function, component or hook, with behaviour unchanged under the existing suites
+- [x] #2 The fallow dupes baseline loses the extracted groups, and the groups left are each named with the reason they stay
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -33,3 +33,9 @@ TASK-160 found 17 clone groups in production code (0.95%), held in the fallow du
 2. Re-save fallow-dupes-baseline.json; keep only reasoned groups, or delete it and its references when empty.
 3. Verify with bun run lint:dupes, bun run check and bun run test:browser; review with code-review.
 <!-- SECTION:PLAN:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Extracted all 17 production clone groups fallow dupes reported (the 10 the task listed plus 7 small ones; owner chose full scope) into shared helpers: Confirmation, useRefocusButton, shownRepeatTabs and the repeat field walks in preset.ts, resolvedFieldLookup, the Builder's VisibilityInput/TitleInput/RepeatFields, sectionsInScope, requestErasedCounts; the preview cell lookup reuses findCell and file-access calls its own readFile. No group is left, so fallow-dupes-baseline.json is deleted and lint:dupes runs without a baseline. Behaviour unchanged: bun run check exit 0 (55/55 mutants killed) and bun run test:browser 606 passed on the reviewed tree; revmux round 1 (mixed, 6/6) 4 minor fixed, round 2 (final, 2/2) no findings. Spec: _bmad-output/implementation-artifacts/spec-task-162-extract-production-clones.md.
+<!-- SECTION:FINAL_SUMMARY:END -->

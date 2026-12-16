@@ -2,7 +2,7 @@
 title: 'TASK-162: Extract the duplicated production code that fallow dupes reports'
 type: 'refactor'
 created: '2026-12-16'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: '52627906a91fbc2b7865fcea00d9430899c9f12a'
@@ -45,8 +45,8 @@ context: ['{project-root}/CLAUDE.md', '{project-root}/GLOSSARY.md', '{project-ro
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] each file in the Code Map -- extract the shared piece and point every copy at it -- one source per behaviour.
-- [ ] `fallow-dupes-baseline.json`, `.fallowrc.json` -- re-save the baseline (`bunx fallow dupes --save-baseline fallow-dupes-baseline.json`); give each group left its reason, or delete the baseline and its references (`package.json` `lint:dupes`, `.oxfmtrc.json`, `CLAUDE.md`) when none is left -- the gate holds only reasoned exceptions.
+- [x] each file in the Code Map -- extract the shared piece and point every copy at it -- one source per behaviour.
+- [x] `fallow-dupes-baseline.json`, `.fallowrc.json` -- re-save the baseline (`bunx fallow dupes --save-baseline fallow-dupes-baseline.json`); give each group left its reason, or delete the baseline and its references (`package.json` `lint:dupes`, `.oxfmtrc.json`, `CLAUDE.md`) when none is left -- the gate holds only reasoned exceptions.
 
 **Acceptance Criteria:**
 - Given the branch, when `bun run lint:dupes` runs, then it exits 0 and every extracted group is absent from the baseline.
@@ -55,9 +55,16 @@ context: ['{project-root}/CLAUDE.md', '{project-root}/GLOSSARY.md', '{project-ro
 
 ## Implementation Notes
 
+- All 17 groups are extracted, so no reasoned exception was needed: `fallow dupes` reports `clone_groups: []`, `fallow-dupes-baseline.json` is deleted, and `lint:dupes` runs without `--baseline` (its `.oxfmtrc.json` entry and `CLAUDE.md` sentence removed).
+- New shared pieces: `Confirmation` (`src/ui/confirmation.tsx`), `useRefocusButton` (`src/ui/settings/use-refocus-button.ts`), `shownRepeatTabs` and the field walks `nonRepeatSectionFields`/`nonRepeatRowsFields`/`nonRepeatRows` with a shared `templateFields` (`src/core/preset.ts`), `resolvedFieldLookup` (`src/core/formula-evaluate.ts`), `VisibilityInput`/`TitleInput`/`RepeatFields` (`src/builder/item-form.tsx`), `sectionsInScope` (`src/builder/document.ts`), `requestErasedCounts` (`src/ui/replica-client.ts`). The preview cell lookup reuses `findCell`, and `file-access.ts` calls its own `readFile`.
+- The `templateSchema`/`structureTemplate` pair derived cleanly from one `templateFields` object; the `document.ts` pair was shared logic (the sections in scope), not a token match.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+- Round 01-initial (revmux `mixed`, 6/6): four minor, all fixed directly — `RepeatFields.validIds` renamed `takenIds`; the new preview cell helper replaced by the existing `findCell`; the preset field walks share one row and field filter, each with a line on which sections it takes; the refocus hook's lost reasons restored.
+- Round 02-after-fix (revmux `final`, 2/2): no findings. Carry-over layer: no open decision, unresolved finding, deferral or corrected criterion.
 
 ## Verification
 
