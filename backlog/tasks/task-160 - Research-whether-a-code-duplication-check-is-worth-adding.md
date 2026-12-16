@@ -1,11 +1,11 @@
 ---
 id: TASK-160
 title: Research whether a code duplication check is worth adding
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T05:10:10Z'
-updated_date: '2026-12-16T08:49:10Z'
+updated_date: '2026-12-16T08:54:37Z'
 labels:
   - tooling
   - research
@@ -21,9 +21,9 @@ fallow dupes reports 4.9% duplication on 2026-12-16: 184 clone groups in 112 fam
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A short report lists the largest clone families and classifies each as worth extracting or expected
-- [ ] #2 The report recommends a threshold and exclusions for fallow dupes, or recommends no gate, with the reason
-- [ ] #3 bun run check fails on a new clone in production code and passes on the current tree
+- [x] #1 A short report lists the largest clone families and classifies each as worth extracting or expected
+- [x] #2 The report recommends a threshold and exclusions for fallow dupes, or recommends no gate, with the reason
+- [x] #3 bun run check fails on a new clone in production code and passes on the current tree
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -51,3 +51,9 @@ Test families: preset literals at the top of e2e files (18 groups, 981 lines) an
 
 Recommendation taken: no percentage threshold (whole project fails even 1%, and a 5% limit lets a 90-line source copy through). Gate production code with a baseline instead: duplicates.ignore tests/** and tools/mutants/**, the 17 current groups in fallow-dupes-baseline.json, lint:dupes (--baseline --fail-on-issues) in bun run check and pre-push. Probed: a 3-line shift above existing clones passes, a planted copy of readFile fails, runtime about 0.1 s.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Duplication is gated in production code only. fallow dupes skips tests/** and tools/mutants/**, the 17 existing clone groups sit in fallow-dupes-baseline.json, and lint:dupes fails bun run check and pre-push on any new clone. No percentage threshold: e2e scenario text dominates the project figure. Verified: a planted clone fails lint:dupes, the clean tree passes, bun run check exit 0, bun run test:browser 606 passed. Follow-ups: TASK-162 (extract the production clones), TASK-163 (move copied e2e helpers to tests/support).
+<!-- SECTION:FINAL_SUMMARY:END -->
