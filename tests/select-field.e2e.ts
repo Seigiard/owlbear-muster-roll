@@ -1,13 +1,11 @@
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
+import { uploadFile as uploadBrowserFile } from './support/file-access';
 import {
-  ADD,
-  connectionIdOf,
-  openClientBackground,
-  openClientWindow,
+  openClient,
+  openSeededGm as openRoomSeededGm,
   pcSheet,
   record,
-  seedStorage,
   storedCell,
   type ClientParams,
   type RoomClient,
@@ -242,33 +240,16 @@ async function openSeededGm(
   records: readonly StoredRecord[],
   presetText = SELECT_PRESET_TEXT,
 ): Promise<RoomClient> {
-  const window = await openClientWindow(context, GM);
-  await seedStorage(window, records, presetText);
-  const background = await openClientBackground(context, GM);
-  await expect(window.getByRole('button', { name: ADD })).toBeVisible();
-
-  return { window, background, connectionId: connectionIdOf(GM) };
-}
-
-async function openClient(context: BrowserContext, params: ClientParams): Promise<RoomClient> {
-  const window = await openClientWindow(context, params);
-  const background = await openClientBackground(context, params);
-
-  return { window, background, connectionId: connectionIdOf(params) };
+  return openRoomSeededGm(context, GM, records, presetText);
 }
 
 async function upload(page: Page, text: string): Promise<void> {
-  const choosing = page.waitForEvent('filechooser');
-  await page
-    .getByRole('region', { name: 'Пресет' })
-    .getByRole('button', { name: 'Загрузить пресет' })
-    .click();
-  const chooser = await choosing;
-  await chooser.setFiles({
-    name: 'preset.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(text),
-  });
+  await uploadBrowserFile(
+    page,
+    page.getByRole('region', { name: 'Пресет' }).getByRole('button', { name: 'Загрузить пресет' }),
+    'preset.json',
+    text,
+  );
 }
 
 function armor(page: Page): Locator {

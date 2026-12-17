@@ -23,9 +23,13 @@ import type { DiceTerm, DieFace } from '@/core/formula-evaluate';
 import type { JsonValue } from '@/core/json';
 import { Result } from 'better-result';
 import type { DiceExtensionTiming } from '@/core/timing';
-import { SendFailure, type BroadcastOptions, type BroadcastPort } from '@/platform/ports';
+import {
+  SendFailure,
+  type BroadcastOptions,
+  type BroadcastPort,
+  type Schedule,
+} from '@/platform/ports';
 import { taggedSendFailure, type FailureReporter } from '@/replica/failures';
-import type { Schedule } from '@/platform/ports';
 
 const LOCAL: BroadcastOptions = { destination: 'LOCAL' };
 

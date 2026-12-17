@@ -758,3 +758,6 @@ Three revmux rounds (mixed, final, final) on `epic/task-115`. Fixed in the epic:
 - source_spec: `_bmad-output/implementation-artifacts/spec-task-154-builder-three-column.md`
   summary: Check whether the Builder preview scale oscillates when a classic vertical scrollbar appears and disappears on the canvas.
   evidence: Unverified, medium if real. The scale divides the canvas content width and the canvas is `overflow-auto`, so a frame whose scaled height sits near the canvas height could toggle a non-overlay scrollbar. Run Chromium with classic scrollbars and size the window so the scaled frame height matches the canvas height.
+- source_spec: `_bmad-output/implementation-artifacts/spec-task-163-move-e2e-helpers-to-support.md`
+  summary: The field locators `gold` (tests/support/repeat-blocks.ts) and `strength` (tests/support/room.ts) are twins split across two support modules.
+  evidence: revmux round 01-initial finding arch+quality-claude-3; placement only, no caller affected.

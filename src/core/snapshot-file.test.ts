@@ -1,6 +1,9 @@
 import { assembleRecords } from '@/core/merge';
-import { fixtureSnapshotCells, fixtureSnapshotBlocks } from '../../tests/support/block-fixtures';
-import { fixtureRecord } from '../../tests/support/block-fixtures';
+import {
+  fixtureSnapshotCells,
+  fixtureSnapshotBlocks,
+  fixtureRecord,
+} from '../../tests/support/block-fixtures';
 import { describe, expect, test } from 'bun:test';
 import type { JsonObject, JsonValue } from '@/core/json';
 import type { Preset } from '@/core/preset';

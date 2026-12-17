@@ -1,8 +1,12 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import type { JsonValue } from '@/core/json';
 import type { VersionedRecord } from '@/core/records';
-import { openBackground, presetRecord, STORAGE_PREFIX } from './support/room';
+import {
+  openBackground,
+  presetRecord,
+  simulateBackgroundMessage as postToWindow,
+  STORAGE_PREFIX,
+} from './support/room';
 
 const CHANNEL = 'app.muster-roll/ui';
 const LOCAL_SAVE_FAILED = 'Не удалось сохранить в браузере. Скачайте снимок.';
@@ -135,7 +139,7 @@ test('a whole record in a command has no effect', async ({ page, context }) => {
   await openBackground(context);
   await requestProjection(page, 'before-whole');
   // #when
-  await postMessage(page, {
+  await postToWindow(page, {
     t: 'command',
     id: 'whole',
     command: {
@@ -240,7 +244,7 @@ test('the banner goes when the notices clear', async ({ page }) => {
   await page.goto('/index.html');
   await expect(page.getByRole('tabpanel')).toBeVisible();
   const nonce = await firstRequestNonce(page);
-  await postMessage(page, {
+  await postToWindow(page, {
     t: 'projection',
     nonce,
     engine: 'stub',
@@ -261,7 +265,7 @@ test('the banner goes when the notices clear', async ({ page }) => {
   });
   await expect(page.getByRole('status')).toHaveText(LOCAL_SAVE_FAILED);
   // #when
-  await postMessage(page, {
+  await postToWindow(page, {
     t: 'delta',
     engine: 'stub',
     seq: 1,
@@ -338,18 +342,8 @@ async function seedPreset(page: Page): Promise<void> {
   );
 }
 
-async function postMessage(page: Page, message: JsonValue): Promise<void> {
-  await page.evaluate(
-    ([channel, text]) => {
-      const data = JSON.parse(text);
-      void window.mockPlatform.broadcast.sendMessage(channel, data, { destination: 'LOCAL' });
-    },
-    [CHANNEL, JSON.stringify(message)] as const,
-  );
-}
-
 async function sendCommand(page: Page, id: string): Promise<void> {
-  await postMessage(page, {
+  await postToWindow(page, {
     t: 'command',
     id,
     // The command id doubles as the sheet id, so each command makes its own sheet.

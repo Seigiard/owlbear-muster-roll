@@ -3,9 +3,9 @@ import { expect, test } from '@playwright/test';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 import type { JsonValue } from '@/core/json';
-import { SYNC_CHANNEL } from '@/core/room-messages';
 import { UI_CHANNEL } from '@/core/ui-messages';
 import {
+  listenRemote,
   ADD,
   afterSettling,
   connectionIdOf,
@@ -451,15 +451,6 @@ async function rowShown(page: Page): Promise<{
     str: await field(page, 'Сила').inputValue(),
     tired: await page.getByRole('checkbox', { name: 'Сила' }).isChecked(),
   };
-}
-
-async function listenRemote(page: Page): Promise<void> {
-  await page.evaluate((channel) => {
-    window.heardRemote = [];
-    window.mockPlatform.broadcast.onMessage(channel, (event) => {
-      window.heardRemote.push({ from: event.connectionId, data: event.data });
-    });
-  }, SYNC_CHANNEL);
 }
 
 async function heardRemote(page: Page): Promise<

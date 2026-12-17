@@ -1,4 +1,6 @@
+import { block } from './support/repeat-blocks';
 import { expect, test } from '@playwright/test';
+import { clickContextMenuItem, waitForMenu } from './support/context-menu';
 import type { Locator, Page } from '@playwright/test';
 import type { ContextMenuIconFilter } from '@/platform/ports';
 import {
@@ -157,7 +159,7 @@ test('a GM opens an NPC repeat block from its token: the NPC tab opens and the b
   await clickOpen(background, 't-npc');
   // #then
   await expect(page.getByRole('tab', { name: 'NPC' })).toHaveAttribute('aria-selected', 'true');
-  await expect(repeatBlock(page, 'Дракон')).toBeInViewport();
+  await expect(block(page, 'Дракон')).toBeInViewport();
 });
 
 test('with reduced motion the open scrolls too', async ({ page, context }) => {
@@ -168,7 +170,7 @@ test('with reduced motion the open scrolls too', async ({ page, context }) => {
   // #when
   await clickOpen(background, 't-npc');
   // #then
-  await expect(repeatBlock(page, 'Дракон')).toBeInViewport();
+  await expect(block(page, 'Дракон')).toBeInViewport();
 });
 
 test('with the window closed, the action window opens on the sheet once, and a reload does not open it again', async ({
@@ -269,12 +271,12 @@ test('a GM on the NPC tab who opens another repeat block from its token scrolls 
 
   await page.getByRole('tab', { name: 'NPC' }).click();
   await pressSettled;
-  await expect(repeatBlock(page, 'Гоблин 1')).toBeInViewport();
-  await expect(repeatBlock(page, 'Дракон')).not.toBeInViewport();
+  await expect(block(page, 'Гоблин 1')).toBeInViewport();
+  await expect(block(page, 'Дракон')).not.toBeInViewport();
   // #when
   await clickOpen(background, 't-npc');
   // #then
-  await expect(repeatBlock(page, 'Дракон')).toBeInViewport();
+  await expect(block(page, 'Дракон')).toBeInViewport();
   await expect(tokenCell(page, `npc${NPCS.length - 1}`)).toBeFocused();
 });
 
@@ -373,21 +375,8 @@ test('a request for a sheet the window does not list is acknowledged and selects
   await expect(page.getByRole('tab', { name: 'Аня' })).toHaveAttribute('aria-selected', 'true');
 });
 
-async function waitForMenu(background: Page, ids: readonly string[]): Promise<void> {
-  await expect
-    .poll(() =>
-      background.evaluate(() => window.mockPlatform.contextMenuItems().map((item) => item.id)),
-    )
-    .toEqual(ids);
-}
-
 async function clickOpen(background: Page, tokenId: string): Promise<void> {
-  const clicked = await background.evaluate(
-    ([item, token]) => window.mockPlatform.clickContextMenuItem(item, [token]),
-    [OPEN_ITEM, tokenId] as const,
-  );
-
-  expect(clicked).toBe(true);
+  await clickContextMenuItem(background, OPEN_ITEM, tokenId);
 }
 
 // The icons of "Открыть лист" as Owlbear gets them. The mock does not apply filters, so a test
@@ -406,11 +395,6 @@ function openIcons(background: Page): Promise<
         ?.icons.map((icon) => ({ label: icon.label, filter: icon.filter })) ?? [],
     OPEN_ITEM,
   );
-}
-
-// A repeat block is a group named by its first field.
-function repeatBlock(page: Page, name: string): Locator {
-  return page.getByRole('tabpanel').getByRole('group', { name, exact: true });
 }
 
 function tokenCell(page: Page, scope: string): Locator {

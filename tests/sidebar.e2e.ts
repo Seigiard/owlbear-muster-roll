@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { sheetTab } from './support/sheet-tabs';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import {
   ADD,
@@ -495,12 +496,6 @@ function sidebarEntries(page: Page, entryName: string): Locator {
     .getByRole('tablist')
     .filter({ has: page.getByRole('tab', { name: entryName, exact: true }) })
     .first();
-}
-
-function sheetTab(page: Page, name: string): Locator {
-  return page
-    .getByRole('tablist', { name: 'Вкладки листа' })
-    .getByRole('tab', { name, exact: true });
 }
 
 function draftSheets(): StoredRecord[] {

@@ -1,24 +1,25 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
+import { uploadFile as uploadBrowserFile } from './support/file-access';
 import {
+  reloadClient,
   ADD,
-  connectionIdOf,
   npcBlock,
   openBackground,
-  openClientBackground,
-  openClientWindow,
+  openClientWithPreset,
   openRoom,
+  openRoomNpcTab,
   pcSheet,
   record as makeRecord,
   repRecord,
-  seedStorage,
   storedData,
   storedRecords,
   type ClientParams,
   type RoomClient,
   type StoredRecord,
 } from './support/room';
+import { block, blockNames, blocks } from './support/repeat-blocks';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
 
 const ADD_NPC = 'Добавить в «Противники»';
 const UNNAMED = 'Без имени';
@@ -243,6 +244,7 @@ test('the first field names its repeat block, and the name stays after a reload'
 }) => {
   // #given
   const background = await openNpcTab(page, context, [npcBlock('gob', 'Гоблин', 0)]);
+
   // #when
   await nameFields(page).first().fill('Гоблин-вождь');
   await page.keyboard.press('Tab');
@@ -446,11 +448,15 @@ async function openNpcTab(
   context: BrowserContext,
   records: readonly StoredRecord[],
 ): Promise<Page> {
-  const background = await openRoom(page, context, records, D20_PRESET);
-  await page.getByRole('tab', { name: 'NPC' }).click();
-  await expect(page.getByRole('button', { name: ADD_NPC })).toBeVisible();
+  return openRoomNpcTab(page, context, records, D20_PRESET, ADD_NPC);
+}
 
-  return background;
+async function openClient(
+  context: BrowserContext,
+  params: ClientParams,
+  records: readonly StoredRecord[] | null,
+): Promise<RoomClient> {
+  return openClientWithPreset(context, params, records, LINKABLE_ATTACKS_PRESET);
 }
 
 async function reloadOnNpcTab(
@@ -458,59 +464,16 @@ async function reloadOnNpcTab(
   context: BrowserContext,
   background: Page,
 ): Promise<void> {
-  await background.close();
-  await page.reload();
-  await openBackground(context);
-  await expect(page.getByRole('button', { name: ADD })).toBeVisible();
+  await reloadClient(page, context, background);
   await page.getByRole('tab', { name: 'NPC' }).click();
   await expect(page.getByRole('button', { name: ADD_NPC })).toBeVisible();
 }
 
-// Opens one client on LINKABLE_ATTACKS_PRESET. `records` seeds its device with the preset first;
-// `null` seeds nothing.
-async function openClient(
-  context: BrowserContext,
-  params: ClientParams,
-  records: readonly StoredRecord[] | null,
-): Promise<RoomClient> {
-  const window = await openClientWindow(context, params);
-
-  if (records !== null) {
-    await seedStorage(window, records, LINKABLE_ATTACKS_PRESET, params.device);
-  }
-
-  const background = await openClientBackground(context, params);
-
-  return { window, background, connectionId: connectionIdOf(params) };
-}
-
 async function uploadPreset(page: Page, text: string): Promise<void> {
-  const choosing = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: UPLOAD }).click();
-  const chooser = await choosing;
-  await chooser.setFiles({
-    name: 'preset.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(text),
-  });
-}
-
-// Each repeat block is a group named by its first field.
-function blocks(page: Page): Locator {
-  return page.getByRole('tabpanel').locator('[data-repeat-block]');
-}
-
-function block(page: Page, name: string): Locator {
-  return page.getByRole('tabpanel').getByRole('group', { name, exact: true });
+  await uploadBrowserFile(page, page.getByRole('button', { name: UPLOAD }), 'preset.json', text);
 }
 
 // The first field of every NPC repeat block, which names it.
 function nameFields(page: Page): Locator {
   return page.getByRole('tabpanel').getByRole('textbox', { name: 'npc_name', exact: true });
-}
-
-async function blockNames(page: Page): Promise<string[]> {
-  return blocks(page).evaluateAll((shown) =>
-    shown.map((one) => one.getAttribute('aria-label') ?? ''),
-  );
 }

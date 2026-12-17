@@ -7,6 +7,7 @@ import type { JsonValue } from '@/core/json';
 import { MESSAGE_BYTE_LIMIT } from '@/core/message-size';
 import { renderedColor, tokenColor } from './support/colors';
 import {
+  openEmptyRoom as openRoomEmptyRoom,
   ABSENT,
   ADD,
   EXAMPLE_PRESET_TEXT,
@@ -17,6 +18,7 @@ import {
   storedData,
   type StoredRecord,
 } from './support/room';
+import { uploadFile as uploadBrowserFile } from './support/file-access';
 
 const CHANNEL = 'app.muster-roll/ui';
 const UPLOAD = 'Загрузить пресет';
@@ -580,22 +582,11 @@ function fileJustOverTheRecordLimit(): string {
 }
 
 async function openWindowAndBackground(page: Page, context: BrowserContext): Promise<Page> {
-  await page.goto('/index.html');
-  const background = await openBackground(context);
-  await expect(page.getByRole('button', { name: UPLOAD })).toBeVisible();
-
-  return background;
+  return openRoomEmptyRoom(page, context, UPLOAD);
 }
 
 async function uploadFile(page: Page, text: string): Promise<void> {
-  const choosing = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: UPLOAD }).click();
-  const chooser = await choosing;
-  await chooser.setFiles({
-    name: 'preset.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(text),
-  });
+  await uploadBrowserFile(page, page.getByRole('button', { name: UPLOAD }), 'preset.json', text);
 }
 
 async function storedPreset(page: Page): Promise<JsonValue> {

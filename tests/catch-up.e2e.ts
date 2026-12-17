@@ -2,13 +2,14 @@ import { expect, test } from '@playwright/test';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { blockDataSchema } from '@/core/records';
 import {
+  strength,
   ADD,
   addPartyMember,
   afterSettling,
-  connectionIdOf,
   deviceKeys,
   openClientBackground,
   openClientWindow,
+  openClientWithPreset,
   pcSheet,
   record as makeRecord,
   seedStorage,
@@ -252,19 +253,13 @@ async function openClient(
   params: ClientParams,
   records: readonly StoredRecord[] | null,
 ): Promise<RoomClient> {
-  const window = await openClientWindow(context, params);
+  const client = await openClientWithPreset(context, params, records, PRESET_TEXT);
 
   if (records !== null) {
-    await seedStorage(window, records, PRESET_TEXT, params.device);
+    await expect(client.window.getByRole('button', { name: ADD })).toBeVisible();
   }
 
-  const background = await openClientBackground(context, params);
-
-  if (records !== null) {
-    await expect(window.getByRole('button', { name: ADD })).toBeVisible();
-  }
-
-  return { window, background, connectionId: connectionIdOf(params) };
+  return client;
 }
 
 // A GM that never answers joins, and the page comes back, so the client waits for the timeout.
@@ -282,10 +277,6 @@ async function returnWithSilentGm(client: RoomClient, event: Return): Promise<vo
       document.dispatchEvent(new Event('visibilitychange'));
     }
   }, event);
-}
-
-function strength(page: Page): Locator {
-  return page.getByRole('tabpanel').getByRole('textbox', { name: 'Сила', exact: true });
 }
 
 function uploadButton(page: Page): Locator {

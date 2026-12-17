@@ -1,5 +1,8 @@
-import { fixtureSnapshotCells, fixtureSnapshotBlocks } from '../../tests/support/block-fixtures';
-import { fixtureRecord } from '../../tests/support/block-fixtures';
+import {
+  fixtureSnapshotCells,
+  fixtureSnapshotBlocks,
+  fixtureRecord,
+} from '../../tests/support/block-fixtures';
 import { describe, expect, spyOn, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

@@ -1,21 +1,20 @@
+import { block } from './support/repeat-blocks';
 import { expect, test } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
-import type { ContextMenuIconFilter } from '@/platform/ports';
+import { openPicker as openRoomPicker } from './support/context-menu';
 import {
-  ADD,
-  clientQuery,
-  connectionIdOf,
+  openClient as openRoomClient,
+  openSeededGm,
+  shownNotifications,
   EXAMPLE_PRESET_TEXT,
   npcBlock,
-  openClientBackground,
-  openClientWindow,
   pcSheet,
   record,
-  seedStorage,
   type ClientParams,
   type RoomClient,
   type StoredRecord,
 } from './support/room';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
+import type { ContextMenuIconFilter } from '@/platform/ports';
 
 const OPEN_ITEM = 'app.muster-roll/open-sheet';
 const SHEET_NAME = 'Имя листа';
@@ -84,7 +83,7 @@ test('a GM roll on the hidden NPC sheet shows on GM clients only', async ({ cont
   await expect(player.window.getByRole('tab', { name: 'Аня' })).toBeVisible();
   await gm.window.getByRole('tab', { name: 'NPC' }).click();
   // #when: the hidden roll goes first, so the visible one after it proves it had its turn.
-  await npcRow(gm.window, 'Гоблин').getByRole('button', { name: 'Сила', exact: true }).click();
+  await block(gm.window, 'Гоблин').getByRole('button', { name: 'Сила', exact: true }).click();
   await expect.poll(() => shownNotifications(gm)).toEqual(['Мастер: NPC, Сила — 5, провал']);
   await gm.window.getByRole('tab', { name: 'Аня' }).click();
   await diceButton(gm.window, 'Удача').click();
@@ -179,28 +178,19 @@ async function openGm(
   context: BrowserContext,
   records: readonly StoredRecord[],
 ): Promise<RoomClient> {
-  const window = await openClientWindow(context, GM);
-  await seedStorage(window, records, EXAMPLE_PRESET_TEXT, GM.device);
-  const background = await openClientBackground(context, GM);
-  await expect(window.getByRole('button', { name: ADD })).toBeVisible();
-
-  return { window, background, connectionId: connectionIdOf(GM) };
+  return openSeededGm(context, GM, records, EXAMPLE_PRESET_TEXT);
 }
 
 // A second GM on its own device, which gets the room from the first one.
 async function openSecondGm(context: BrowserContext): Promise<RoomClient> {
-  const window = await openClientWindow(context, SECOND_GM);
-  const background = await openClientBackground(context, SECOND_GM);
+  const { window, background, connectionId } = await openRoomClient(context, SECOND_GM);
   await expect(window.getByRole('tab', { name: 'Аня' })).toBeVisible();
 
-  return { window, background, connectionId: connectionIdOf(SECOND_GM) };
+  return { window, background, connectionId };
 }
 
 async function openPlayer(context: BrowserContext): Promise<RoomClient> {
-  const window = await openClientWindow(context, PLAYER);
-  const background = await openClientBackground(context, PLAYER);
-
-  return { window, background, connectionId: connectionIdOf(PLAYER) };
+  return openRoomClient(context, PLAYER);
 }
 
 // The second GM shows the name in its tab, its header and its link picker, and the player, when
@@ -229,14 +219,7 @@ async function openPicker(
   tokenId: string,
   client: ClientParams,
 ): Promise<Page> {
-  const picker = await context.newPage();
-  const query = new URLSearchParams(clientQuery(client));
-  query.set('token', tokenId);
-  await picker.goto(`/picker.html?${query.toString()}`);
-  await expect(picker.locator('main')).toBeVisible();
-  await expect(picker.getByText('Загрузка…')).toHaveCount(0);
-
-  return picker;
+  return openRoomPicker(context, tokenId, client);
 }
 
 // The header's name: an input for anyone who may edit the sheet.
@@ -246,16 +229,6 @@ function nameInput(page: Page): Locator {
 
 function diceButton(page: Page, name: string): Locator {
   return page.getByRole('tabpanel').getByRole('button', { name, exact: true });
-}
-
-// An NPC repeat block is a group named by its first field.
-function npcRow(page: Page, name: string): Locator {
-  return page.getByRole('tabpanel').getByRole('group', { name, exact: true });
-}
-
-// The background shows every roll, so its notifications are the client's.
-async function shownNotifications(client: RoomClient): Promise<string[]> {
-  return client.background.evaluate(() => window.mockPlatform.shownNotifications());
 }
 
 // The roles and token ids of each icon of "Открыть лист". The mock does not apply filters, so a

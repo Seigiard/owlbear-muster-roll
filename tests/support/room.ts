@@ -1,13 +1,16 @@
 import { fixtureRecord } from './block-fixtures';
 import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
-import type { BrowserContext, Page } from '@playwright/test';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { deflateSync, strToU8 } from 'fflate';
 import type { JsonValue } from '@/core/json';
 import { assembleRecords } from '@/core/merge';
 import { parsePresetFile } from '@/core/preset';
 import { blockDataSchema, recordSchema, type Cell, type VersionedRecord } from '@/core/records';
 import { SYNC_CHANNEL } from '@/core/room-messages';
+import { UI_CHANNEL } from '@/core/ui-messages';
+import { z } from 'zod';
+import { sheetTabs } from './sheet-tabs';
 // The side-effect-free part of the mock: its URL params and naming rules, never the platform.
 // oxlint-disable-next-line no-restricted-imports
 import {
@@ -40,8 +43,8 @@ export const EXAMPLE_PRESET_TEXT = readFileSync(
 
 // The "+" of the example preset's sheet set "Персонажи", which shows once a GM window has a preset.
 export const ADD = 'Добавить: Персонажи';
-const CHANNEL = 'app.muster-roll/ui';
 const ROOM_STORAGE_PREFIX = 'mr4:';
+const diagnosticTagSchema = z.object({ tag: z.string() });
 
 // A command id `afterSettling` sends, so a watched window can tell its probes from real commands.
 const PROBE_PREFIX = 'probe-';
@@ -68,6 +71,18 @@ export type Keyed = Record<string, StoredRecord>;
 export type SeenCommand = {
   id: string;
   type: string;
+};
+
+export type ProjectionRead = {
+  role: string;
+  tags: string[];
+  sync: {
+    state: string;
+    firstCatchUpDone: boolean;
+    gmLink: string;
+    role: string;
+    gmAnswered: boolean;
+  };
 };
 
 // The mock's URL params for one client of the room. An empty client is the default one.
@@ -197,6 +212,20 @@ export async function openRoom(
   return background;
 }
 
+export async function openRoomNpcTab(
+  page: Page,
+  context: BrowserContext,
+  records: readonly StoredRecord[],
+  presetText: string,
+  addButtonName: string,
+): Promise<Page> {
+  const background = await openRoom(page, context, records, presetText);
+  await page.getByRole('tab', { name: 'NPC' }).click();
+  await expect(page.getByRole('button', { name: addButtonName })).toBeVisible();
+
+  return background;
+}
+
 // Seeds the preset and the records into the storage of one device, before its background starts.
 export async function seedStorage(
   page: Page,
@@ -270,6 +299,71 @@ export async function openClientBackground(
   return background;
 }
 
+export async function openClientBackgroundWithVisibleTabs(
+  context: BrowserContext,
+  params: ClientParams,
+  window: Page,
+): Promise<RoomClient> {
+  const background = await openClientBackground(context, params);
+  await expect(sheetTabs(window)).toBeVisible();
+
+  return { window, background, connectionId: connectionIdOf(params) };
+}
+
+export async function openEmptyRoom(
+  page: Page,
+  context: BrowserContext,
+  uploadButtonName: string,
+): Promise<Page> {
+  await page.goto('/index.html');
+  const background = await openBackground(context);
+  await expect(page.getByRole('button', { name: uploadButtonName })).toBeVisible();
+
+  return background;
+}
+
+export async function openClient(
+  context: BrowserContext,
+  params: ClientParams,
+  seed: { records: readonly StoredRecord[]; presetText: string } | null = null,
+): Promise<RoomClient> {
+  const window = await openClientWindow(context, params);
+
+  if (seed !== null) {
+    await seedStorage(window, seed.records, seed.presetText, params.device);
+  }
+
+  const background = await openClientBackground(context, params);
+
+  return { window, background, connectionId: connectionIdOf(params) };
+}
+
+export async function openClientWithPreset(
+  context: BrowserContext,
+  params: ClientParams,
+  records: readonly StoredRecord[] | null,
+  presetText: string,
+): Promise<RoomClient> {
+  return openClient(context, params, records === null ? null : { records, presetText });
+}
+
+export async function openSeededGm(
+  context: BrowserContext,
+  params: ClientParams,
+  records: readonly StoredRecord[],
+  presetText: string,
+): Promise<RoomClient> {
+  const gm = await openClient(context, params, { records, presetText });
+  await expect(gm.window.getByRole('button', { name: ADD })).toBeVisible();
+
+  return gm;
+}
+
+// The background shows the notifications of its client.
+export async function shownNotifications(client: RoomClient): Promise<string[]> {
+  return client.background.evaluate(() => window.mockPlatform.shownNotifications());
+}
+
 // GM clients in one browser, so they share the storage seeded once. Each window shows its sheets.
 export async function openGmClients(
   context: BrowserContext,
@@ -325,6 +419,76 @@ export async function postRemote(
     },
     [SYNC_CHANNEL, connectionId, JSON.stringify(message)] as const,
   );
+}
+
+export async function simulateBackgroundMessage(page: Page, message: JsonValue): Promise<void> {
+  await page.evaluate(
+    ([channel, text]) => {
+      void window.mockPlatform.broadcast.sendMessage(channel, JSON.parse(text), {
+        destination: 'LOCAL',
+      });
+    },
+    [UI_CHANNEL, JSON.stringify(message)] as const,
+  );
+}
+
+export async function listenRemote(page: Page): Promise<void> {
+  await page.evaluate((channel) => {
+    window.heardRemote = [];
+    window.mockPlatform.broadcast.onMessage(channel, (event) => {
+      window.heardRemote.push({ from: event.connectionId, data: event.data });
+    });
+  }, SYNC_CHANNEL);
+}
+
+export async function watchWire(page: Page): Promise<void> {
+  await page.evaluate((channel) => {
+    window.wireTexts = [];
+    window.mockPlatform.broadcast.onMessage(channel, (event) => {
+      window.wireTexts.push(JSON.stringify(event.data));
+    });
+  }, UI_CHANNEL);
+}
+
+export function strength(page: Page): Locator {
+  return page.getByRole('tabpanel').getByRole('textbox', { name: 'Сила', exact: true });
+}
+
+export async function lastCommandAfterWatch(page: Page, type: string): Promise<string> {
+  await expect
+    .poll(() =>
+      page.evaluate((wanted) => window.seenCommands.filter((seen) => seen.type === wanted), type),
+    )
+    .toHaveLength(1);
+
+  return page.evaluate(
+    (wanted) => window.seenCommands.find((seen) => seen.type === wanted)?.id ?? '',
+    type,
+  );
+}
+
+export async function postRejection(page: Page, id: string): Promise<void> {
+  await page.evaluate(
+    ([channel, commandId]) => {
+      void window.mockPlatform.broadcast.sendMessage(
+        channel,
+        { t: 'command-rejected', id: commandId, reason: 'deleted-sheet' },
+        { destination: 'LOCAL' },
+      );
+    },
+    [UI_CHANNEL, id] as const,
+  );
+}
+
+export async function reloadClient(
+  page: Page,
+  context: BrowserContext,
+  background: Page,
+): Promise<void> {
+  await background.close();
+  await page.reload();
+  await openBackground(context);
+  await expect(page.getByRole('button', { name: ADD })).toBeVisible();
 }
 
 // Lists a connection in the room's party with no page behind it, so it never answers. A GM listed
@@ -484,7 +648,7 @@ export async function watchCommands(page: Page): Promise<void> {
         }
       });
     },
-    [CHANNEL, PROBE_PREFIX] as const,
+    [UI_CHANNEL, PROBE_PREFIX] as const,
   );
 }
 
@@ -505,7 +669,7 @@ export async function afterSettling(page: Page): Promise<{
         { destination: 'LOCAL' },
       );
     },
-    [CHANNEL, probe] as const,
+    [UI_CHANNEL, probe] as const,
   );
   await expect
     .poll(() => page.evaluate((id) => window.rejectedCommandIds.includes(id), probe))
@@ -556,8 +720,59 @@ export async function syncRead(page: Page): Promise<{
         timer = setInterval(send, 50);
         send();
       }),
-    CHANNEL,
+    UI_CHANNEL,
   );
+}
+
+export async function readProjection(page: Page): Promise<ProjectionRead> {
+  const projection = await page.evaluate(
+    (channel) =>
+      new Promise<Omit<ProjectionRead, 'tags'> & { diagnostics: unknown[] }>((resolve) => {
+        const nonce = crypto.randomUUID();
+
+        const stop = window.mockPlatform.broadcast.onMessage(channel, (event) => {
+          const message = Object(event.data);
+
+          if (message.t !== 'projection' || message.nonce !== nonce || message.i !== message.n) {
+            return;
+          }
+
+          stop();
+          const sync = Object(message.sync);
+
+          const diagnostics: unknown[] = Array.isArray(message.diagnostics)
+            ? message.diagnostics
+            : [];
+
+          resolve({
+            role: String(sync.role),
+            diagnostics,
+            sync: {
+              state: String(sync.state),
+              firstCatchUpDone: Boolean(sync.firstCatchUpDone),
+              gmLink: String(sync.gmLink),
+              role: String(sync.role),
+              gmAnswered: Boolean(sync.gmAnswered),
+            },
+          });
+        });
+
+        void window.mockPlatform.broadcast.sendMessage(
+          channel,
+          { t: 'projection-request', nonce },
+          { destination: 'LOCAL' },
+        );
+      }),
+    UI_CHANNEL,
+  );
+
+  const tags = projection.diagnostics.flatMap((entry) => {
+    const parsed = diagnosticTagSchema.safeParse(entry);
+
+    return parsed.success ? [parsed.data.tag] : [];
+  });
+
+  return { role: projection.role, tags, sync: projection.sync };
 }
 
 // The mock's URL params of a client as a query string, "" for the default client.
