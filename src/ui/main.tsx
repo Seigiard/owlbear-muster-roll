@@ -63,9 +63,9 @@ import {
   templateTabKey,
   templateTabLabel,
   type WindowFrameLayout,
+  WindowFrame,
 } from '@/ui/shell/window-frame';
 import type { ShellTab } from '@/ui/shell/tab-bar';
-import { WindowFrame } from '@/ui/shell/window-frame';
 import { followTheme } from '@/ui/theme';
 import { useWindowView } from '@/ui/window-view';
 import { LINK_PICKER_POPOVER_ID, tokenCellPickerUrl } from '@/core/token-links';

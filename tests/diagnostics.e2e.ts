@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
 
-import { UI_CHANNEL } from '@/core/ui-messages';
 import {
+  readProjection,
   ADD,
   openClientBackground,
   openClientWindow,
@@ -84,33 +84,7 @@ async function openClient(
 }
 
 async function projection(page: Page): Promise<{ role: string; tags: string[] }> {
-  return page.evaluate(
-    (channel) =>
-      new Promise((resolve) => {
-        const nonce = crypto.randomUUID();
+  const result = await readProjection(page);
 
-        const stop = window.mockPlatform.broadcast.onMessage(channel, (event) => {
-          const message = Object(event.data);
-
-          if (message.t !== 'projection' || message.nonce !== nonce || message.i !== message.n) {
-            return;
-          }
-
-          stop();
-          resolve({
-            role: String(Object(message.sync).role),
-            tags: Array.isArray(message.diagnostics)
-              ? message.diagnostics.map((entry: { tag: string }) => entry.tag)
-              : [],
-          });
-        });
-
-        void window.mockPlatform.broadcast.sendMessage(
-          channel,
-          { t: 'projection-request', nonce },
-          { destination: 'LOCAL' },
-        );
-      }),
-    UI_CHANNEL,
-  );
+  return { role: result.role, tags: result.tags };
 }

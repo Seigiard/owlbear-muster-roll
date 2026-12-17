@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
 import { blockDataSchema } from '@/core/records';
 import {
+  openEmptyRoom as openRoomEmptyRoom,
   openBackground,
   openRoom,
   record as makeRecord,
@@ -12,6 +13,7 @@ import {
   storedRecords,
   type StoredRecord,
 } from './support/room';
+import { uploadFile as uploadBrowserFile } from './support/file-access';
 
 const UPLOAD = 'Загрузить пресет';
 const NAME_FIELD = 'Имя листа';
@@ -267,24 +269,12 @@ function ship(order: number): StoredRecord[] {
   ];
 }
 
-// A window and its background with no preset and no data, as a room the GM opens first.
 async function openEmptyRoom(page: Page, context: BrowserContext): Promise<Page> {
-  await page.goto('/index.html');
-  const background = await openBackground(context);
-  await expect(page.getByRole('button', { name: UPLOAD })).toBeVisible();
-
-  return background;
+  return openRoomEmptyRoom(page, context, UPLOAD);
 }
 
 async function uploadPreset(page: Page, text: string): Promise<void> {
-  const choosing = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: UPLOAD }).click();
-  const chooser = await choosing;
-  await chooser.setFiles({
-    name: 'preset.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(text),
-  });
+  await uploadBrowserFile(page, page.getByRole('button', { name: UPLOAD }), 'preset.json', text);
 }
 
 function panelField(page: Page, name: string): ReturnType<Page['getByRole']> {

@@ -1,5 +1,4 @@
-import { fixturePatch } from '../../tests/support/block-fixtures';
-import { fixtureRecord } from '../../tests/support/block-fixtures';
+import { fixturePatch, fixtureRecord } from '../../tests/support/block-fixtures';
 import { describe, expect, spyOn, test } from 'bun:test';
 import { inflateSync, strFromU8 } from 'fflate';
 import type { JsonValue } from '@/core/json';

@@ -1,3 +1,4 @@
+import { region, valuesOf } from './support/repeat-blocks';
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { cssValue, renderedColor, tokenColor } from './support/colors';
@@ -460,21 +461,6 @@ test('a repeat section with no instances shows its heading and no row', async ({
   await expect(section.getByRole('heading', { name: 'Пусто' })).toBeVisible();
   await expect(rowsOf(section)).toHaveCount(0);
 });
-
-function region(page: Page, name: string): Locator {
-  return page.getByRole('tabpanel').getByRole('region', { name });
-}
-
-// The values of the matched fields, in page order.
-function valuesOf(fields: Locator): Promise<string[]> {
-  return fields.evaluateAll((elements) =>
-    elements.map((element) =>
-      element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
-        ? element.value
-        : '',
-    ),
-  );
-}
 
 function rowsOf(section: Locator): Locator {
   return section.locator('[data-row]');

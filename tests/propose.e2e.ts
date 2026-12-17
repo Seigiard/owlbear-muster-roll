@@ -1,17 +1,15 @@
+import { gold } from './support/repeat-blocks';
 import { expect, test } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
-import { SYNC_CHANNEL } from '@/core/room-messages';
-import type { JsonValue } from '@/core/json';
+import type { BrowserContext, Page } from '@playwright/test';
 import {
-  ADD,
+  listenRemote,
+  openClientWithPreset,
+  openSeededGm,
+  strength,
   addPartyMember,
-  connectionIdOf,
-  openClientBackground,
-  openClientWindow,
   pcSheet,
   postRemote,
   record,
-  seedStorage,
   storedCell,
   storedData,
   storedRecords,
@@ -19,6 +17,7 @@ import {
   type RoomClient,
   type StoredRecord,
 } from './support/room';
+import type { JsonValue } from '@/core/json';
 
 const ADD_ATTACK = 'Добавить в «Атаки»';
 const DENIED = 'Нет прав на правку';
@@ -320,45 +319,15 @@ test("a player with write access renames the sheet from its header, and the GM c
 });
 
 async function openGm(context: BrowserContext): Promise<RoomClient> {
-  const gm = await openClient(context, GM, RECORDS);
-  await expect(gm.window.getByRole('button', { name: ADD })).toBeVisible();
-
-  return gm;
+  return openSeededGm(context, GM, RECORDS, PRESET_TEXT);
 }
 
-// Opens one client. `records` seeds its device with the preset first; `null` seeds nothing.
 async function openClient(
   context: BrowserContext,
   params: ClientParams,
   records: readonly StoredRecord[] | null,
 ): Promise<RoomClient> {
-  const window = await openClientWindow(context, params);
-
-  if (records !== null) {
-    await seedStorage(window, records, PRESET_TEXT, params.device);
-  }
-
-  const background = await openClientBackground(context, params);
-
-  return { window, background, connectionId: connectionIdOf(params) };
-}
-
-function strength(page: Page): Locator {
-  return page.getByRole('tabpanel').getByRole('textbox', { name: 'Сила', exact: true });
-}
-
-function gold(page: Page): Locator {
-  return page.getByRole('tabpanel').getByRole('textbox', { name: 'Золото', exact: true });
-}
-
-// Collects the room messages this page hears, with the sender and the fields a reject echoes.
-async function listenRemote(page: Page): Promise<void> {
-  await page.evaluate((channel) => {
-    window.heardRemote = [];
-    window.mockPlatform.broadcast.onMessage(channel, (event) => {
-      window.heardRemote.push({ from: event.connectionId, data: event.data });
-    });
-  }, SYNC_CHANNEL);
+  return openClientWithPreset(context, params, records, PRESET_TEXT);
 }
 
 async function heardRemote(page: Page): Promise<HeardMessage[]> {

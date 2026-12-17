@@ -6,7 +6,7 @@
     "perf": "error",
     "style": "off"
   },
-  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y"],
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
   "ignorePatterns": [
     "dist/",
     "node_modules/",
@@ -90,6 +90,17 @@
         ]
       }
     ],
+    // The import plugin is on for `no-duplicates`: an import moved between files leaves a second
+    // statement for the same module, and no formatter merges it.
+    "import/no-duplicates": "error",
+    // The plugin's correctness rules (`default`, `namespace`, `no-absolute-path`,
+    // `no-empty-named-blocks`, `no-self-import`) also run. These three hold a module's default
+    // export apart from its named ones: a name read from the default object, or a default import
+    // named like a named export, can reach a different value in another library.
+    "import/no-named-as-default": "error",
+    "import/no-named-as-default-member": "error",
+    // Entry points load their stylesheet through a bare CSS import, which Vite bundles.
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
     // better-result errors use `_tag` as their tagged-union discriminator.
     "eslint/no-underscore-dangle": ["error", { "allow": ["_tag"] }],
     "no-eval": "error",

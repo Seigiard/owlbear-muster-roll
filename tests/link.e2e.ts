@@ -1,10 +1,11 @@
+import { block } from './support/repeat-blocks';
 import { expect, test } from '@playwright/test';
+import { loadPicker, waitForMenu } from './support/context-menu';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import type { Popover } from '@/platform/ports';
 import {
   ABSENT,
   ADD,
-  clientQuery,
   npcBlock,
   openClientBackground,
   openClientWindow,
@@ -153,7 +154,7 @@ test('each NPC repeat block shows its token status, read-only', async ({ page, c
   expect({
     goblin: await blockTokenCell(page, 'Гоблин').getByRole('img', { name: TOKEN_LINKED }).count(),
     skeleton: await blockTokenCell(page, 'Скелет').getByRole('img', { name: NO_TOKEN }).count(),
-    controls: await repeatBlock(page, 'Гоблин').getByRole('button', { name: TOKEN_LINKED }).count(),
+    controls: await block(page, 'Гоблин').getByRole('button', { name: TOKEN_LINKED }).count(),
   }).toEqual({ goblin: 1, skeleton: 1, controls: 0 });
 });
 
@@ -453,21 +454,7 @@ async function openPicker(
     await picker.addInitScript({ content: DROP_DELTAS });
   }
 
-  const query = new URLSearchParams(clientQuery(options.client ?? {}));
-  query.set('token', tokenId);
-  await picker.goto(`/picker.html?${query.toString()}`);
-  await expect(picker.locator('main')).toBeVisible();
-  await expect(picker.getByText('Загрузка…')).toHaveCount(0);
-
-  return picker;
-}
-
-async function waitForMenu(background: Page, ids: readonly string[]): Promise<void> {
-  await expect
-    .poll(() =>
-      background.evaluate(() => window.mockPlatform.contextMenuItems().map((item) => item.id)),
-    )
-    .toEqual(ids);
+  return loadPicker(picker, tokenId, options.client ?? {});
 }
 
 // One change of the room's scene, as Owlbear reports it.
@@ -530,7 +517,7 @@ function rootTokenCell(page: Page): Locator {
 }
 
 function blockTokenCell(page: Page, name: string): Locator {
-  return repeatBlock(page, name).locator('[data-cell-id="token"]');
+  return block(page, name).locator('[data-cell-id="token"]');
 }
 
 async function rootTokenStatus(page: Page): Promise<string> {
@@ -548,11 +535,6 @@ async function rootTokenStatus(page: Page): Promise<string> {
 // A target by its shown text, as the text keeps the two names apart with a comma.
 function targetButton(picker: Page, text: string): Locator {
   return picker.getByRole('button', { name: text, exact: true });
-}
-
-// A repeat block is a group named by its first field.
-function repeatBlock(page: Page, name: string): Locator {
-  return page.getByRole('tabpanel').getByRole('group', { name, exact: true });
 }
 
 // Each group's heading and its buttons' text: the target's name, and the status when it has a

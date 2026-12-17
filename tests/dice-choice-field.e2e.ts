@@ -1,7 +1,5 @@
-import { expect, test } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
-import type { Preset } from '@/core/preset';
 import {
+  shownNotifications,
   connectionIdOf,
   openClientBackground,
   openClientWindow,
@@ -11,6 +9,9 @@ import {
   type ClientParams,
   type RoomClient,
 } from './support/room';
+import { expect, test } from '@playwright/test';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
+import type { Preset } from '@/core/preset';
 
 const GM: ClientParams = { client: 'gm', device: 'gm', name: 'Мастер' };
 
@@ -144,10 +145,6 @@ async function openGm(context: BrowserContext): Promise<RoomClient> {
   const background = await openClientBackground(context, GM);
 
   return { window, background, connectionId: connectionIdOf(GM) };
-}
-
-async function shownNotifications(client: RoomClient): Promise<string[]> {
-  return client.background.evaluate(() => window.mockPlatform.shownNotifications());
 }
 
 function diePicker(page: Page): Locator {

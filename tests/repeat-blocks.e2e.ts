@@ -1,10 +1,11 @@
+import { region, isFocused, valuesOf } from './support/repeat-blocks';
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { z } from 'zod';
-import type { JsonValue } from '@/core/json';
 import {
-  ADD,
-  openBackground,
+  reloadClient,
+  simulateBackgroundMessage as postToWindow,
+  watchWire,
   openRoom,
   pcSheet,
   record,
@@ -13,8 +14,8 @@ import {
   storedRecords,
   type StoredRecord,
 } from './support/room';
+import type { JsonValue } from '@/core/json';
 
-const CHANNEL = 'app.muster-roll/ui';
 const BAD_NUMBER = 'Нужно число';
 
 // TASK-37: a new instance id is 8 characters of the URL-safe nanoid alphabet.
@@ -529,10 +530,6 @@ function strField(page: Page): Locator {
   return region(page, 'Сетка').getByRole('textbox', { name: 'Сила', exact: true });
 }
 
-function region(page: Page, name: string): Locator {
-  return page.getByRole('tabpanel').getByRole('region', { name });
-}
-
 function attackFields(page: Page): Locator {
   return region(page, 'Атаки').getByRole('textbox', { name: 'attack', exact: true });
 }
@@ -565,21 +562,6 @@ function focusedBlockValue(page: Page): Promise<string> {
 
     return value?.value ?? '';
   });
-}
-
-// The values of the matched fields, in page order.
-function valuesOf(fields: Locator): Promise<string[]> {
-  return fields.evaluateAll((elements) =>
-    elements.map((element) =>
-      element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
-        ? element.value
-        : '',
-    ),
-  );
-}
-
-async function isFocused(locator: Locator): Promise<boolean> {
-  return locator.evaluate((element) => element === document.activeElement);
 }
 
 async function box(locator: Locator): Promise<{
@@ -635,15 +617,6 @@ async function answerOnlyFromTest(
   return { engine: delta?.engine ?? '', seq: delta?.seq ?? 0 };
 }
 
-async function watchWire(page: Page): Promise<void> {
-  await page.evaluate((channel) => {
-    window.wireTexts = [];
-    window.mockPlatform.broadcast.onMessage(channel, (event) => {
-      window.wireTexts.push(JSON.stringify(event.data));
-    });
-  }, CHANNEL);
-}
-
 async function wireMessages<Schema extends z.ZodType>(
   page: Page,
   schema: Schema,
@@ -666,22 +639,8 @@ async function sentBlockAdds(page: Page): Promise<string[]> {
   return (await wireMessages(page, blockAddSchema)).map((sent) => sent.command.instanceId);
 }
 
-async function postToWindow(page: Page, message: JsonValue): Promise<void> {
-  await page.evaluate(
-    ([channel, text]) => {
-      void window.mockPlatform.broadcast.sendMessage(channel, JSON.parse(text), {
-        destination: 'LOCAL',
-      });
-    },
-    [CHANNEL, JSON.stringify(message)] as const,
-  );
-}
-
 async function reload(page: Page, context: BrowserContext, background: Page): Promise<void> {
-  await background.close();
-  await page.reload();
-  await openBackground(context);
-  await expect(page.getByRole('button', { name: ADD })).toBeVisible();
+  await reloadClient(page, context, background);
   await expect(page.getByRole('tab', { name: 'Брок', selected: true })).toBeVisible();
 }
 

@@ -1,16 +1,20 @@
+import {
+  playerHeader,
+  accessPanel,
+  playerEditCheckbox as mayEdit,
+} from './support/access-controls';
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { cssValue, renderedColor, tokenColor } from './support/colors';
 import {
+  lastCommandAfterWatch as lastCommand,
+  openClientWithPreset,
+  postRejection,
   ADD,
   addPartyMember,
-  connectionIdOf,
-  openClientBackground,
   npcBlock,
-  openClientWindow,
   pcSheet,
   record,
-  seedStorage,
   storedData,
   watchCommands,
   type ClientParams,
@@ -28,7 +32,6 @@ const GUEST_NOTE =
   'Гость привязан к своему браузеру. Из другого браузера доступ придётся выдать снова.';
 
 const ACL_FAILED = 'Не удалось изменить доступ. Попробуйте ещё раз.';
-const UI_CHANNEL = 'app.muster-roll/ui';
 const SHEET_NAME = 'Имя листа';
 
 // The GM keeps its records in this browser's shared storage, so `storedData` reads them. The player
@@ -451,9 +454,11 @@ test('a refused change puts the box back and says so in the panel', async ({ con
   await mayEdit(gm.window, 'Вова').check();
   await expect(mayEdit(gm.window, 'Вова')).toBeChecked();
   // #when
-  await postRejection(gm.window, await lastAclSet(gm.window));
+  await postRejection(gm.window, await lastCommand(gm.window, 'acl-set'));
   // #then: well before the timeout, so only the rejection can explain it.
-  await expect(mayEdit(gm.window, 'Вова')).not.toBeChecked({ timeout: 2000 });
+  await expect(mayEdit(gm.window, 'Вова')).not.toBeChecked({
+    timeout: 2000,
+  });
   await expect(accessPanel(gm.window).getByRole('status')).toHaveText(ACL_FAILED, {
     timeout: 2000,
   });
@@ -470,7 +475,9 @@ test('a change with no answer is dropped after 5 s and says so in the panel', as
   await mayEdit(gm.window, 'Вова').check();
   // #then
   await expect(mayEdit(gm.window, 'Вова')).toBeChecked();
-  await expect(mayEdit(gm.window, 'Вова')).not.toBeChecked({ timeout: 8000 });
+  await expect(mayEdit(gm.window, 'Вова')).not.toBeChecked({
+    timeout: 8000,
+  });
   await expect(accessPanel(gm.window).getByRole('status')).toHaveText(ACL_FAILED);
 });
 
@@ -492,53 +499,9 @@ async function openClient(
   records: readonly StoredRecord[] | null,
   presetText = PRESET_TEXT,
 ): Promise<RoomClient> {
-  const window = await openClientWindow(context, params);
-
-  if (records !== null) {
-    await seedStorage(window, records, presetText, params.device);
-  }
-
-  const background = await openClientBackground(context, params);
-
-  return { window, background, connectionId: connectionIdOf(params) };
+  return openClientWithPreset(context, params, records, presetText);
 }
 
 function accessChip(page: Page): Locator {
   return page.getByRole('button', { name: ACCESS, exact: true });
-}
-
-function accessPanel(page: Page): Locator {
-  return page.getByRole('region', { name: ACCESS, exact: true });
-}
-
-function mayEdit(page: Page, player: string): Locator {
-  return accessPanel(page)
-    .getByRole('group', { name: player, exact: true })
-    .getByRole('checkbox', { name: `${player}: может править`, exact: true });
-}
-
-// The id of the last `acl-set` this window sent. Needs `watchCommands` first.
-async function lastAclSet(page: Page): Promise<string> {
-  await expect
-    .poll(() => page.evaluate(() => window.seenCommands.filter((seen) => seen.type === 'acl-set')))
-    .toHaveLength(1);
-
-  return page.evaluate(() => window.seenCommands.find((seen) => seen.type === 'acl-set')?.id ?? '');
-}
-
-async function postRejection(page: Page, id: string): Promise<void> {
-  await page.evaluate(
-    ([channel, commandId]) => {
-      void window.mockPlatform.broadcast.sendMessage(
-        channel,
-        { t: 'command-rejected', id: commandId, reason: 'deleted-sheet' },
-        { destination: 'LOCAL' },
-      );
-    },
-    [UI_CHANNEL, id] as const,
-  );
-}
-
-function playerHeader(page: Page): Locator {
-  return page.getByRole('tabpanel').locator('header');
 }

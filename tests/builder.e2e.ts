@@ -2,6 +2,7 @@ import { fixtureSnapshotCells, fixtureSnapshotBlocks } from './support/block-fix
 import { readFileSync } from 'node:fs';
 import { Result } from 'better-result';
 import { expect, test } from '@playwright/test';
+import { chooseOpenBuilderFile } from './support/builder';
 import type { BrowserContext, Download, Locator, Page } from '@playwright/test';
 import { parsePresetFile } from '@/core/preset';
 import type { Template } from '@/core/preset';
@@ -11,7 +12,7 @@ import {
   queueBrowserFile,
   rewriteBrowserFile,
 } from './support/file-access';
-import { openBackground } from './support/room';
+import { openEmptyRoom as openRoomEmptyRoom } from './support/room';
 
 // TASK-38: the preset builder page (CAP-20 to CAP-28). It runs with no Owlbear and no background
 // page; the window and its background take part only where a file goes into a room.
@@ -305,23 +306,13 @@ async function openFromMenu(page: Page, label: string): Promise<void> {
 async function openFile(page: Page, name: string, text: string): Promise<void> {
   await queueBrowserFile(page, name, text);
   const menu = await openFileMenu(page, 'Пресет');
-  const openAnother = menu.getByRole('menuitem', { name: 'Открыть другой файл…' });
-  await (
-    (await openAnother.count()) === 1
-      ? openAnother
-      : menu.getByRole('menuitem', { name: 'Открыть файл…' })
-  ).click();
+  await chooseOpenBuilderFile(menu);
 }
 
 async function openSnapshotFile(page: Page, name: string, text: string): Promise<void> {
   await queueBrowserFile(page, name, text);
   const menu = await openFileMenu(page, 'Снимок');
-  const openAnother = menu.getByRole('menuitem', { name: 'Открыть другой файл…' });
-  await (
-    (await openAnother.count()) === 1
-      ? openAnother
-      : menu.getByRole('menuitem', { name: 'Открыть файл…' })
-  ).click();
+  await chooseOpenBuilderFile(menu);
 }
 
 function playerPreviewPreset(includePrivateTab = false): string {
@@ -426,9 +417,7 @@ function roleSwitch(page: Page): Locator {
 
 // The builder's dev server serves the window too, so a test can load a file into a mock room.
 async function openWindowAndBackground(page: Page, context: BrowserContext): Promise<void> {
-  await page.goto('/index.html');
-  await openBackground(context);
-  await expect(page.getByRole('button', { name: copy.command.loadPreset })).toBeVisible();
+  await openRoomEmptyRoom(page, context, copy.command.loadPreset);
 }
 
 test('opens on the empty preset: one problem, download off, and the empty preview', async ({

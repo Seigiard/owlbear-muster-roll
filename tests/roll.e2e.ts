@@ -1,20 +1,18 @@
-import { expect, test } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
-import type { JsonValue } from '@/core/json';
 import {
-  ADD,
-  connectionIdOf,
+  shownNotifications,
+  openClient as openRoomClient,
+  openSeededGm,
   npcBlock,
-  openClientBackground,
-  openClientWindow,
   pcSheet,
   postRemote,
   record,
-  seedStorage,
   type ClientParams,
   type RoomClient,
   type StoredRecord,
 } from './support/room';
+import { expect, test } from '@playwright/test';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
+import type { JsonValue } from '@/core/json';
 
 const BAD_NUMBER = 'Нужно число';
 const BAD_FORMULA_RESULT = 'Нельзя бросить: формула не дала числа';
@@ -340,13 +338,10 @@ test('a referenced field in an input error gives the field error and sends nothi
 });
 
 async function openGm(context: BrowserContext): Promise<RoomClient> {
-  const window = await openClientWindow(context, GM);
-  await seedStorage(window, RECORDS, JSON.stringify(PRESET), GM.device);
-  const background = await openClientBackground(context, GM);
-  await expect(window.getByRole('button', { name: ADD })).toBeVisible();
-  await expect(diceButton(window, 'Сила')).toBeVisible();
+  const gm = await openSeededGm(context, GM, RECORDS, JSON.stringify(PRESET));
+  await expect(diceButton(gm.window, 'Сила')).toBeVisible();
 
-  return { window, background, connectionId: connectionIdOf(GM) };
+  return gm;
 }
 
 // A roll as a player's client would send it, with `hidden` as given.
@@ -366,15 +361,7 @@ function forgedRoll(id: string, hidden: boolean): JsonValue {
 }
 
 async function openPlayer(context: BrowserContext): Promise<RoomClient> {
-  const window = await openClientWindow(context, PLAYER);
-  const background = await openClientBackground(context, PLAYER);
-
-  return { window, background, connectionId: connectionIdOf(PLAYER) };
-}
-
-// The background shows every roll, so its notifications are the client's.
-async function shownNotifications(client: RoomClient): Promise<string[]> {
-  return client.background.evaluate(() => window.mockPlatform.shownNotifications());
+  return openRoomClient(context, PLAYER);
 }
 
 function diceButton(page: Page, name: string): Locator {

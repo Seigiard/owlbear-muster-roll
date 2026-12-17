@@ -1,16 +1,21 @@
+import {
+  playerHeader,
+  accessPanel,
+  playerEditCheckbox as mayEdit,
+} from './support/access-controls';
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import {
+  lastCommandAfterWatch as lastCommand,
+  openClientWithPreset,
+  openSeededGm as openRoomSeededGm,
+  postRejection,
   ABSENT,
   ADD,
   addPartyMember,
   afterSettling,
-  connectionIdOf,
-  openClientBackground,
-  openClientWindow,
   pcSheet,
   record,
-  seedStorage,
   storedData,
   watchCommands,
   type ClientParams,
@@ -28,7 +33,6 @@ const GM: ClientParams = { client: 'a', name: 'Мастер' };
 
 // A GM whose own player id the test names in a record.
 const GM_WITH_ID: ClientParams = { client: 'a', name: 'Мастер', player: 'master' };
-const UI_CHANNEL = 'app.muster-roll/ui';
 
 // `ACCESS_CHANGE_TIMEOUT_MS` in `src/core/timing.ts`.
 const ACCESS_CHANGE_TIMEOUT_MS = 5000;
@@ -140,6 +144,7 @@ test('the panel has one radio group "Его лист" with "Никто" and one 
 }) => {
   // #given: Гена holds an owner link and is not in the room.
   const gm = await openGm(context, [...RECORDS, record('plink:brok:gena', { name: 'Гена' })]);
+
   await openClient(context, PLAYER, null);
   // #when
   await accessChip(gm.window).click();
@@ -307,6 +312,7 @@ test('the next pick after two live plink: records tombstones both', async ({ con
 test('a sheet delete tombstones its plink: records', async ({ context }) => {
   // #given
   const gm = await openGm(context, [...RECORDS, record('plink:brok:vova', { name: 'Вова' })]);
+
   // #when
   await gm.window.getByRole('button', { name: 'Удалить лист' }).click();
   await gm.window.getByRole('button', { name: 'Удалить', exact: true }).click();
@@ -364,6 +370,7 @@ test("a pick in the GM's panel moves the sheet to the front of the player's tab 
 test('a pick with no answer goes back after 5 s and says so in the panel', async ({ context }) => {
   // #given: Вова holds access and is not in the room. With the background closed, nothing answers.
   const gm = await openGm(context, [...RECORDS, record('acl:brok:vova', { name: 'Вова' })]);
+
   await accessChip(gm.window).click();
   await gm.background.close();
   // #when
@@ -412,6 +419,7 @@ test('the radio group is apart from the rows, and only the checked option takes 
 }) => {
   // #given
   const gm = await openGm(context, [...RECORDS, record('plink:brok:lisa', { name: 'Лиза' })]);
+
   await openClient(context, PLAYER, null);
   // #when
   await accessChip(gm.window).click();
@@ -428,6 +436,7 @@ test('the radio group is apart from the rows, and only the checked option takes 
 test('a refused pick puts the radio back and says so in the panel', async ({ context }) => {
   // #given: with the background closed, nothing answers but the rejection.
   const gm = await openGm(context, [...RECORDS, record('acl:brok:vova', { name: 'Вова' })]);
+
   await accessChip(gm.window).click();
   await watchCommands(gm.window);
   await gm.background.close();
@@ -493,35 +502,19 @@ async function openGm(
   context: BrowserContext,
   records: readonly StoredRecord[],
 ): Promise<RoomClient> {
-  const gm = await openClient(context, GM, records);
-  await expect(gm.window.getByRole('button', { name: ADD })).toBeVisible();
-
-  return gm;
+  return openRoomSeededGm(context, GM, records, PRESET_TEXT);
 }
 
-// Opens one client. `records` seeds its device with the preset first; `null` seeds nothing.
 async function openClient(
   context: BrowserContext,
   params: ClientParams,
   records: readonly StoredRecord[] | null,
 ): Promise<RoomClient> {
-  const window = await openClientWindow(context, params);
-
-  if (records !== null) {
-    await seedStorage(window, records, PRESET_TEXT, params.device);
-  }
-
-  const background = await openClientBackground(context, params);
-
-  return { window, background, connectionId: connectionIdOf(params) };
+  return openClientWithPreset(context, params, records, PRESET_TEXT);
 }
 
 function accessChip(page: Page): Locator {
   return page.getByRole('tabpanel').getByRole('button', { name: ACCESS, exact: true });
-}
-
-function accessPanel(page: Page): Locator {
-  return page.getByRole('region', { name: ACCESS, exact: true });
 }
 
 function ownerGroup(page: Page): Locator {
@@ -530,12 +523,6 @@ function ownerGroup(page: Page): Locator {
 
 function ownerRadio(page: Page, name: string): Locator {
   return ownerGroup(page).getByRole('radio', { name, exact: true });
-}
-
-function mayEdit(page: Page, player: string): Locator {
-  return accessPanel(page)
-    .getByRole('group', { name: player, exact: true })
-    .getByRole('checkbox', { name: `${player}: может править`, exact: true });
 }
 
 function ownTab(page: Page, name: string): Locator {
@@ -552,35 +539,4 @@ async function expectTabNames(page: Page, names: readonly string[]): Promise<voi
     // oxlint-disable-next-line no-await-in-loop
     await expect(tabs.nth(index)).toHaveAccessibleName(name);
   }
-}
-
-// The id of the last command of `type` this window sent. Needs `watchCommands` first.
-async function lastCommand(page: Page, type: string): Promise<string> {
-  await expect
-    .poll(() =>
-      page.evaluate((wanted) => window.seenCommands.filter((seen) => seen.type === wanted), type),
-    )
-    .toHaveLength(1);
-
-  return page.evaluate(
-    (wanted) => window.seenCommands.find((seen) => seen.type === wanted)?.id ?? '',
-    type,
-  );
-}
-
-async function postRejection(page: Page, id: string): Promise<void> {
-  await page.evaluate(
-    ([channel, commandId]) => {
-      void window.mockPlatform.broadcast.sendMessage(
-        channel,
-        { t: 'command-rejected', id: commandId, reason: 'deleted-sheet' },
-        { destination: 'LOCAL' },
-      );
-    },
-    [UI_CHANNEL, id] as const,
-  );
-}
-
-function playerHeader(page: Page): Locator {
-  return page.getByRole('tabpanel').locator('header');
 }

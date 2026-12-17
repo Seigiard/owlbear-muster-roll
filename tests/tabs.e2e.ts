@@ -1,19 +1,17 @@
 import { expect, test } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
-import { copy } from '@/copy';
 import {
-  ADD,
-  connectionIdOf,
-  openClientBackground,
-  openClientWindow,
+  shownNotifications,
+  openSeededGm,
   pcSheet,
   record,
   repRecord,
-  seedStorage,
   type ClientParams,
   type RoomClient,
   type StoredRecord,
 } from './support/room';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
+import { copy } from '@/copy';
+import { sheetTab } from './support/sheet-tabs';
 
 // TASK-58, CAP-34: a sheet shows one tab of its template at a time.
 const OPEN_ITEM = 'app.muster-roll/open-sheet';
@@ -249,20 +247,10 @@ test(
 );
 
 async function openGm(context: BrowserContext): Promise<RoomClient> {
-  const window = await openClientWindow(context, GM);
-  await seedStorage(window, RECORDS, JSON.stringify(PRESET), GM.device);
-  const background = await openClientBackground(context, GM);
-  await expect(window.getByRole('button', { name: ADD })).toBeVisible();
-  await expect(sheetTab(window, 'Основное')).toBeVisible();
+  const gm = await openSeededGm(context, GM, RECORDS, JSON.stringify(PRESET));
+  await expect(sheetTab(gm.window, 'Основное')).toBeVisible();
 
-  return { window, background, connectionId: connectionIdOf(GM) };
-}
-
-// A tab of the open sheet's tab row, apart from the sheet tabs of the bar.
-function sheetTab(page: Page, name: string): Locator {
-  return page
-    .getByRole('tablist', { name: copy.label.sheetTabs })
-    .getByRole('tab', { name, exact: true });
+  return gm;
 }
 
 function sectionHeading(page: Page, name: string): Locator {
@@ -272,8 +260,4 @@ function sectionHeading(page: Page, name: string): Locator {
 // A repeat block is a group named by its first field.
 function repeatBlock(page: Page, name: string): Locator {
   return page.locator('[data-sheet-body]').getByRole('group', { name, exact: true });
-}
-
-async function shownNotifications(client: RoomClient): Promise<string[]> {
-  return client.background.evaluate(() => window.mockPlatform.shownNotifications());
 }

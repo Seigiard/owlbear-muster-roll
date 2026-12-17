@@ -1,27 +1,27 @@
-import { expect, test } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
-import { inflateSync, strFromU8 } from 'fflate';
-import { z } from 'zod';
-import type { JsonValue } from '@/core/json';
 import {
+  shownNotifications,
+  openClient as openRoomClient,
+  openSeededGm,
   ABSENT,
-  ADD,
   addPartyMember,
-  connectionIdOf,
   isStorageKeyInGeneration,
-  openClientBackground,
   openClientWindow,
   pcSheet,
   record,
   roomKeys,
   repRecord,
-  seedStorage,
   storedCell,
   storedData,
   type ClientParams,
   type RoomClient,
   type StoredRecord,
 } from './support/room';
+import { expect, test } from '@playwright/test';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
+import { inflateSync, strFromU8 } from 'fflate';
+import { z } from 'zod';
+import { uploadFile as uploadBrowserFile } from './support/file-access';
+import type { JsonValue } from '@/core/json';
 
 const UPLOAD = 'Загрузить пресет';
 const CANCEL = 'Отменить';
@@ -452,20 +452,14 @@ async function openGm(
   records: readonly StoredRecord[] = RECORDS,
   preset = BEFORE,
 ): Promise<RoomClient> {
-  const window = await openClientWindow(context, GM);
-  await seedStorage(window, records, preset);
-  const background = await openClientBackground(context, GM);
-  await expect(window.getByRole('button', { name: ADD })).toBeVisible();
-  await expect(valueField(window, 'Сила')).toHaveValue('14');
+  const gm = await openSeededGm(context, GM, records, preset);
+  await expect(valueField(gm.window, 'Сила')).toHaveValue('14');
 
-  return { window, background, connectionId: connectionIdOf(GM) };
+  return gm;
 }
 
 async function openPlayer(context: BrowserContext): Promise<RoomClient> {
-  const window = await openClientWindow(context, PLAYER);
-  const background = await openClientBackground(context, PLAYER);
-
-  return { window, background, connectionId: connectionIdOf(PLAYER) };
+  return openRoomClient(context, PLAYER);
 }
 
 async function openSettings(page: Page): Promise<void> {
@@ -481,14 +475,7 @@ async function clearField(page: Page, name: string): Promise<void> {
 }
 
 async function uploadFile(page: Page, text: string): Promise<void> {
-  const choosing = page.waitForEvent('filechooser');
-  await uploadButton(page).click();
-  const chooser = await choosing;
-  await chooser.setFiles({
-    name: 'preset.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(text),
-  });
+  await uploadBrowserFile(page, uploadButton(page), 'preset.json', text);
 }
 
 // The upload of the "Пресет" section, not the confirm button of the block.
@@ -515,11 +502,6 @@ function diceButton(page: Page, name: string): Locator {
 // The live line that follows a dice button.
 function messageUnder(page: Page, name: string): Locator {
   return diceButton(page, name).locator('xpath=following-sibling::span[@aria-live]');
-}
-
-// The background shows every roll, so its notifications are the client's.
-async function shownNotifications(client: RoomClient): Promise<string[]> {
-  return client.background.evaluate(() => window.mockPlatform.shownNotifications());
 }
 
 async function storedPreset(page: Page): Promise<JsonValue> {

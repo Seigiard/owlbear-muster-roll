@@ -1,4 +1,4 @@
-import clsx from 'clsx';
+import { clsx } from 'clsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, PointerEvent, FocusEvent, KeyboardEvent } from 'react';
 import { Tooltip, TooltipTriggerStateContext } from 'react-aria-components';

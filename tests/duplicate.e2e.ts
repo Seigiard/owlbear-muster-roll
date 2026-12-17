@@ -5,23 +5,23 @@ import type { JsonValue } from '@/core/json';
 import { blockDataSchema, cellValues } from '@/core/records';
 import { cssValue, renderedColor, tokenColor } from './support/colors';
 import {
+  simulateBackgroundMessage as postToWindow,
   ADD,
   afterSettling,
-  connectionIdOf,
   npcBlock,
   openBackground,
-  openClientBackground,
-  openClientWindow,
+  openClientWithPreset,
   openRoom,
+  openRoomNpcTab,
   pcSheet,
   record as makeRecord,
   repRecord,
-  seedStorage,
   watchCommands,
   type ClientParams,
   type RoomClient,
   type StoredRecord,
 } from './support/room';
+import { block, blockNames, blocks } from './support/repeat-blocks';
 
 const ADD_NPC = 'Добавить в «Противники»';
 const DUPLICATE = 'Дублировать…';
@@ -29,7 +29,6 @@ const CONFIRM = 'Дублировать';
 const CANCEL = 'Отменить';
 const COUNT = 'Количество копий (1–50)';
 const FAILED = 'Не удалось дублировать. Попробуйте ещё раз.';
-const CHANNEL = 'app.muster-roll/ui';
 const BAD_COUNT = 'Нужно число от 1 до 50';
 
 // TASK-37: a new instance id is 8 characters of the URL-safe nanoid alphabet.
@@ -534,16 +533,12 @@ async function sentDuplicates(page: Page): Promise<string[]> {
     .map((command) => command.id);
 }
 
-async function openNpcTab(
-  page: Page,
+async function openClient(
   context: BrowserContext,
-  records: readonly StoredRecord[],
-): Promise<Page> {
-  const background = await openRoom(page, context, records, D20_PRESET);
-  await page.getByRole('tab', { name: 'NPC' }).click();
-  await expect(page.getByRole('button', { name: ADD_NPC })).toBeVisible();
-
-  return background;
+  params: ClientParams,
+  records: readonly StoredRecord[] | null,
+): Promise<RoomClient> {
+  return openClientWithPreset(context, params, records, D20_PRESET);
 }
 
 async function openGm(context: BrowserContext, records: readonly StoredRecord[]): Promise<void> {
@@ -551,33 +546,12 @@ async function openGm(context: BrowserContext, records: readonly StoredRecord[])
   await expect(gm.window.getByRole('button', { name: ADD })).toBeVisible();
 }
 
-// Opens one client. `records` seeds its device with the preset first; `null` seeds nothing.
-async function openClient(
+async function openNpcTab(
+  page: Page,
   context: BrowserContext,
-  params: ClientParams,
-  records: readonly StoredRecord[] | null,
-): Promise<RoomClient> {
-  const window = await openClientWindow(context, params);
-
-  if (records !== null) {
-    await seedStorage(window, records, D20_PRESET, params.device);
-  }
-
-  const background = await openClientBackground(context, params);
-
-  return { window, background, connectionId: connectionIdOf(params) };
-}
-
-// Plays the background's part: the window cannot tell this message from one the engine sent.
-async function postToWindow(page: Page, message: JsonValue): Promise<void> {
-  await page.evaluate(
-    ([channel, text]) => {
-      void window.mockPlatform.broadcast.sendMessage(channel, JSON.parse(text), {
-        destination: 'LOCAL',
-      });
-    },
-    [CHANNEL, JSON.stringify(message)] as const,
-  );
+  records: readonly StoredRecord[],
+): Promise<Page> {
+  return openRoomNpcTab(page, context, records, D20_PRESET, ADD_NPC);
 }
 
 // Closes every background the test opened, reloads the window and opens one background again.
@@ -613,27 +587,12 @@ async function duplicateBy(page: Page, position: number, count: string): Promise
   await countBlock(page).getByRole('button', { name: CONFIRM }).click();
 }
 
-// Each repeat block is a group named by its first field.
-function blocks(page: Page): Locator {
-  return page.getByRole('tabpanel').locator('[data-repeat-block]');
-}
-
-function block(page: Page, name: string): Locator {
-  return page.getByRole('tabpanel').getByRole('group', { name, exact: true });
-}
-
 function countBlock(page: Page): Locator {
   return page.getByRole('group', { name: COUNT });
 }
 
 function countField(page: Page): Locator {
   return page.getByRole('textbox', { name: COUNT });
-}
-
-async function blockNames(page: Page): Promise<string[]> {
-  return blocks(page).evaluateAll((shown) =>
-    shown.map((one) => one.getAttribute('aria-label') ?? ''),
-  );
 }
 
 async function blockValues(page: Page, name: string): Promise<typeof SKELETON_VALUES> {

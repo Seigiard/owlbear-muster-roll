@@ -1,23 +1,23 @@
-import { expect, test } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
-import type { JsonValue } from '@/core/json';
-import { SYNC_CHANNEL } from '@/core/room-messages';
-import { parseEngineMessage, UI_CHANNEL } from '@/core/ui-messages';
+import { gold } from './support/repeat-blocks';
 import {
+  shownNotifications as notifications,
+  openClientWithPreset,
+  strength,
   ADD,
   addPartyMember,
-  connectionIdOf,
-  openClientBackground,
-  openClientWindow,
   pcSheet,
   postRemote,
   record,
-  seedStorage,
   storedCell,
   type ClientParams,
   type RoomClient,
   type StoredRecord,
 } from './support/room';
+import { expect, test } from '@playwright/test';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
+import type { JsonValue } from '@/core/json';
+import { SYNC_CHANNEL } from '@/core/room-messages';
+import { parseEngineMessage, UI_CHANNEL } from '@/core/ui-messages';
 
 // The strings of the 3.4 spec and the copy catalog, written out by hand.
 const PENDING = 'Ожидает';
@@ -446,15 +446,7 @@ async function openClient(
   params: ClientParams,
   records: readonly StoredRecord[] | null,
 ): Promise<RoomClient> {
-  const window = await openClientWindow(context, params);
-
-  if (records !== null) {
-    await seedStorage(window, records, PRESET_TEXT, params.device);
-  }
-
-  const background = await openClientBackground(context, params);
-
-  return { window, background, connectionId: connectionIdOf(params) };
+  return openClientWithPreset(context, params, records, PRESET_TEXT);
 }
 
 // Collects the record of every `propose` this page hears.
@@ -548,20 +540,8 @@ async function rejectProposal(gm: RoomClient, prefix: string): Promise<void> {
   });
 }
 
-async function notifications(client: RoomClient): Promise<string[]> {
-  return client.background.evaluate(() => window.mockPlatform.shownNotifications());
-}
-
 function mark(page: Page): Locator {
   return page.getByRole('tabpanel').getByText(PENDING, { exact: true });
-}
-
-function strength(page: Page): Locator {
-  return page.getByRole('tabpanel').getByRole('textbox', { name: 'Сила', exact: true });
-}
-
-function gold(page: Page): Locator {
-  return page.getByRole('tabpanel').getByRole('textbox', { name: 'Золото', exact: true });
 }
 
 function dexterity(page: Page): Locator {

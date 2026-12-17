@@ -1,8 +1,7 @@
 import { Result } from 'better-result';
 import { assembleRecords, mergeRecords } from '@/core/merge';
 import { blockAddress } from '@/core/block-address';
-import { fixturePatch } from '../../tests/support/block-fixtures';
-import { fixtureRecord } from '../../tests/support/block-fixtures';
+import { fixturePatch, fixtureRecord } from '../../tests/support/block-fixtures';
 import { describe, expect, test } from 'bun:test';
 import { decodePreset, encodePreset, type Preset } from '@/core/preset';
 import {

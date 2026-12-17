@@ -1,4 +1,4 @@
-import clsx from 'clsx';
+import { clsx } from 'clsx';
 import { useStore } from '@nanostores/react';
 import {
   useCallback,
@@ -20,8 +20,8 @@ import {
   formatPresetFile,
   type Preset,
   type PresetFailure,
+  encodePreset,
 } from '@/core/preset';
-import { encodePreset } from '@/core/preset';
 import { Result } from 'better-result';
 import {
   importSnapshot,

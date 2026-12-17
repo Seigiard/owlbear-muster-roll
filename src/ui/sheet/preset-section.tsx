@@ -1,4 +1,4 @@
-import clsx from 'clsx';
+import { clsx } from 'clsx';
 import { useContext, useId, useRef, useState } from 'react';
 import type { ReactNode, RefCallback } from 'react';
 

@@ -4,12 +4,10 @@ import { inflateSync, strFromU8 } from 'fflate';
 import { z } from 'zod';
 import type { JsonValue } from '@/core/json';
 import {
-  connectionIdOf,
-  openClientBackground,
-  openClientWindow,
+  openClientWithPreset,
+  strength,
   pcSheet,
   record,
-  seedStorage,
   type ClientParams,
   type RoomClient,
   type StoredRecord,
@@ -146,31 +144,11 @@ test('a copy that does not fit next to the other metadata is not written, and th
   expect(await roomCopyRecordKeys(a.window)).toEqual([]);
 });
 
-async function openClient(
-  context: BrowserContext,
-  params: ClientParams,
-  records: readonly StoredRecord[] | null,
-): Promise<RoomClient> {
-  const window = await openClientWindow(context, params);
-
-  if (records !== null) {
-    await seedStorage(window, records, PRESET_TEXT, params.device);
-  }
-
-  const background = await openClientBackground(context, params);
-
-  return { window, background, connectionId: connectionIdOf(params) };
-}
-
 async function hidePage(page: Page): Promise<void> {
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
     document.dispatchEvent(new Event('visibilitychange'));
   });
-}
-
-function strength(page: Page): Locator {
-  return page.getByRole('tabpanel').getByRole('textbox', { name: 'Сила', exact: true });
 }
 
 function roomCopyText(page: Page): Locator {
@@ -215,4 +193,12 @@ async function roomCopyRecords(page: Page): Promise<z.infer<typeof copyRecordsSc
 
 function kilobytes(bytes: number): string {
   return (bytes / 1000).toFixed(1).replace('.', ',');
+}
+
+async function openClient(
+  context: BrowserContext,
+  params: ClientParams,
+  records: readonly StoredRecord[] | null,
+): Promise<RoomClient> {
+  return openClientWithPreset(context, params, records, PRESET_TEXT);
 }
