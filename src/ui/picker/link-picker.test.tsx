@@ -840,7 +840,6 @@ async function openPickerHarness(options: PickerOptions): Promise<Harness> {
   const answers: ((outcome: LinkOutcome) => void)[] = [];
   const container = document.createElement('div');
   const root = createRoot(container);
-  let commands = 0;
   document.body.append(container);
   mountedRoots.push(root);
   store.replaceAll([...SHEETS, ...(options.records ?? [])], [], [], options.sync ?? GM_LIVE);
@@ -884,7 +883,6 @@ async function openPickerHarness(options: PickerOptions): Promise<Harness> {
         tokenId={TOKEN}
         store={store}
         sendCommand={(command) => {
-          commands += 1;
           steps.push({ kind: 'send', command });
 
           return new Promise<LinkOutcome>((resolve) => answers.push(resolve));
