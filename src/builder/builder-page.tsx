@@ -550,21 +550,7 @@ export function BuilderPage({
     }
 
     enqueueWrite('preset', file, textForWrite(files.preset, presetText), presetText);
-  }, [
-    fileAccess,
-    enqueueWrite,
-    files.preset,
-    files.preset.conflict,
-    files.preset.file,
-    files.preset.failedDocumentText,
-    files.preset.forceWrite,
-    files.preset.lastDocumentText,
-    files.preset.refusedDocumentText,
-    files.preset.restoreDocumentText,
-    files.preset.restoreText,
-    presetText,
-    problems.length,
-  ]);
+  }, [fileAccess, enqueueWrite, files.preset, presetText, problems.length]);
 
   useEffect(() => {
     const file = files.snapshot.file;
@@ -611,19 +597,7 @@ export function BuilderPage({
       textForWrite(files.snapshot, generatedSnapshot),
       generatedSnapshot,
     );
-  }, [
-    fileAccess,
-    enqueueWrite,
-    files.snapshot,
-    files.snapshot.file,
-    files.snapshot.failedDocumentText,
-    files.snapshot.forceWrite,
-    files.snapshot.lastDocumentText,
-    files.snapshot.refusedDocumentText,
-    files.snapshot.restoreDocumentText,
-    files.snapshot.restoreText,
-    generatedSnapshot,
-  ]);
+  }, [fileAccess, enqueueWrite, files.snapshot, generatedSnapshot]);
 
   async function handleExternalResult(
     kind: FileBlockKind,
@@ -730,9 +704,9 @@ export function BuilderPage({
     });
   }
 
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- Keep one subscription effect per attached-file reference; the callback reads current state from filesRef.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies -- Keep one subscription effect per attached-file reference; the callback reads current state from filesRef.
   useEffect(() => followAttachedFile('preset'), [fileAccess, files.preset.file?.reference?.id]);
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- Keep one subscription effect per attached-file reference; the callback reads current state from filesRef.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies -- Keep one subscription effect per attached-file reference; the callback reads current state from filesRef.
   useEffect(() => followAttachedFile('snapshot'), [fileAccess, files.snapshot.file?.reference?.id]);
 
   function resolveConflict(kind: FileBlockKind, takeFile: boolean): void {

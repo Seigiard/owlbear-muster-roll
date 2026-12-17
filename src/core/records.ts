@@ -152,9 +152,7 @@ export function parseStoredRecord(
 }
 
 // A plain row is a command address, not a storage identity.
-export function rowKey(sheetId: string, rowId: string): string {
-  void rowId;
-
+export function rowKey(sheetId: string, _rowId: string): string {
   return blockKey(sheetId);
 }
 

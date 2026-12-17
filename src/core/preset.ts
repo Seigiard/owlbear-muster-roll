@@ -1028,7 +1028,7 @@ function treeProblems(template: Template, templatePath: number[]): PresetProblem
         problems.push({ failure: { code: 'bad-repeat' }, path: [...templatePath, ti] });
       tabRepeatAncestors = addRepeat(tab.repeat, [], [...templatePath, ti]);
 
-      if (!hasTextFieldInScope(tab, tab.repeat.nameField, true)) {
+      if (!hasTextFieldInScope(tab, tab.repeat.nameField)) {
         problems.push({
           failure: {
             code: 'bad-name-field',
@@ -1078,7 +1078,7 @@ function treeProblems(template: Template, templatePath: number[]): PresetProblem
           if (failure !== null) problems.push({ failure, path: [...rowPath, ci] });
         });
 
-        if (item.repeat !== undefined && !hasTextFieldInScope(item, item.repeat.nameField, true)) {
+        if (item.repeat !== undefined && !hasTextFieldInScope(item, item.repeat.nameField)) {
           problems.push({
             failure: {
               code: 'bad-name-field',
@@ -1090,10 +1090,7 @@ function treeProblems(template: Template, templatePath: number[]): PresetProblem
         }
       });
 
-      if (
-        section.repeat !== undefined &&
-        !hasTextFieldInScope(section, section.repeat.nameField, true)
-      ) {
+      if (section.repeat !== undefined && !hasTextFieldInScope(section, section.repeat.nameField)) {
         problems.push({
           failure: {
             code: 'bad-name-field',
@@ -1146,10 +1143,7 @@ function validRepeat(value: unknown): value is { id: string; nameField: string }
 function hasTextFieldInScope(
   owner: Template | PresetTab | PresetSection | PresetRow,
   id: string,
-  block: boolean,
 ): boolean {
-  void block;
-
   const rows =
     'cells' in owner
       ? [owner]
