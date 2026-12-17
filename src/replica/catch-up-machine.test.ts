@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { Generation } from '@/core/storage-key';
 import { checkMachine } from '../../tests/support/machine-check';
 import { step } from '@/replica/machine';

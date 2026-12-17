@@ -1,7 +1,7 @@
 import { Result } from 'better-result';
 import { fixturePatch } from '../../tests/support/block-fixtures';
 import { expect, test } from 'bun:test';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { checkProposal } from '@/core/access';
 import { recordDigest } from '@/core/digest';
 import { assembleRecords, mergeRecords } from '@/core/merge';
