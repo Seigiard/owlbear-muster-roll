@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
-import clsx from 'clsx';
+import { clsx } from 'clsx';
 
 import { blockIdOf } from '@/core/block-address';
 import type { PresetCell, PresetFieldCell } from '@/core/preset';

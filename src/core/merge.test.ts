@@ -1,6 +1,6 @@
 import { fixturePatch, fixtureRecord } from '../../tests/support/block-fixtures';
 import { describe, expect, test } from 'bun:test';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   compareGenerations,
   mergeRecords,
